@@ -10,7 +10,7 @@ paths:
 
 Loaded when editing CI. Rules from PR #252 (repository standards); background in CHANGELOG.md.
 
-- **Pin every action to a full 40-character commit SHA**, with the version in a trailing comment (`uses: actions/checkout@<sha> # v5.1.0`). Resolve annotated tags to the commit with `git ls-remote <repo> 'refs/tags/vX.Y.Z^{}'`. Dependabot (`.github/dependabot.yml`) opens monthly update PRs.
+- **Pin every action to a full 40-character commit SHA**, with the version in a trailing comment (`uses: actions/checkout@<sha> # v7.0.1`). Resolve annotated tags to the commit with `git ls-remote <repo> 'refs/tags/vX.Y.Z^{}'`. Dependabot (`.github/dependabot.yml`) opens monthly update PRs. On a fork, GitHub keeps Dependabot version updates off until the owner switches them on (Insights > Dependency graph > Dependabot); as of PR #260 it had opened none here.
 - **Prefer Node 24 majors.** GitHub retired Node 20 on hosted runners in 2026; check an action's runtime in its `action.yml` (`runs.using`) before choosing a version.
 - **Never put `${{ }}` expressions straight into a `run:` block** (script injection). Pass them through `env:` and read `"$VAR"` in the script; validate user input (for example `git check-ref-format`).
 - **Least privilege.** Workflow-level `permissions: contents: read`; a job asks only for what it needs. Only the tag-only `release` job in `build-windows.yml` has `contents: write`. `actions/checkout` uses `persist-credentials: false` unless a later step pushes.
