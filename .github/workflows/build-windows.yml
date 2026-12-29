@@ -295,6 +295,11 @@ jobs:
             Write-Host "::error::Smoke test log contains a Python Traceback or SyntaxError"
             exit 1
           }
+          # Blended prints this at quit when something it allocated was not freed.
+          if ($text -match 'Not freed memory blocks') {
+            Write-Host "::error::Blended quit without freeing all its memory"
+            exit 1
+          }
         }
 
         $argList = @(

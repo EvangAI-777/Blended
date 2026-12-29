@@ -17,6 +17,9 @@ This script checks the runtime paths those crashes broke:
   an empty project and rendering it reports the missing camera (build 111);
 - a project with a camera renders and writes an image, and the program then quits with exit code 0
   (build 113);
+- text, lattice and curve objects can be added, duplicated, edited, renamed and deleted, and undo
+  and redo work (all of these crashed before PR #262). The workflow also checks the log for memory
+  that is not freed at quit;
 - in CI (`BLENDED_SMOKE_CI=1`): the first-run copy from a seeded Blender folder, and a saved
   preference that `blended_prefs_check.py` reads back in a second run (build 111).
 
@@ -38,6 +41,71 @@ def check(condition, message):
     if not condition:
         raise RuntimeError("Smoke test failed: " + message)
     print("ok:", message)
+
+
+def object_names():
+    return sorted(ob.name for ob in bpy.data.objects)
+
+
+def check_undo():
+    before = object_names()
+    bpy.ops.ed.undo_push(message="Smoke start")
+    bpy.ops.mesh.primitive_cube_add()
+    after = object_names()
+    check(len(after) == len(before) + 1, "added a cube")
+    bpy.ops.ed.undo_push(message="Smoke cube")
+    check(bpy.ops.ed.undo() == {'FINISHED'} and object_names() == before, "undo removes the cube")
+    check(bpy.ops.ed.redo() == {'FINISHED'} and object_names() == after, "redo brings it back")
+    check(bpy.ops.ed.undo() == {'FINISHED'} and object_names() == before, "undo again")
+
+
+def check_legacy_object(label, add, object_type):
+    # The data of these objects has a deregistered ID type.
+    before = object_names()
+    bpy.ops.ed.undo_push(message="Smoke start")
+    check(add() == {'FINISHED'}, "added a " + label)
+    bpy.context.view_layer.update()
+    ob = bpy.context.object
+    check(ob.type == object_type and ob.data is not None, label + " has its data")
+
+    check(bpy.ops.object.editmode_toggle() == {'FINISHED'}, label + ": edit mode")
+    check(bpy.ops.object.editmode_toggle() == {'FINISHED'}, label + ": back to object mode")
+
+    check(bpy.ops.object.duplicate() == {'FINISHED'}, "duplicated the " + label)
+    copy = bpy.context.object
+    check(copy != ob and copy.data != ob.data, label + ": the copy has its own data")
+    copy.data.name = "Smoke Data"
+    ob.data.name = "Smoke Data"
+    check(copy.data.name == "Smoke Data" and ob.data.name == "Smoke Data.001", label + ": unique names")
+    bpy.context.view_layer.update()
+    check(bpy.ops.object.delete() == {'FINISHED'}, "deleted the copy")
+
+    after = object_names()
+    bpy.ops.ed.undo_push(message="Smoke " + label)
+    check(bpy.ops.ed.undo() == {'FINISHED'} and object_names() == before, "undo removes the " + label)
+    check(bpy.ops.ed.redo() == {'FINISHED'} and object_names() == after, "redo brings the " + label + " back")
+    bpy.context.view_layer.update()
+    check(all(o.data is not None for o in bpy.data.objects if o.type == object_type), label + " still has its data")
+
+
+def check_curve_with_bevel_object():
+    bpy.ops.curve.primitive_bezier_circle_add()
+    bevel = bpy.context.object
+    bpy.ops.curve.primitive_bezier_curve_add()
+    ob = bpy.context.object
+    material = bpy.data.materials.new("Smoke Material")
+    ob.data.materials.append(material)
+    ob.data.bevel_mode = 'OBJECT'
+    ob.data.bevel_object = bevel
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    ob_eval = ob.evaluated_get(depsgraph)
+    check(len(ob_eval.to_mesh().vertices) > 0, "curve with a bevel object makes a mesh")
+    ob_eval.to_mesh_clear()
+    bpy.data.materials.remove(material)
+    bpy.data.objects.remove(bevel)
+    check(ob.data.bevel_object is None, "removing the bevel object clears it from the curve")
+    check(ob.data.materials[0] is None, "removing the material clears it from the curve")
+    bpy.context.view_layer.update()
 
 
 def main():
@@ -111,6 +179,11 @@ def main():
     result = bpy.ops.wm.open_mainfile(filepath=blended_path)
     check(result == {'FINISHED'}, "reopened .blended")
     check(sorted(scene.name for scene in bpy.data.scenes) == scene_names, "scenes survive the round trip")
+
+    check_undo()
+    check_legacy_object("text", bpy.ops.object.text_add, 'FONT')
+    check_legacy_object("lattice", lambda: bpy.ops.object.add(type='LATTICE'), 'LATTICE')
+    check_curve_with_bevel_object()
 
     # File > New > General passes an empty template name.
     check(bpy.ops.wm.read_homefile(app_template="") == {'FINISHED'}, "File > New > General")
