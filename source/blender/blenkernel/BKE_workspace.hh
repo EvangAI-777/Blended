@@ -70,8 +70,7 @@ WorkSpaceLayout *BKE_workspace_layout_add(Main *bmain,
  */
 WorkSpaceLayout *BKE_workspace_layout_add_from_layout(Main *bmain,
                                                       WorkSpace &workspace_dst,
-                                                      const WorkSpaceLayout &layout_src,
-                                                      const int id_copy_flags);
+                                                      const WorkSpaceLayout &layout_src);
 void BKE_workspace_layout_remove(Main *bmain, WorkSpace *workspace, WorkSpaceLayout *layout)
     ATTR_NONNULL();
 

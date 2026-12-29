@@ -18,6 +18,7 @@
 
 #include "BLI_listbase.h"
 #include "BLI_string.h"
+#include "BLI_string_utf8.h"
 #include "BLI_string_utils.hh"
 #include "BLI_utildefines.h"
 
@@ -171,10 +172,49 @@ WorkSpaceLayout *BKE_workspace_layout_add(Main *bmain,
   return layout;
 }
 
+/**
+ * Screens can't be copied with #BKE_id_copy_ex: their ID type is deregistered, so there is no
+ * #IDTypeInfo to copy with. Same manual allocation as #screen_add.
+ */
+static bScreen *workspace_screen_duplicate(Main *bmain, const bScreen *screen_src)
+{
+  bScreen *screen = MEM_new<bScreen>("bScreen");
+  BKE_libblock_runtime_ensure(screen->id);
+  *(reinterpret_cast<short *>(screen->id.name)) = ID_SCR_LEGACY;
+  screen->id.us = 1;
+  {
+    ListBaseT<ID> *lb = which_libbase(bmain, ID_SCR_LEGACY);
+    BKE_main_lock(bmain);
+    BLI_addtail(lb, screen);
+    BLI_strncpy_utf8(
+        screen->id.name + 2, BKE_id_name(screen_src->id), sizeof(screen->id.name) - 2);
+    BLI_uniquename_cb(
+        [&](const StringRef check_name) {
+          for (const ID &id_iter : *lb) {
+            if (&id_iter != &screen->id && id_iter.lib == screen->id.lib &&
+                check_name == (id_iter.name + 2))
+            {
+              return true;
+            }
+          }
+          return false;
+        },
+        BKE_id_name(screen_src->id),
+        '.',
+        screen->id.name + 2,
+        sizeof(screen->id.name) - 2);
+    id_sort_by_name(lb, &screen->id, nullptr);
+    BKE_main_unlock(bmain);
+  }
+  BKE_lib_libblock_session_uid_ensure(&screen->id);
+
+  BKE_screen_copy_data(screen, screen_src);
+  return screen;
+}
+
 WorkSpaceLayout *BKE_workspace_layout_add_from_layout(Main *bmain,
                                                       WorkSpace &workspace_dst,
-                                                      const WorkSpaceLayout &layout_src,
-                                                      const int id_copy_flags)
+                                                      const WorkSpaceLayout &layout_src)
 {
   bScreen *screen_src = BKE_workspace_layout_screen_get(&layout_src);
   const char *name = BKE_workspace_layout_name_get(&layout_src);
@@ -188,8 +228,7 @@ WorkSpaceLayout *BKE_workspace_layout_add_from_layout(Main *bmain,
     }
   }
 
-  bScreen *screen_dst = id_cast<bScreen *>(
-      BKE_id_copy_ex(bmain, &screen_src->id, nullptr, id_copy_flags));
+  bScreen *screen_dst = workspace_screen_duplicate(bmain, screen_src);
 
   return BKE_workspace_layout_add(bmain, workspace_dst, *screen_dst, name);
 }

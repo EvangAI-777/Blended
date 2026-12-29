@@ -48,7 +48,7 @@ WorkSpaceLayout *ED_workspace_layout_duplicate(Main *bmain,
                                                const WorkSpaceLayout *layout_old,
                                                wmWindow * /*win*/)
 {
-  return BKE_workspace_layout_add_from_layout(bmain, *workspace, *layout_old, LIB_ID_COPY_DEFAULT);
+  return BKE_workspace_layout_add_from_layout(bmain, *workspace, *layout_old);
 }
 
 static bool workspace_layout_delete_doit(WorkSpace *workspace,
