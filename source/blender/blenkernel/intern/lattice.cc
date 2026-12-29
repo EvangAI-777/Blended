@@ -352,10 +352,9 @@ void BKE_lattice_resize(Lattice *lt, int u_new, int v_new, int w_new, Object *lt
   MEM_delete(vert_coords);
 }
 
-Lattice *BKE_lattice_add(Main *bmain, const char *name)
+static Lattice *lattice_alloc_in_main(Main *bmain, const char *name)
 {
   Lattice *lt = MEM_new<Lattice>("Lattice");
-  lattice_init_data(&lt->id);
   BKE_libblock_runtime_ensure(lt->id);
   *(reinterpret_cast<short *>(lt->id.name)) = ID_LT;
   lt->id.us = 1;
@@ -386,6 +385,42 @@ Lattice *BKE_lattice_add(Main *bmain, const char *name)
   }
   BKE_lib_libblock_session_uid_ensure(&lt->id);
   return lt;
+}
+
+Lattice *BKE_lattice_add(Main *bmain, const char *name)
+{
+  Lattice *lt = lattice_alloc_in_main(bmain, name);
+  lattice_init_data(&lt->id);
+  return lt;
+}
+
+ID *BKE_lattice_id_alloc(Main *bmain, const char *name, const bool in_main)
+{
+  if (in_main) {
+    return &lattice_alloc_in_main(bmain, name)->id;
+  }
+  Lattice *lt = MEM_new<Lattice>("Lattice");
+  BKE_libblock_runtime_ensure(lt->id);
+  lt->id.tag |= ID_TAG_NO_MAIN | ID_TAG_NO_USER_REFCOUNT;
+  *(reinterpret_cast<short *>(lt->id.name)) = ID_LT;
+  BLI_strncpy_utf8(lt->id.name + 2, name, sizeof(lt->id.name) - 2);
+  BKE_lib_libblock_session_uid_ensure(&lt->id);
+  return &lt->id;
+}
+
+void BKE_lattice_id_copy_data(Main *bmain, ID *id_dst, const ID *id_src, const int flag)
+{
+  lattice_copy_data(bmain, std::nullopt, id_dst, id_src, flag);
+}
+
+void BKE_lattice_id_free_data(ID *id)
+{
+  lattice_free_data(id);
+}
+
+void BKE_lattice_id_foreach_id(ID *id, LibraryForeachIDData *data)
+{
+  lattice_foreach_id(id, data);
 }
 
 void BKE_lattice_params_copy(Lattice *lt_dst, const Lattice *lt_src)

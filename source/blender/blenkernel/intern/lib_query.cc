@@ -20,8 +20,10 @@
 #include "BLI_stack.hh"
 
 #include "BKE_anim_data.hh"
+#include "BKE_curve.hh"
 #include "BKE_idprop.hh"
 #include "BKE_idtype.hh"
+#include "BKE_lattice.hh"
 #include "BKE_lib_id.hh"
 #include "BKE_lib_query.hh"
 #include "BKE_main.hh"
@@ -429,7 +431,20 @@ static bool library_foreach_ID_link(Main *bmain,
     }
 
     const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(id);
-    if (id_type->foreach_id != nullptr) {
+    if (id_type == nullptr) {
+      /* Deregistered, but still the data of text, curve, surface and lattice objects. */
+      if (GS(id->name) == ID_CU_LEGACY) {
+        BKE_curve_id_foreach_id(id, &data);
+      }
+      else if (GS(id->name) == ID_LT) {
+        BKE_lattice_id_foreach_id(id, &data);
+      }
+      if (BKE_lib_query_foreachid_iter_stop(&data)) {
+        library_foreach_ID_data_cleanup(&data);
+        return false;
+      }
+    }
+    else if (id_type->foreach_id != nullptr) {
       id_type->foreach_id(id, &data);
 
       if (BKE_lib_query_foreachid_iter_stop(&data)) {

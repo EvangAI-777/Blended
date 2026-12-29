@@ -23,9 +23,11 @@
 
 #include "BKE_anim_data.hh"
 #include "BKE_asset.hh"
+#include "BKE_curve.hh"
 #include "BKE_idprop.hh"
 #include "BKE_idtype.hh"
 #include "BKE_key.hh"
+#include "BKE_lattice.hh"
 #include "BKE_layer.hh"
 #include "BKE_lib_id.hh"
 #include "BKE_lib_override.hh"
@@ -88,6 +90,16 @@ void BKE_libblock_free_datablock(ID *id, const int /*flag*/)
     if (idtype_info->free_data != nullptr) {
       idtype_info->free_data(id);
     }
+    return;
+  }
+
+  /* Deregistered, but still the data of text, curve, surface and lattice objects. */
+  if (GS(id->name) == ID_CU_LEGACY) {
+    BKE_curve_id_free_data(id);
+    return;
+  }
+  if (GS(id->name) == ID_LT) {
+    BKE_lattice_id_free_data(id);
     return;
   }
 

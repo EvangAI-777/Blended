@@ -799,6 +799,8 @@ static float displist_calc_taper(Depsgraph *depsgraph,
   if (taperobj == nullptr || taperobj->type != OB_CURVES_LEGACY) {
     return 1.0;
   }
+  /* The curve is evaluated in place, so it points to the original object. */
+  taperobj = DEG_get_evaluated(depsgraph, taperobj);
 
   DispList *dl = taperobj->runtime->curve_cache ?
                      static_cast<DispList *>(taperobj->runtime->curve_cache->disp.first) :
@@ -1468,7 +1470,7 @@ static bke::GeometrySet evaluate_curve_type_object(Depsgraph *depsgraph,
   }
 
   /* If curve has no bevel will return nothing */
-  ListBaseT<DispList> dlbev = BKE_curve_bevel_make(cu);
+  ListBaseT<DispList> dlbev = BKE_curve_bevel_make(depsgraph, cu);
 
   /* no bevel or extrude, and no width correction? */
   if (BLI_listbase_is_empty(&dlbev) && cu->offset == 1.0f) {

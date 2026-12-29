@@ -380,7 +380,7 @@ void BKE_curve_init(Curve *cu, const short curve_type)
   cu->offset = 1.0f;
 }
 
-Curve *BKE_curve_add(Main *bmain, const char *name, int type)
+static Curve *curve_alloc_in_main(Main *bmain, const char *name)
 {
   /* ID_CU_LEGACY is removed from the IDType registry (no INIT_TYPE, no INDEX_ID_CU_LEGACY),
    * so BKE_libblock_alloc would crash (size=0, null IDTypeInfo). Use the Scar 10 pattern:
@@ -417,9 +417,45 @@ Curve *BKE_curve_add(Main *bmain, const char *name, int type)
   }
   BKE_lib_libblock_session_uid_ensure(&cu->id);
 
-  BKE_curve_init(cu, type);
-
   return cu;
+}
+
+Curve *BKE_curve_add(Main *bmain, const char *name, int type)
+{
+  Curve *cu = curve_alloc_in_main(bmain, name);
+  BKE_curve_init(cu, type);
+  return cu;
+}
+
+static Curve *curve_alloc_no_main(const char *name)
+{
+  Curve *cu = MEM_new<Curve>(__func__);
+  BKE_libblock_runtime_ensure(cu->id);
+  cu->id.tag |= ID_TAG_NO_MAIN | ID_TAG_NO_USER_REFCOUNT;
+  *(reinterpret_cast<short *>(cu->id.name)) = ID_CU_LEGACY;
+  BLI_strncpy_utf8(cu->id.name + 2, name, sizeof(cu->id.name) - 2);
+  BKE_lib_libblock_session_uid_ensure(&cu->id);
+  return cu;
+}
+
+ID *BKE_curve_id_alloc(Main *bmain, const char *name, const bool in_main)
+{
+  return in_main ? &curve_alloc_in_main(bmain, name)->id : &curve_alloc_no_main(name)->id;
+}
+
+void BKE_curve_id_copy_data(Main *bmain, ID *id_dst, const ID *id_src, const int flag)
+{
+  curve_copy_data(bmain, std::nullopt, id_dst, id_src, flag);
+}
+
+void BKE_curve_id_free_data(ID *id)
+{
+  curve_free_data(id);
+}
+
+void BKE_curve_id_foreach_id(ID *id, LibraryForeachIDData *data)
+{
+  curve_foreach_id(id, data);
 }
 
 Curve *BKE_curve_new_nomain()

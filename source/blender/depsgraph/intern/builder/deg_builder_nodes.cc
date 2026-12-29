@@ -461,7 +461,7 @@ static int foreach_id_cow_detect_need_for_update_callback(LibraryIDLinkCallbackD
   if (id == nullptr) {
     return IDWALK_RET_NOP;
   }
-  if (!ID_TYPE_USE_COPY_ON_EVAL(GS(id->name))) {
+  if (!deg_eval_copy_is_needed(id)) {
     /* No need to go further if the id never had an evaluated copy in the depsgraph. This function
      * is only concerned with keeping the mapping between original and evaluated IDs intact. */
     return IDWALK_RET_NOP;

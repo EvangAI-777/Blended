@@ -25,7 +25,9 @@
 #include "DNA_ID.h"
 #include "DNA_anim_types.h"
 #include "DNA_collection_types.h"
+#include "DNA_curve_types.h"
 #include "DNA_key_types.h"
+#include "DNA_lattice_types.h"
 #include "DNA_node_types.h"
 
 #include "BLI_listbase.h"
@@ -47,10 +49,12 @@
 #include "BKE_asset.hh"
 #include "BKE_bpath.hh"
 #include "BKE_context.hh"
+#include "BKE_curve.hh"
 #include "BKE_global.hh"
 #include "BKE_idprop.hh"
 #include "BKE_idtype.hh"
 #include "BKE_key.hh"
+#include "BKE_lattice.hh"
 #include "BKE_lib_id.hh"
 #include "BKE_lib_override.hh"
 #include "BKE_lib_query.hh"
@@ -671,6 +675,44 @@ bool BKE_id_copy_is_allowed(const ID *id)
 #undef LIB_ID_TYPES_NOCOPY
 }
 
+/**
+ * Copy the data of text, curve, surface and lattice objects. Their types are deregistered, so
+ * #BKE_libblock_copy_in_lib can't allocate them, but objects still use and duplicate them.
+ */
+static ID *legacy_object_data_copy(Main *bmain, const ID *id, const int flag)
+{
+  const bool in_main = (flag & LIB_ID_CREATE_NO_MAIN) == 0;
+  const bool is_curve = GS(id->name) == ID_CU_LEGACY;
+  ID *new_id = is_curve ? BKE_curve_id_alloc(bmain, BKE_id_name(*id), in_main) :
+                          BKE_lattice_id_alloc(bmain, BKE_id_name(*id), in_main);
+  new_id->us = (in_main && (flag & LIB_ID_CREATE_NO_USER_REFCOUNT) == 0) ? 1 : 0;
+
+  const size_t size = is_curve ? sizeof(Curve) : sizeof(Lattice);
+  memcpy(reinterpret_cast<char *>(new_id) + sizeof(ID),
+         reinterpret_cast<const char *>(id) + sizeof(ID),
+         size - sizeof(ID));
+
+  /* User counts are handled by #BKE_id_copy_in_lib. */
+  const int copy_data_flag = flag | LIB_ID_CREATE_NO_USER_REFCOUNT;
+  if (id->properties) {
+    new_id->properties = IDP_CopyProperty_ex(id->properties, copy_data_flag);
+  }
+  if (id->system_properties) {
+    new_id->system_properties = IDP_CopyProperty_ex(id->system_properties, copy_data_flag);
+  }
+  AnimData **adt = is_curve ? &id_cast<Curve *>(new_id)->adt : &id_cast<Lattice *>(new_id)->adt;
+  *adt = (flag & LIB_ID_COPY_NO_ANIMDATA) ? nullptr :
+                                            BKE_animdata_copy(bmain, *adt, copy_data_flag);
+
+  if (is_curve) {
+    BKE_curve_id_copy_data(bmain, new_id, id, flag);
+  }
+  else {
+    BKE_lattice_id_copy_data(bmain, new_id, id, flag);
+  }
+  return new_id;
+}
+
 ID *BKE_id_copy_in_lib(Main *bmain,
                        std::optional<Library *> owner_library,
                        const ID *id,
@@ -710,6 +752,9 @@ ID *BKE_id_copy_in_lib(Main *bmain,
     if (idtype_info->copy_data != nullptr) {
       idtype_info->copy_data(bmain, owner_library, newid, id, flag);
     }
+  }
+  else if (ELEM(GS(id->name), ID_CU_LEGACY, ID_LT) && (flag & LIB_ID_CREATE_NO_ALLOCATE) == 0) {
+    newid = legacy_object_data_copy(bmain, id, flag);
   }
   else {
     BLI_assert_msg(0, "IDType Missing IDTypeInfo");

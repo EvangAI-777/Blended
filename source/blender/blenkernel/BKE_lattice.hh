@@ -22,8 +22,10 @@ namespace blender {
 struct BMEditMesh;
 struct BPoint;
 struct Depsgraph;
+struct ID;
 struct Lattice;
 struct LatticeDeformData;
+struct LibraryForeachIDData;
 struct Main;
 struct MDeformVert;
 struct Mesh;
@@ -32,6 +34,14 @@ struct Scene;
 
 void BKE_lattice_resize(Lattice *lt, int u_new, int v_new, int w_new, Object *lt_ob);
 Lattice *BKE_lattice_add(Main *bmain, const char *name);
+/**
+ * What the #IDTypeInfo callbacks did for #ID_LT before it was deregistered. Only for the generic
+ * ID code (#BKE_id_copy_ex, #BKE_id_free, #BKE_library_foreach_ID_link).
+ */
+ID *BKE_lattice_id_alloc(Main *bmain, const char *name, bool in_main);
+void BKE_lattice_id_copy_data(Main *bmain, ID *id_dst, const ID *id_src, int flag);
+void BKE_lattice_id_free_data(ID *id);
+void BKE_lattice_id_foreach_id(ID *id, LibraryForeachIDData *data);
 void BKE_lattice_params_copy(Lattice *lt_dst, const Lattice *lt_src);
 void calc_lat_fudu(int flag, int res, float *r_fu, float *r_du);
 

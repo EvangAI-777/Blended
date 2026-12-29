@@ -565,7 +565,7 @@ void graph_tag_ids_for_visible_update(Depsgraph *graph)
      * a specific change that was made to them. Unlike evaluated datablocks which
      * have just been copied.
      * This helps preserve cached image draw data for the compositor. */
-    if (ID_TYPE_USE_COPY_ON_EVAL(id_type) || flags != 0) {
+    if (deg_eval_copy_is_needed(id_type) || flags != 0) {
       graph_id_tag_update(bmain, graph, id_node->id_orig, flags, DEG_UPDATE_SOURCE_VISIBILITY);
     }
     if (id_type == ID_SCE) {
