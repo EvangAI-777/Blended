@@ -184,16 +184,6 @@ static void linestyle_foreach_id(ID *id, LibraryForeachIDData *data)
   }
 }
 
-void BKE_linestyle_id_foreach_id(ID *id, LibraryForeachIDData *data)
-{
-  linestyle_foreach_id(id, data);
-}
-
-void BKE_linestyle_id_free_data(ID *id)
-{
-  linestyle_free_data(id);
-}
-
 static void linestyle_foreach_working_space_color(ID *id,
                                                   const IDTypeForeachColorFunctionCallback &fn)
 {
@@ -201,6 +191,20 @@ static void linestyle_foreach_working_space_color(ID *id,
 
   fn.single(&linestyle->r);
 }
+
+const DeregisteredIDType DeregisteredIDType_ID_LS = {
+    .id_code = ID_LS,
+    .name = "FreestyleLineStyle",
+    .name_plural = "linestyles",
+    .ui_name_plural = N_("Line Styles"),
+    .struct_size = sizeof(FreestyleLineStyle),
+    .struct_new = []() { return &MEM_new<FreestyleLineStyle>("FreestyleLineStyle")->id; },
+    .copy_data = linestyle_copy_data,
+    .free_data = linestyle_free_data,
+    .foreach_id = linestyle_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = linestyle_foreach_working_space_color,
+};
 
 static void write_linestyle_color_modifiers(BlendWriter *writer,
                                             ListBaseT<LineStyleModifier> *modifiers)

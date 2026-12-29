@@ -22,10 +22,6 @@ struct Tex;
 struct TexMapping;
 struct TexResult;
 
-/** Visit the ID pointers of this type, which has no #IDTypeInfo anymore. */
-void BKE_texture_id_foreach_id(ID *id, LibraryForeachIDData *data);
-/** Free what this data-block owns, but not the data-block itself. */
-void BKE_texture_id_free_data(ID *id);
 
 /** #ColorBand.data length. */
 #define MAXCOLORBAND 32

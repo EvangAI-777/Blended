@@ -212,7 +212,7 @@ static void memfile_undosys_step_decode(
     /* We need to inform depsgraph about re-used old IDs that would be using newly read
      * data-blocks, at least evaluated copies need to be updated... */
     ID *id = nullptr;
-    FOREACH_MAIN_ID_BEGIN (bmain, id) {
+    FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
       if (id->tag & ID_TAG_UNDO_OLD_ID_REUSED_UNCHANGED) {
         BKE_library_foreach_ID_link(
             bmain, id, memfile_undosys_step_id_reused_cb, nullptr, IDWALK_READONLY);
@@ -278,7 +278,7 @@ static void memfile_undosys_step_decode(
     }
     FOREACH_MAIN_ID_END;
 
-    FOREACH_MAIN_ID_BEGIN (bmain, id) {
+    FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
       /* Clear temporary tag. */
       id->tag &= ~(ID_TAG_UNDO_OLD_ID_REUSED_UNCHANGED | ID_TAG_UNDO_OLD_ID_REUSED_NOUNDO |
                    ID_TAG_UNDO_OLD_ID_REREAD_IN_PLACE);

@@ -22,8 +22,11 @@
 
 #include "BLI_listbase.h"
 
+#include "BLT_translation.hh"
+
 #include "BKE_idtype.hh"
 #include "BKE_lib_id.hh"
+#include "BKE_lib_query.hh"
 #include "BKE_lightprobe.h"
 #include "BKE_main.hh"
 
@@ -54,6 +57,26 @@ void BKE_lightprobe_type_set(LightProbe *probe, const short lightprobe_type)
       break;
   }
 }
+
+static void lightprobe_foreach_id(ID *id, LibraryForeachIDData *data)
+{
+  LightProbe *probe = id_cast<LightProbe *>(id);
+  BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, probe->visibility_grp, IDWALK_CB_NOP);
+}
+
+const DeregisteredIDType DeregisteredIDType_ID_LP = {
+    .id_code = ID_LP,
+    .name = "LightProbe",
+    .name_plural = "lightprobes",
+    .ui_name_plural = N_("Light Probes"),
+    .struct_size = sizeof(LightProbe),
+    .struct_new = []() { return &MEM_new<LightProbe>("LightProbe")->id; },
+    .copy_data = nullptr,
+    .free_data = nullptr,
+    .foreach_id = lightprobe_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = nullptr,
+};
 
 LightProbe *BKE_lightprobe_add(Main *bmain, const char *name)
 {

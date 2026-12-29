@@ -518,7 +518,7 @@ static void libblock_remap_data(
      * sounds rather unlikely currently, though, so this will do for now. */
     ID *id_curr;
 
-    FOREACH_MAIN_ID_BEGIN (bmain, id_curr) {
+    FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_curr) {
       const uint64_t can_use_filter_id = BKE_library_id_can_use_filter_id(id_curr, include_ui);
       const bool has_mapping = id_remapper.contains_mappings_for_any(can_use_filter_id);
 
@@ -538,17 +538,6 @@ static void libblock_remap_data(
           bmain, id_curr, foreach_libblock_remap_callback, &id_remap_data, foreach_id_flags);
     }
     FOREACH_MAIN_ID_END;
-
-    /* These deregistered types are not in #BKE_main_lists_get, but they point to materials,
-     * objects and textures. */
-    for (const short id_code : MAIN_DEREGISTERED_ID_CODES) {
-      for (ID &id_legacy : *which_libbase(bmain, id_code)) {
-        id_remap_data.id_owner = &id_legacy;
-        libblock_remap_data_preprocess(id_remap_data.id_owner, remap_type, id_remapper);
-        BKE_library_foreach_ID_link(
-            bmain, &id_legacy, foreach_libblock_remap_callback, &id_remap_data, foreach_id_flags);
-      }
-    }
   }
 
   id_remapper.iter([&](ID *old_id, ID *new_id) {

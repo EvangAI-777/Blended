@@ -580,7 +580,7 @@ bool BKE_main_is_empty(Main *bmain)
 {
   bool result = true;
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_iter) {
     result = false;
     break;
   }
@@ -675,7 +675,7 @@ void BKE_main_relations_create(Main *bmain, const short flag)
   bmain->relations->flag = flag;
 
   ID *id;
-  FOREACH_MAIN_ID_BEGIN (bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
     const LibraryForeachIDFlag idwalk_flag = IDWALK_READONLY |
                                              ((flag & MAINIDRELATIONS_INCLUDE_UI) != 0 ?
                                                   IDWALK_INCLUDE_UI :
@@ -732,7 +732,7 @@ Set<const ID *> *BKE_main_set_create(Main *bmain, Set<const ID *> *set)
   }
 
   ID *id;
-  FOREACH_MAIN_ID_BEGIN (bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
     set->add(id);
   }
   FOREACH_MAIN_ID_END;
@@ -1080,6 +1080,20 @@ ListBaseT<ID> *which_libbase(Main *bmain, short type)
       return &(bmain->wm.cast<ID>());
   }
   return nullptr;
+}
+
+MainListsAllArray BKE_main_lists_all_get(Main &bmain)
+{
+  MainListsAllArray lists;
+  int i = 0;
+  for (ListBaseT<ID> *lb : BKE_main_lists_get(bmain)) {
+    lists[i++] = lb;
+  }
+  for (const short id_code : DEREGISTERED_ID_CODES) {
+    lists[i++] = which_libbase(&bmain, id_code);
+  }
+  BLI_assert(i == lists.size());
+  return lists;
 }
 
 MainListsArray BKE_main_lists_get(Main &bmain)

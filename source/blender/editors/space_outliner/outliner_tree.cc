@@ -1165,7 +1165,7 @@ static void outliner_filter_tree(const Main &bmain,
 static void outliner_clear_newid_from_main(Main *bmain)
 {
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_iter) {
     id_iter->newid = nullptr;
   }
   FOREACH_MAIN_ID_END;

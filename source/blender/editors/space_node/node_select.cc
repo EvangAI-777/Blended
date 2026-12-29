@@ -1436,9 +1436,7 @@ static std::string node_find_create_warning(const bNode &node,
 
 static std::string node_find_create_data_block_value(const bNode &node, const ID &id)
 {
-  const IDTypeInfo *type = BKE_idtype_get_info_from_id(&id);
-  BLI_assert(type);
-  StringRef type_name = TIP_(type->name);
+  StringRef type_name = TIP_(BKE_idtype_idcode_to_name(GS(id.name)));
   if (GS(id.name) == ID_NT) {
     type_name = TIP_("Node Group");
   }

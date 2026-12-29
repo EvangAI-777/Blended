@@ -438,34 +438,10 @@ static bool library_foreach_ID_link(Main *bmain,
 
     const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(id);
     if (id_type == nullptr) {
-      /* Deregistered, but still in use, and with pointers to other data-blocks. */
-      switch (GS(id->name)) {
-        case ID_CU_LEGACY:
-          BKE_curve_id_foreach_id(id, &data);
-          break;
-        case ID_LT:
-          BKE_lattice_id_foreach_id(id, &data);
-          break;
-        case ID_BR:
-          BKE_brush_id_foreach_id(id, &data);
-          break;
-        case ID_LS:
-          BKE_linestyle_id_foreach_id(id, &data);
-          break;
-        case ID_MSK:
-          BKE_mask_id_foreach_id(id, &data);
-          break;
-        case ID_TE:
-          BKE_texture_id_foreach_id(id, &data);
-          break;
-        case ID_PA:
-          BKE_particlesettings_id_foreach_id(id, &data);
-          break;
-        case ID_GD_LEGACY:
-          BKE_gpencil_id_foreach_id(id, &data);
-          break;
-        default:
-          break;
+      /* Deregistered, but some are still in use, and with pointers to other data-blocks. */
+      const DeregisteredIDType *type = BKE_idtype_deregistered_get(GS(id->name));
+      if (type != nullptr && type->foreach_id != nullptr) {
+        type->foreach_id(id, &data);
       }
       if (BKE_lib_query_foreachid_iter_stop(&data)) {
         library_foreach_ID_data_cleanup(&data);
@@ -568,13 +544,17 @@ uint64_t BKE_library_id_can_use_filter_id(const ID *owner_id,
   if (owner_id_type) {
     return owner_id_type->dependencies_id_types;
   }
-  BLI_assert_unreachable();
-  return 0;
+  /* Deregistered types don't tell what they use. */
+  return FILTER_ID_ALL;
 }
 
 bool BKE_library_id_can_use_idtype(ID *owner_id, const short id_type_used)
 {
   const IDTypeInfo *owner_id_type = BKE_idtype_get_info_from_id(owner_id);
+  if (!BKE_idtype_idcode_is_valid(id_type_used)) {
+    /* Deregistered types have no filter, so there is no telling who can use them. */
+    return true;
+  }
   const uint64_t filter_id_type_used = BKE_idtype_idcode_to_idfilter(id_type_used);
   const uint64_t can_be_used = BKE_library_id_can_use_filter_id(owner_id, false, owner_id_type);
   return (can_be_used & filter_id_type_used) != 0;
@@ -651,7 +631,7 @@ int BKE_library_ID_use_ID(ID *id_user, ID *id_used)
 static bool library_ID_is_used(Main *bmain, void *idv, const bool check_linked)
 {
   IDUsersIter iter;
-  MainListsArray lb_array = BKE_main_lists_get(*bmain);
+  MainListsAllArray lb_array = BKE_main_lists_all_get(*bmain);
   int i = lb_array.size();
   ID *id = static_cast<ID *>(idv);
   bool is_defined = false;
@@ -697,7 +677,7 @@ void BKE_library_ID_test_usages(Main *bmain,
                                 bool *r_is_used_linked)
 {
   IDUsersIter iter;
-  MainListsArray lb_array = BKE_main_lists_get(*bmain);
+  MainListsAllArray lb_array = BKE_main_lists_all_get(*bmain);
   int i = lb_array.size();
   ID *id = static_cast<ID *>(idv);
   bool is_defined = false;
@@ -751,9 +731,9 @@ class UnusedIDsData {
 
   FunctionRef<bool(ID *id)> filter_fn;
 
-  std::array<int, INDEX_ID_MAX> *num_total;
-  std::array<int, INDEX_ID_MAX> *num_local;
-  std::array<int, INDEX_ID_MAX> *num_linked;
+  LibQueryIDTypeCounts *num_total;
+  LibQueryIDTypeCounts *num_local;
+  LibQueryIDTypeCounts *num_linked;
 
   /** Possible statuses for an ID. */
   enum class Status : int8_t { Unknown, Used, Unused };
@@ -783,9 +763,9 @@ class UnusedIDsData {
   void reset(const bool do_local_ids,
              const bool do_linked_ids,
              const bool do_recursive,
-             std::array<int, INDEX_ID_MAX> &num_total,
-             std::array<int, INDEX_ID_MAX> &num_local,
-             std::array<int, INDEX_ID_MAX> &num_linked)
+             LibQueryIDTypeCounts &num_total,
+             LibQueryIDTypeCounts &num_local,
+             LibQueryIDTypeCounts &num_linked)
   {
     ids_status_.clear();
     this->do_local_ids = do_local_ids;
@@ -829,9 +809,12 @@ class UnusedIDsData {
   void tag_ids() const
   {
     ID *id;
-    FOREACH_MAIN_ID_BEGIN (this->bmain, id) {
+    FOREACH_MAIN_ID_ALL_BEGIN (this->bmain, id) {
       const Status status = ids_status_.lookup_default(id, Status::Unknown);
-      const int id_type_index = BKE_idtype_idcode_to_index(GS(id->name));
+      const int deregistered_index = BKE_idtype_deregistered_index(GS(id->name));
+      const int id_type_index = (deregistered_index != -1) ?
+                                    INDEX_ID_MAX + deregistered_index :
+                                    BKE_idtype_idcode_to_index(GS(id->name));
       if (status == Status::Unused) {
         id->tag |= this->id_tag;
         (*this->num_total)[INDEX_ID_NULL]++;
@@ -879,7 +862,7 @@ static bool id_is_enforced_used(ID &id, UnusedIDsData &data)
   }
 
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(&id);
-  if ((id_type->flags & IDTYPE_FLAGS_NEVER_UNUSED) != 0) {
+  if (id_type != nullptr && (id_type->flags & IDTYPE_FLAGS_NEVER_UNUSED) != 0) {
     return true;
   }
 
@@ -989,14 +972,14 @@ static void lib_query_unused_ids_recursive_tag(UnusedIDsData &data)
 
   /* First loop, basic check for directly unused IDs (those with 0 user count). */
   ID *id;
-  FOREACH_MAIN_ID_BEGIN (data.bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (data.bmain, id) {
     const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(id);
     UNUSED_VARS_NDEBUG(id_type);
     if (id_is_enforced_used(*id, data)) {
       data.set_id_status(*id, UnusedIDsData::Status::Used);
     }
     else if (id->us == 0) {
-      BLI_assert((id_type->flags & IDTYPE_FLAGS_NEVER_UNUSED) == 0);
+      BLI_assert(!id_type || (id_type->flags & IDTYPE_FLAGS_NEVER_UNUSED) == 0);
       data.set_id_status(*id, UnusedIDsData::Status::Unused);
     }
     else {
@@ -1006,7 +989,7 @@ static void lib_query_unused_ids_recursive_tag(UnusedIDsData &data)
   FOREACH_MAIN_ID_END;
 
   /* Pre-mark all IDs not yet known to be used as unused. */
-  FOREACH_MAIN_ID_BEGIN (data.bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (data.bmain, id) {
     if (data.get_id_status(*id) == UnusedIDsData::Status::Used) {
       continue;
     }
@@ -1015,7 +998,7 @@ static void lib_query_unused_ids_recursive_tag(UnusedIDsData &data)
   FOREACH_MAIN_ID_END;
 
   /* Follow all valid dependencies of known used IDs and mark them as used as well. */
-  FOREACH_MAIN_ID_BEGIN (data.bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (data.bmain, id) {
     if (data.get_id_status(*id) != UnusedIDsData::Status::Used) {
       continue;
     }
@@ -1033,14 +1016,14 @@ static void lib_query_unused_ids_direct_tag(UnusedIDsData &data)
 
   /* First loop, basic check for immediately unused IDs (those with 0 user count). */
   ID *id;
-  FOREACH_MAIN_ID_BEGIN (data.bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (data.bmain, id) {
     const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(id);
     UNUSED_VARS_NDEBUG(id_type);
     if (id_is_enforced_used(*id, data)) {
       data.set_id_status(*id, UnusedIDsData::Status::Used);
     }
     else if (id->us == 0) {
-      BLI_assert((id_type->flags & IDTYPE_FLAGS_NEVER_UNUSED) == 0);
+      BLI_assert(!id_type || (id_type->flags & IDTYPE_FLAGS_NEVER_UNUSED) == 0);
       data.set_id_status(*id, UnusedIDsData::Status::Unused);
     }
     else {
@@ -1055,7 +1038,7 @@ static void lib_query_unused_ids_direct_tag(UnusedIDsData &data)
    *
    * Currently, this covers linked but not instantiated Objects (see also
    * #id_is_used_dependency_exception). */
-  FOREACH_MAIN_ID_BEGIN (data.bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (data.bmain, id) {
     if (data.get_id_status(*id) != UnusedIDsData::Status::Used) {
       continue;
     }
@@ -1078,7 +1061,7 @@ static void lib_query_unused_ids_tag(UnusedIDsData &data)
 
 void BKE_lib_query_unused_ids_amounts(Main *bmain, LibQueryUnusedIDsData &parameters)
 {
-  std::array<int, INDEX_ID_MAX> num_dummy{0};
+  LibQueryIDTypeCounts num_dummy{0};
   BKE_main_relations_create(bmain, 0);
 
   parameters.num_total.fill(0);
@@ -1175,7 +1158,7 @@ void BKE_library_unused_linked_data_set_tag(Main *bmain, const bool do_init_tag)
   ID *id;
 
   if (do_init_tag) {
-    FOREACH_MAIN_ID_BEGIN (bmain, id) {
+    FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
       if (id->lib && (id->tag & ID_TAG_INDIRECT) != 0) {
         id->tag |= ID_TAG_DOIT;
       }
@@ -1188,7 +1171,7 @@ void BKE_library_unused_linked_data_set_tag(Main *bmain, const bool do_init_tag)
 
   for (bool do_loop = true; do_loop;) {
     do_loop = false;
-    FOREACH_MAIN_ID_BEGIN (bmain, id) {
+    FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
       /* We only want to check that ID if it is currently known as used... */
       if ((id->tag & ID_TAG_DOIT) == 0) {
         BKE_library_foreach_ID_link(
@@ -1203,7 +1186,7 @@ void BKE_library_indirectly_used_data_tag_clear(Main *bmain)
 {
   bool do_loop = true;
   while (do_loop) {
-    MainListsArray lb_array = BKE_main_lists_get(*bmain);
+    MainListsAllArray lb_array = BKE_main_lists_all_get(*bmain);
     int i = lb_array.size();
     do_loop = false;
 

@@ -71,8 +71,6 @@ void BKE_gpencil_free_frames(struct bGPDlayer *gpl);
 void BKE_gpencil_free_layers(ListBaseT<bGPDlayer> *list);
 /** Free all of the palettes & colors (list should be `&gpd->palettes` or so). */
 void BKE_gpencil_free_legacy_palette_data(ListBaseT<bGPDpalette> *list);
-/** Visit the ID pointers of this type, which has no #IDTypeInfo anymore. */
-void BKE_gpencil_id_foreach_id(struct ID *id, struct LibraryForeachIDData *data);
 /** Free (or release) any data used by this grease pencil (does not free the gpencil itself). */
 void BKE_gpencil_free_data(struct bGPdata *gpd, bool free_all);
 void BKE_gpencil_free_layer_masks(struct bGPDlayer *gpl);

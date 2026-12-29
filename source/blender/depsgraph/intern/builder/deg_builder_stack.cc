@@ -35,8 +35,7 @@ namespace {
 
 void print(std::ostream &stream, const ID *id)
 {
-  const IDTypeInfo *id_type_info = BKE_idtype_get_info_from_id(id);
-  stream << std::setw(kPrintTypeWidth) << id_type_info->name << (id->name + 2) << "\n";
+  stream << std::setw(kPrintTypeWidth) << BKE_idtype_idcode_to_name(GS(id->name)) << (id->name + 2) << "\n";
 }
 
 void print(std::ostream &stream, const bConstraint *constraint)

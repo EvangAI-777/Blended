@@ -101,7 +101,7 @@ TreeElement *TreeDisplayLibraries::add_library_contents(Main &mainvar,
     lbarray.append(which_libbase(&mainvar, space_outliner_.filter_id_type));
   }
   else {
-    lbarray.extend(BKE_main_lists_get(mainvar));
+    lbarray.extend(BKE_main_lists_all_get(mainvar));
   }
 
   TreeElement *tenlib = nullptr;

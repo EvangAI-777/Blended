@@ -94,29 +94,11 @@ void BKE_libblock_free_datablock(ID *id, const int /*flag*/)
     return;
   }
 
-  /* Deregistered, but still in use (see #MAIN_DEREGISTERED_ID_CODES). The other types on that list
-   * have a drain of their own. */
-  switch (GS(id->name)) {
-    case ID_CU_LEGACY:
-      BKE_curve_id_free_data(id);
-      return;
-    case ID_LT:
-      BKE_lattice_id_free_data(id);
-      return;
-    case ID_PA:
-      BKE_particlesettings_id_free_data(id);
-      return;
-    case ID_TE:
-      BKE_texture_id_free_data(id);
-      return;
-    case ID_LS:
-      BKE_linestyle_id_free_data(id);
-      return;
-    case ID_GD_LEGACY:
-      BKE_gpencil_free_data(id_cast<bGPdata *>(id), true);
-      return;
-    default:
-      break;
+  if (const DeregisteredIDType *type = BKE_idtype_deregistered_get(GS(id->name))) {
+    if (type->free_data != nullptr) {
+      type->free_data(id);
+    }
+    return;
   }
 
   BLI_assert_msg(0, "IDType Missing IDTypeInfo");
@@ -344,7 +326,7 @@ static size_t id_delete(Main *bmain, Set<ID *> &ids_to_delete, const BKEIDDelete
   const int remapping_flags = (ID_REMAP_STORE_NEVER_NULL_USAGE | ID_REMAP_FORCE_NEVER_NULL_USAGE |
                                ID_REMAP_FORCE_INTERNAL_RUNTIME_POINTERS | extra_remapping_flags);
 
-  MainListsArray lbarray = BKE_main_lists_get(*bmain);
+  MainListsAllArray lbarray = BKE_main_lists_all_get(*bmain);
   const int base_count = lbarray.size();
 
   BKE_main_lock(bmain);
@@ -486,7 +468,7 @@ size_t BKE_id_multi_tagged_delete(Main *bmain, const BKEIDDeleteOptions &options
 {
   Set<ID *> ids_to_delete;
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_iter) {
     if (id_iter->tag & ID_TAG_DOIT) {
       ids_to_delete.add(id_iter);
     }

@@ -126,6 +126,20 @@ static void lattice_foreach_id(ID *id, LibraryForeachIDData *data)
   BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, lattice->key, IDWALK_CB_USER);
 }
 
+const DeregisteredIDType DeregisteredIDType_ID_LT = {
+    .id_code = ID_LT,
+    .name = "Lattice",
+    .name_plural = "lattices",
+    .ui_name_plural = N_("Lattices"),
+    .struct_size = sizeof(Lattice),
+    .struct_new = []() { return &MEM_new<Lattice>("Lattice")->id; },
+    .copy_data = lattice_copy_data,
+    .free_data = lattice_free_data,
+    .foreach_id = lattice_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = nullptr,
+};
+
 static void lattice_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   Lattice *lt = id_cast<Lattice *>(id);
@@ -392,35 +406,6 @@ Lattice *BKE_lattice_add(Main *bmain, const char *name)
   Lattice *lt = lattice_alloc_in_main(bmain, name);
   lattice_init_data(&lt->id);
   return lt;
-}
-
-ID *BKE_lattice_id_alloc(Main *bmain, const char *name, const bool in_main)
-{
-  if (in_main) {
-    return &lattice_alloc_in_main(bmain, name)->id;
-  }
-  Lattice *lt = MEM_new<Lattice>("Lattice");
-  BKE_libblock_runtime_ensure(lt->id);
-  lt->id.tag |= ID_TAG_NO_MAIN | ID_TAG_NO_USER_REFCOUNT;
-  *(reinterpret_cast<short *>(lt->id.name)) = ID_LT;
-  BLI_strncpy_utf8(lt->id.name + 2, name, sizeof(lt->id.name) - 2);
-  BKE_lib_libblock_session_uid_ensure(&lt->id);
-  return &lt->id;
-}
-
-void BKE_lattice_id_copy_data(Main *bmain, ID *id_dst, const ID *id_src, const int flag)
-{
-  lattice_copy_data(bmain, std::nullopt, id_dst, id_src, flag);
-}
-
-void BKE_lattice_id_free_data(ID *id)
-{
-  lattice_free_data(id);
-}
-
-void BKE_lattice_id_foreach_id(ID *id, LibraryForeachIDData *data)
-{
-  lattice_foreach_id(id, data);
 }
 
 void BKE_lattice_params_copy(Lattice *lt_dst, const Lattice *lt_src)

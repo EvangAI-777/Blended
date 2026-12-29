@@ -142,15 +142,19 @@ static void texture_foreach_id(ID *id, LibraryForeachIDData *data)
   BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, texture->ima, IDWALK_CB_USER);
 }
 
-void BKE_texture_id_foreach_id(ID *id, LibraryForeachIDData *data)
-{
-  texture_foreach_id(id, data);
-}
-
-void BKE_texture_id_free_data(ID *id)
-{
-  texture_free_data(id);
-}
+const DeregisteredIDType DeregisteredIDType_ID_TE = {
+    .id_code = ID_TE,
+    .name = "Texture",
+    .name_plural = "textures",
+    .ui_name_plural = N_("Textures"),
+    .struct_size = sizeof(Tex),
+    .struct_new = []() { return &MEM_new<Tex>("Tex")->id; },
+    .copy_data = texture_copy_data,
+    .free_data = texture_free_data,
+    .foreach_id = texture_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = nullptr,
+};
 
 static void texture_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {

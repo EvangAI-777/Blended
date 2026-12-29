@@ -103,12 +103,18 @@ void BKE_bpath_foreach_path_id(BPathForeachPathData *bpath_data, ID *id)
 
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(id);
 
-  BLI_assert(id_type != nullptr);
-  if (id_type == nullptr || id_type->foreach_path == nullptr) {
+  IDTypeForeachPathFunction foreach_path = nullptr;
+  if (id_type != nullptr) {
+    foreach_path = id_type->foreach_path;
+  }
+  else if (const DeregisteredIDType *type = BKE_idtype_deregistered_get(GS(id->name))) {
+    foreach_path = type->foreach_path;
+  }
+  if (foreach_path == nullptr) {
     return;
   }
 
-  id_type->foreach_path(id, bpath_data);
+  foreach_path(id, bpath_data);
 
   if (bpath_data->is_path_modified) {
     DEG_id_tag_update(id, ID_RECALC_SOURCE | ID_RECALC_SYNC_TO_EVAL);
@@ -118,7 +124,7 @@ void BKE_bpath_foreach_path_id(BPathForeachPathData *bpath_data, ID *id)
 void BKE_bpath_foreach_path_main(BPathForeachPathData *bpath_data)
 {
   ID *id;
-  FOREACH_MAIN_ID_BEGIN (bpath_data->bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bpath_data->bmain, id) {
     BKE_bpath_foreach_path_id(bpath_data, id);
   }
   FOREACH_MAIN_ID_END;
@@ -536,7 +542,7 @@ static bool relative_convert_foreach_path_cb(BPathForeachPathData *bpath_data,
 
   BLI_path_rel(path_test, data->basedir);
   if (!BLI_path_is_rel(path_test)) {
-    const char *type_name = BKE_idtype_get_info_from_id(bpath_data->owner_id)->name;
+    const char *type_name = BKE_idtype_idcode_to_name(GS(bpath_data->owner_id->name));
     const char *id_name = bpath_data->owner_id->name + 2;
     BKE_reportf(data->reports,
                 RPT_WARNING,
@@ -570,7 +576,7 @@ static bool absolute_convert_foreach_path_cb(BPathForeachPathData *bpath_data,
   STRNCPY(path_test, path_src);
   BLI_path_abs(path_test, data->basedir);
   if (BLI_path_is_rel(path_test)) {
-    const char *type_name = BKE_idtype_get_info_from_id(bpath_data->owner_id)->name;
+    const char *type_name = BKE_idtype_idcode_to_name(GS(bpath_data->owner_id->name));
     const char *id_name = bpath_data->owner_id->name + 2;
     BKE_reportf(data->reports,
                 RPT_WARNING,

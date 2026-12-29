@@ -255,7 +255,7 @@ static PyObject *bpy_user_map(PyObject *self, PyObject *args, PyObject *kwds)
 
   data_cb.types_bitmap = key_types_bitmap;
 
-  FOREACH_MAIN_LISTBASE_BEGIN (bmain, lb) {
+  FOREACH_MAIN_LISTBASE_ALL_BEGIN (bmain, lb) {
     FOREACH_MAIN_LISTBASE_ID_BEGIN (lb, id) {
       /* We cannot skip here in case we have some filter on key types... */
       if (key_types_bitmap == nullptr && val_types_bitmap != nullptr) {
@@ -483,7 +483,7 @@ static PyObject *bpy_file_path_map(PyObject *self, PyObject *args, PyObject *kwd
     ID *id;
     filepathmap_data.file_path_map = PyDict_New();
 
-    FOREACH_MAIN_LISTBASE_BEGIN (bmain, lb) {
+    FOREACH_MAIN_LISTBASE_ALL_BEGIN (bmain, lb) {
       FOREACH_MAIN_LISTBASE_ID_BEGIN (lb, id) {
         /* We can skip here in case we have some filter on key types. */
         if (key_types_bitmap && !id_check_type(id, key_types_bitmap)) {
@@ -789,7 +789,7 @@ static PyObject *bpy_file_path_foreach(PyObject *self, PyObject *args, PyObject 
   else {
     /* Visit all IDs, filtered by type if necessary. */
     ListBaseT<ID> *lb;
-    FOREACH_MAIN_LISTBASE_BEGIN (bmain, lb) {
+    FOREACH_MAIN_LISTBASE_ALL_BEGIN (bmain, lb) {
       ID *id;
       FOREACH_MAIN_LISTBASE_ID_BEGIN (lb, id) {
         if (visit_types_bitmap && !id_check_type(id, visit_types_bitmap.get())) {

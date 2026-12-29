@@ -381,14 +381,6 @@ void object_remove_particle_system(struct Main *bmain,
                                    struct ParticleSystem *psys);
 struct ParticleSettings *BKE_particlesettings_add(struct Main *bmain, const char *name);
 
-/**
- * What the #IDTypeInfo callbacks did for #ID_PA before it was deregistered. Only for the generic ID
- * code, which can't find them through the type anymore.
- */
-ID *BKE_particlesettings_id_alloc(Main *bmain, const char *name, bool in_main);
-void BKE_particlesettings_id_copy_data(ID *id_dst, const ID *id_src, int flag);
-void BKE_particlesettings_id_free_data(ID *id);
-void BKE_particlesettings_id_foreach_id(ID *id, LibraryForeachIDData *data);
 void psys_reset(struct ParticleSystem *psys, int mode);
 
 void psys_find_parents(struct ParticleSimulationData *sim, bool use_render_params);

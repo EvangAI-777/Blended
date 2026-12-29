@@ -21,6 +21,8 @@
 
 #include "DNA_ID.h"
 
+#include "BKE_idtype.hh"
+
 #include "BLI_enum_flags.hh"
 #include "BLI_function_ref.hh"
 
@@ -416,6 +418,12 @@ void BKE_library_ID_test_usages(Main *bmain,
                                 bool *r_is_used_local,
                                 bool *r_is_used_linked);
 
+/**
+ * Amounts per ID type: first by `INDEX_ID_<IDTYPE>` (with the total in #INDEX_ID_NULL), then by
+ * position in #DEREGISTERED_ID_CODES.
+ */
+using LibQueryIDTypeCounts = std::array<int, INDEX_ID_MAX + DEREGISTERED_ID_TYPES_NUM>;
+
 /** Parameters and result data structure for the 'unused IDs' functions below. */
 struct LibQueryUnusedIDsData {
   /** Process local data-blocks. */
@@ -444,21 +452,21 @@ struct LibQueryUnusedIDsData {
    *
    * \note Return value, set by the executed function.
    */
-  std::array<int, INDEX_ID_MAX> num_total;
+  LibQueryIDTypeCounts num_total;
   /**
    * Amount of detected as unused local data-blocks, per type and total as the last value of the
    * array (#INDEX_ID_NULL).
    *
    * \note Return value, set by the executed function.
    */
-  std::array<int, INDEX_ID_MAX> num_local;
+  LibQueryIDTypeCounts num_local;
   /**
    * Amount of detected as unused linked data-blocks, per type and total as the last value of the
    * array (#INDEX_ID_NULL).
    *
    * \note Return value, set by the executed function.
    */
-  std::array<int, INDEX_ID_MAX> num_linked;
+  LibQueryIDTypeCounts num_linked;
 };
 
 /**

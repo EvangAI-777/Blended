@@ -30,6 +30,9 @@ namespace blender::ed::outliner {
 
 const char *outliner_idcode_to_plural(short idcode)
 {
+  if (const DeregisteredIDType *type = BKE_idtype_deregistered_get(idcode)) {
+    return IFACE_(type->ui_name_plural);
+  }
   const char *propname = BKE_idtype_idcode_to_name_plural(idcode);
   PropertyRNA *prop = RNA_struct_type_find_property(RNA_BlendData, propname);
   return (prop) ? RNA_property_ui_name(prop) : "UNKNOWN";

@@ -1145,6 +1145,34 @@ static void kept_ui_move_for_undo(Main *old_bmain, Main *new_bmain)
 
 /** \} */
 
+/**
+ * Count what the kept UI uses. #BKE_main_id_refcount_recompute starts from zero, and doesn't get
+ * to the window manager and the screens (see #kept_ui_foreach_id).
+ */
+static void kept_ui_refcount_add(Main *bmain)
+{
+  wmWindowManager *wm = static_cast<wmWindowManager *>(bmain->wm.first);
+  if (wm == nullptr) {
+    return;
+  }
+  kept_ui_foreach_id(
+      bmain,
+      wm,
+      [](LibraryIDLinkCallbackData *cb_data) {
+        if (ID *id = *cb_data->id_pointer) {
+          if (cb_data->cb_flag & IDWALK_CB_USER) {
+            id_us_plus_no_lib(id);
+          }
+          if (cb_data->cb_flag & IDWALK_CB_USER_ONE) {
+            id_us_ensure_real(id);
+          }
+        }
+        return int(IDWALK_RET_NOP);
+      },
+      nullptr,
+      IDWALK_READONLY);
+}
+
 static void wm_data_consistency_ensure(wmWindowManager *curwm,
                                        Scene *cur_scene,
                                        ViewLayer *cur_view_layer)
@@ -1532,6 +1560,7 @@ static void setup_app_data(bContext *C,
   /* Both undo and regular file loading can perform some fairly complex ID manipulation, simpler
    * and safer to fully redo reference-counting. This is a relatively cheap process anyway. */
   BKE_main_id_refcount_recompute(bmain, false);
+  kept_ui_refcount_add(bmain);
 
   BLI_assert(BKE_main_namemap_validate(*bmain));
 
@@ -1719,6 +1748,13 @@ void BKE_blendfile_read_make_empty(bContext *C)
     FOREACH_MAIN_LISTBASE_ID_END;
   }
   FOREACH_MAIN_LISTBASE_END;
+
+  for (const short id_code : DEREGISTERED_ID_CODES) {
+    lb = which_libbase(bmain, id_code);
+    while ((id = static_cast<ID *>(lb->first))) {
+      BKE_id_delete(bmain, id);
+    }
+  }
 }
 
 /** \} */
@@ -2467,7 +2503,7 @@ void PartialWriteContext::remove_unused(const bool clear_extra_user)
 
   if (clear_extra_user) {
     ID *id_iter;
-    FOREACH_MAIN_ID_BEGIN (&this->bmain, id_iter) {
+    FOREACH_MAIN_ID_ALL_BEGIN (&this->bmain, id_iter) {
       id_us_clear_real(id_iter);
     }
     FOREACH_MAIN_ID_END;
@@ -2478,7 +2514,7 @@ void PartialWriteContext::remove_unused(const bool clear_extra_user)
              "Removing %d unused IDs from current partial write context",
              parameters.num_total[INDEX_ID_NULL]);
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (&this->bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (&this->bmain, id_iter) {
     if ((id_iter->tag & ID_TAG_DOIT) != 0) {
       BKE_main_idmap_remove_id(matching_uid_map_, id_iter);
     }
@@ -2502,7 +2538,7 @@ bool PartialWriteContext::is_valid()
   ID *id_iter;
 
   /* Fill `ids_in_context`, check uniqueness of session_uid's. */
-  FOREACH_MAIN_ID_BEGIN (&this->bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (&this->bmain, id_iter) {
     ids_in_context.add(id_iter);
     if (session_uids_in_context.contains(id_iter->session_uid)) {
       CLOG_ERROR(&LOG_PARTIALWRITE, "ID %s does not have a unique session_uid", id_iter->name);
@@ -2546,7 +2582,7 @@ bool PartialWriteContext::is_valid()
     }
     return IDWALK_RET_NOP;
   };
-  FOREACH_MAIN_ID_BEGIN (&this->bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (&this->bmain, id_iter) {
     BKE_library_foreach_ID_link(
         &this->bmain, id_iter, id_validate_dependencies_cb, nullptr, IDWALK_READONLY);
   }

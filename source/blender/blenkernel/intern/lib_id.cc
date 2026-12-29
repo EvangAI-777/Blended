@@ -274,7 +274,7 @@ void BKE_lib_id_clear_library_data(Main *bmain, ID *id, const int flags)
    * reality they remain the same data. For undo this info is critical now. */
   DEG_id_tag_update_ex(bmain, id, ID_RECALC_SYNC_TO_EVAL);
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_iter) {
     BKE_library_foreach_ID_link(
         bmain, id_iter, lib_id_clear_library_data_users_update_cb, id, IDWALK_READONLY);
   }
@@ -677,52 +677,55 @@ bool BKE_id_copy_is_allowed(const ID *id)
 #undef LIB_ID_TYPES_NOCOPY
 }
 
-/** Types that #deregistered_id_copy can copy. */
-static bool deregistered_id_is_copyable(const ID *id)
-{
-  return ELEM(GS(id->name), ID_CU_LEGACY, ID_LT, ID_PA);
-}
-
 /**
- * Copy the data of text, curve, surface and lattice objects, and particle settings. Their types are
- * deregistered, so #BKE_libblock_copy_in_lib can't allocate them, but objects still use and
- * duplicate them.
+ * Copy a data-block of a deregistered type. #BKE_libblock_copy_in_lib can't allocate these, but
+ * objects and tools still use and duplicate them.
  */
 static ID *deregistered_id_copy(Main *bmain,
                                 std::optional<Library *> owner_library,
                                 const ID *id,
                                 const int flag)
 {
+  const DeregisteredIDType *type = BKE_idtype_deregistered_get(GS(id->name));
+  if (type == nullptr || (flag & LIB_ID_CREATE_NO_ALLOCATE) != 0) {
+    return nullptr;
+  }
+
   const bool in_main = (flag & LIB_ID_CREATE_NO_MAIN) == 0;
   const char *name = BKE_id_name(*id);
-  ID *new_id = nullptr;
-  size_t size = 0;
-  switch (GS(id->name)) {
-    case ID_CU_LEGACY:
-      new_id = BKE_curve_id_alloc(bmain, name, in_main);
-      size = sizeof(Curve);
-      break;
-    case ID_LT:
-      new_id = BKE_lattice_id_alloc(bmain, name, in_main);
-      size = sizeof(Lattice);
-      break;
-    case ID_PA:
-      new_id = BKE_particlesettings_id_alloc(bmain, name, in_main);
-      size = sizeof(ParticleSettings);
-      break;
-    default:
-      BLI_assert_unreachable();
-      return nullptr;
+  ID *new_id = type->struct_new();
+  BKE_libblock_runtime_ensure(*new_id);
+  *(reinterpret_cast<short *>(new_id->name)) = type->id_code;
+  if (!in_main) {
+    new_id->tag |= ID_TAG_NO_MAIN;
   }
-  new_id->us = (in_main && (flag & LIB_ID_CREATE_NO_USER_REFCOUNT) == 0) ? 1 : 0;
-
-  if (owner_library) {
-    new_id->lib = *owner_library;
+  if ((flag & LIB_ID_CREATE_NO_USER_REFCOUNT) != 0) {
+    new_id->tag |= ID_TAG_NO_USER_REFCOUNT;
   }
+  else {
+    new_id->us = 1;
+  }
+  if (flag & LIB_ID_CREATE_LOCAL) {
+    new_id->tag |= ID_TAG_LOCALIZED;
+  }
+  new_id->lib = owner_library ? *owner_library : nullptr;
+  if (in_main) {
+    ListBaseT<ID> *lb = which_libbase(bmain, type->id_code);
+    BKE_main_lock(bmain);
+    BLI_addtail(lb, new_id);
+    BKE_id_new_name_validate(
+        *bmain, *lb, *new_id, name, IDNewNameMode::RenameExistingNever, true);
+    bmain->is_memfile_undo_written = false;
+    BKE_main_unlock(bmain);
+  }
+  else {
+    BLI_strncpy_utf8(new_id->name + 2, name, sizeof(new_id->name) - 2);
+  }
+  BKE_lib_libblock_session_uid_ensure(new_id);
 
   memcpy(reinterpret_cast<char *>(new_id) + sizeof(ID),
          reinterpret_cast<const char *>(id) + sizeof(ID),
-         size - sizeof(ID));
+         type->struct_size - sizeof(ID));
 
   /* User counts are handled by #BKE_id_copy_in_lib. */
   const int copy_data_flag = flag | LIB_ID_CREATE_NO_USER_REFCOUNT;
@@ -732,21 +735,14 @@ static ID *deregistered_id_copy(Main *bmain,
   if (id->system_properties) {
     new_id->system_properties = IDP_CopyProperty_ex(id->system_properties, copy_data_flag);
   }
-  /* The animation data is the first member after the ID, like in every type that has it. */
-  AnimData **adt = &reinterpret_cast<IdAdtTemplate *>(new_id)->adt;
-  *adt = (flag & LIB_ID_COPY_NO_ANIMDATA) ? nullptr :
-                                            BKE_animdata_copy(bmain, *adt, copy_data_flag);
+  /* NOTE: No animation data to copy, see #id_type_can_have_animdata. */
 
-  switch (GS(id->name)) {
-    case ID_CU_LEGACY:
-      BKE_curve_id_copy_data(bmain, new_id, id, flag);
-      break;
-    case ID_LT:
-      BKE_lattice_id_copy_data(bmain, new_id, id, flag);
-      break;
-    case ID_PA:
-      BKE_particlesettings_id_copy_data(new_id, id, flag);
-      break;
+  if (type->copy_data != nullptr) {
+    type->copy_data(bmain, owner_library, new_id, id, flag);
+  }
+
+  if (flag & LIB_ID_COPY_ID_NEW_SET) {
+    ID_NEW_SET(const_cast<ID *>(id), new_id);
   }
   return new_id;
 }
@@ -791,11 +787,8 @@ ID *BKE_id_copy_in_lib(Main *bmain,
       idtype_info->copy_data(bmain, owner_library, newid, id, flag);
     }
   }
-  else if (deregistered_id_is_copyable(id) && (flag & LIB_ID_CREATE_NO_ALLOCATE) == 0) {
-    newid = deregistered_id_copy(bmain, owner_library, id, flag);
-  }
   else {
-    BLI_assert_msg(0, "IDType Missing IDTypeInfo");
+    newid = deregistered_id_copy(bmain, owner_library, id, flag);
   }
 
   BLI_assert_msg(newid, "Could not get an allocated new ID to copy into");
@@ -1163,7 +1156,8 @@ bool id_single_user(bContext *C, ID *id, PointerRNA *ptr, PropertyRNA *prop)
          * will also increment it if it's a user-reference-counting usage, decrement it here. */
         id_us_min(newid);
         /* 'Never unused' IDs types should always have an extra 'virtual' user ensured. */
-        if (BKE_idtype_get_info_from_id(newid)->flags & IDTYPE_FLAGS_NEVER_UNUSED) {
+        const IDTypeInfo *idtype_info = BKE_idtype_get_info_from_id(newid);
+        if (idtype_info != nullptr && (idtype_info->flags & IDTYPE_FLAGS_NEVER_UNUSED)) {
           id_us_ensure_real(newid);
         }
 
@@ -1321,7 +1315,7 @@ void BKE_main_id_tag_idcode(Main *mainvar, const short type, const int tag, cons
 
 void BKE_main_id_tag_all(Main *mainvar, const int tag, const bool value)
 {
-  MainListsArray lbarray = BKE_main_lists_get(*mainvar);
+  MainListsAllArray lbarray = BKE_main_lists_all_get(*mainvar);
   int a = lbarray.size();
   while (a--) {
     BKE_main_id_tag_listbase(lbarray[a], tag, value);
@@ -1346,7 +1340,7 @@ void BKE_main_id_flag_listbase(ListBaseT<ID> *lb, const int flag, const bool val
 
 void BKE_main_id_flag_all(Main *bmain, const int flag, const bool value)
 {
-  MainListsArray lbarray = BKE_main_lists_get(*bmain);
+  MainListsAllArray lbarray = BKE_main_lists_all_get(*bmain);
   int a = lbarray.size();
   while (a--) {
     BKE_main_id_flag_listbase(lbarray[a], flag, value);
@@ -1837,7 +1831,7 @@ ID *BKE_libblock_find_session_uid(Main *bmain, const short type, const uint32_t 
 ID *BKE_libblock_find_session_uid(Main *bmain, const uint32_t session_uid)
 {
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_iter) {
     if (id_iter->session_uid == session_uid) {
       return id_iter;
     }
@@ -2099,7 +2093,7 @@ void BKE_main_id_newptr_and_tag_clear(Main *bmain)
 {
   ID *id;
 
-  FOREACH_MAIN_ID_BEGIN (bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
     BKE_id_newptr_and_tag_clear(id);
   }
   FOREACH_MAIN_ID_END;
@@ -2133,7 +2127,7 @@ void BKE_main_id_refcount_recompute(Main *bmain, const bool do_linked_only)
 {
   ID *id;
 
-  FOREACH_MAIN_ID_BEGIN (bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
     if (!ID_IS_LINKED(id) && do_linked_only) {
       continue;
     }
@@ -2151,7 +2145,7 @@ void BKE_main_id_refcount_recompute(Main *bmain, const bool do_linked_only)
   FOREACH_MAIN_ID_END;
 
   /* Go over whole Main database to re-generate proper user-counts. */
-  FOREACH_MAIN_ID_BEGIN (bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
     BKE_library_foreach_ID_link(bmain,
                                 id,
                                 id_refcount_recompute_callback,
@@ -2595,7 +2589,7 @@ bool BKE_id_can_be_asset(const ID *id)
 ID *BKE_id_owner_get(ID *id, const bool debug_relationship_assert)
 {
   const IDTypeInfo *idtype = BKE_idtype_get_info_from_id(id);
-  if (idtype->owner_pointer_get != nullptr) {
+  if (idtype != nullptr && idtype->owner_pointer_get != nullptr) {
     ID **owner_id_pointer = idtype->owner_pointer_get(id, debug_relationship_assert);
     if (owner_id_pointer != nullptr) {
       return *owner_id_pointer;

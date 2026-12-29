@@ -925,6 +925,15 @@ static int outliner_id_copy_tag(SpaceOutliner *space_outliner,
         continue;
       }
       const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(tselem->id);
+      if (id_type == nullptr) {
+        /* The copy buffer is a file, and these types are not written to files. */
+        BKE_reportf(reports,
+                    RPT_INFO,
+                    "Copying ID '%s' is not possible, '%s' type of data-blocks is not supported",
+                    tselem->id->name,
+                    BKE_idtype_idcode_to_name(GS(tselem->id->name)));
+        continue;
+      }
       if (id_type->flags & (IDTYPE_FLAGS_NO_COPY | IDTYPE_FLAGS_NO_LIBLINKING)) {
         BKE_reportf(reports,
                     RPT_INFO,
@@ -2405,7 +2414,7 @@ static bool ed_operator_outliner_id_orphans_active(bContext *C)
 }
 
 static void unused_message_gen(std::string &message,
-                               const std::array<int, INDEX_ID_MAX> &num_tagged)
+                               const LibQueryIDTypeCounts &num_tagged)
 {
   bool is_first = true;
   if (num_tagged[INDEX_ID_NULL] == 0) {
@@ -2418,17 +2427,21 @@ static void unused_message_gen(std::string &message,
    *
    * It makes more sense to present to the user the deleted numbers of Collections or Objects
    * before the ones for object data or Materials. */
-  for (int i = INDEX_ID_MAX - 2; i >= 0; i--) {
-    if (num_tagged[i] != 0) {
-      message += fmt::format(
-          "{}{} {}",
-          (is_first) ? "" : ", ",
-          num_tagged[i],
-          (num_tagged[i] > 1) ?
-              IFACE_(BKE_idtype_idcode_to_name_plural(BKE_idtype_index_to_idcode(i))) :
-              IFACE_(BKE_idtype_idcode_to_name(BKE_idtype_index_to_idcode(i))));
+  auto add_type = [&](const int num, const short id_code) {
+    if (num != 0) {
+      message += fmt::format("{}{} {}",
+                             (is_first) ? "" : ", ",
+                             num,
+                             (num > 1) ? IFACE_(BKE_idtype_idcode_to_name_plural(id_code)) :
+                                         IFACE_(BKE_idtype_idcode_to_name(id_code)));
       is_first = false;
     }
+  };
+  for (int i = INDEX_ID_MAX - 2; i >= 0; i--) {
+    add_type(num_tagged[i], BKE_idtype_index_to_idcode(i));
+  }
+  for (int i = 0; i < DEREGISTERED_ID_TYPES_NUM; i++) {
+    add_type(num_tagged[INDEX_ID_MAX + i], DEREGISTERED_ID_CODES[i]);
   }
 }
 

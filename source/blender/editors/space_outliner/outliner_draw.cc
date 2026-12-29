@@ -2573,6 +2573,14 @@ static BIFIconID tree_element_get_icon_from_id(const ID *id)
       return ICON_COLOR;
     case ID_VF:
       return ICON_FILE_FONT;
+    case ID_PA:
+      return ICON_PARTICLE_DATA;
+    case ID_TE:
+      return ICON_TEXTURE_DATA;
+    case ID_LS:
+      return ICON_LINE_DATA;
+    case ID_GD_LEGACY:
+      return ICON_OUTLINER_DATA_GREASEPENCIL;
     default:
       return ICON_NONE;
   }
@@ -3075,6 +3083,11 @@ int tree_element_id_type_to_index(TreeElement *te)
 
   int id_index = 0;
   if (tselem->type == TSE_SOME_ID) {
+    const int deregistered_index = BKE_idtype_deregistered_index(te->idcode);
+    if (deregistered_index != -1) {
+      /* These come after all the others. */
+      return INDEX_ID_MAX + OB_TYPE_MAX + deregistered_index;
+    }
     id_index = BKE_idtype_idcode_to_index(te->idcode);
   }
   else if (tselem->type == TSE_GREASE_PENCIL_NODE) {
@@ -3097,9 +3110,9 @@ int tree_element_id_type_to_index(TreeElement *te)
 }
 
 struct MergedIconRow {
-  eOLDrawState active[INDEX_ID_MAX + OB_TYPE_MAX];
-  int num_elements[INDEX_ID_MAX + OB_TYPE_MAX];
-  TreeElement *tree_element[INDEX_ID_MAX + OB_TYPE_MAX];
+  eOLDrawState active[INDEX_ID_MAX + OB_TYPE_MAX + DEREGISTERED_ID_TYPES_NUM];
+  int num_elements[INDEX_ID_MAX + OB_TYPE_MAX + DEREGISTERED_ID_TYPES_NUM];
+  TreeElement *tree_element[INDEX_ID_MAX + OB_TYPE_MAX + DEREGISTERED_ID_TYPES_NUM];
 };
 
 static void outliner_draw_iconrow(ui::Block *block,
@@ -3218,7 +3231,7 @@ static void outliner_draw_iconrow(ui::Block *block,
   }
 
   if (level == 0) {
-    for (int i = 0; i < INDEX_ID_MAX; i++) {
+    for (int i = 0; i < INDEX_ID_MAX + DEREGISTERED_ID_TYPES_NUM; i++) {
       const int num_subtypes = (i == INDEX_ID_OB) ? OB_TYPE_MAX : 1;
       /* See tree_element_id_type_to_index for the index logic. */
       int index_base = i;

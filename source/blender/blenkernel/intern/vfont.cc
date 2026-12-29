@@ -135,6 +135,20 @@ static void vfont_foreach_path(ID *id, BPathForeachPathData *bpath_data)
   BKE_bpath_foreach_path_fixed_process(bpath_data, vfont->filepath, sizeof(vfont->filepath));
 }
 
+const DeregisteredIDType DeregisteredIDType_ID_VF = {
+    .id_code = ID_VF,
+    .name = "Font",
+    .name_plural = "fonts",
+    .ui_name_plural = N_("Fonts"),
+    .struct_size = sizeof(VFont),
+    .struct_new = []() { return &MEM_new<VFont>("VFont")->id; },
+    .copy_data = vfont_copy_data,
+    .free_data = vfont_free_data,
+    .foreach_id = nullptr,
+    .foreach_path = vfont_foreach_path,
+    .foreach_working_space_color = nullptr,
+};
+
 static void vfont_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   VFont *vf = id_cast<VFont *>(id);

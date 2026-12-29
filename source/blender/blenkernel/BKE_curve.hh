@@ -110,14 +110,6 @@ Curve *BKE_curve_add(Main *bmain, const char *name, int type);
  */
 Curve *BKE_curve_new_nomain();
 void BKE_curve_free_nomain(Curve *cu);
-/**
- * What the #IDTypeInfo callbacks did for #ID_CU_LEGACY before it was deregistered. Only for the
- * generic ID code (#BKE_id_copy_ex, #BKE_id_free, #BKE_library_foreach_ID_link).
- */
-ID *BKE_curve_id_alloc(Main *bmain, const char *name, bool in_main);
-void BKE_curve_id_copy_data(Main *bmain, ID *id_dst, const ID *id_src, int flag);
-void BKE_curve_id_free_data(ID *id);
-void BKE_curve_id_foreach_id(ID *id, LibraryForeachIDData *data);
 void BKE_curve_type_test(Object *ob, bool dimension_update);
 void BKE_curve_dimension_update(Curve *cu);
 

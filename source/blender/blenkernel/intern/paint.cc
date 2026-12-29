@@ -126,6 +126,20 @@ static void palette_foreach_working_space_color(ID *id,
   }
 }
 
+const DeregisteredIDType DeregisteredIDType_ID_PAL = {
+    .id_code = ID_PAL,
+    .name = "Palette",
+    .name_plural = "palettes",
+    .ui_name_plural = N_("Palettes"),
+    .struct_size = sizeof(Palette),
+    .struct_new = []() { return &MEM_new<Palette>("Palette")->id; },
+    .copy_data = palette_copy_data,
+    .free_data = palette_free_data,
+    .foreach_id = nullptr,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = palette_foreach_working_space_color,
+};
+
 static void palette_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   Palette *palette = id_cast<Palette *>(id);

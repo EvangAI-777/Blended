@@ -135,6 +135,20 @@ static void curve_free_data(ID *id)
   MEM_SAFE_DELETE(curve->tb);
 }
 
+static void curve_foreach_path(ID *id, BPathForeachPathData *bpath_data)
+{
+  Curve *curve = id_cast<Curve *>(id);
+  char(*paths[])[FILE_MAX] = {&curve->font_filepath,
+                              &curve->font_bold_filepath,
+                              &curve->font_italic_filepath,
+                              &curve->font_bold_italic_filepath};
+  for (char(*path)[FILE_MAX] : paths) {
+    if ((*path)[0] != '\0' && !STREQ(*path, FO_BUILTIN_NAME)) {
+      BKE_bpath_foreach_path_fixed_process(bpath_data, *path, sizeof(*path));
+    }
+  }
+}
+
 static void curve_foreach_id(ID *id, LibraryForeachIDData *data)
 {
   Curve *curve = reinterpret_cast<Curve *>(id);
@@ -151,6 +165,20 @@ static void curve_foreach_id(ID *id, LibraryForeachIDData *data)
   BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, curve->vfonti, IDWALK_CB_USER);
   BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, curve->vfontbi, IDWALK_CB_USER);
 }
+
+const DeregisteredIDType DeregisteredIDType_ID_CU_LEGACY = {
+    .id_code = ID_CU_LEGACY,
+    .name = "Curve",
+    .name_plural = "curves",
+    .ui_name_plural = N_("Curves"),
+    .struct_size = sizeof(Curve),
+    .struct_new = []() { return &MEM_new<Curve>("Curve")->id; },
+    .copy_data = curve_copy_data,
+    .free_data = curve_free_data,
+    .foreach_id = curve_foreach_id,
+    .foreach_path = curve_foreach_path,
+    .foreach_working_space_color = nullptr,
+};
 
 static void curve_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
@@ -425,37 +453,6 @@ Curve *BKE_curve_add(Main *bmain, const char *name, int type)
   Curve *cu = curve_alloc_in_main(bmain, name);
   BKE_curve_init(cu, type);
   return cu;
-}
-
-static Curve *curve_alloc_no_main(const char *name)
-{
-  Curve *cu = MEM_new<Curve>(__func__);
-  BKE_libblock_runtime_ensure(cu->id);
-  cu->id.tag |= ID_TAG_NO_MAIN | ID_TAG_NO_USER_REFCOUNT;
-  *(reinterpret_cast<short *>(cu->id.name)) = ID_CU_LEGACY;
-  BLI_strncpy_utf8(cu->id.name + 2, name, sizeof(cu->id.name) - 2);
-  BKE_lib_libblock_session_uid_ensure(&cu->id);
-  return cu;
-}
-
-ID *BKE_curve_id_alloc(Main *bmain, const char *name, const bool in_main)
-{
-  return in_main ? &curve_alloc_in_main(bmain, name)->id : &curve_alloc_no_main(name)->id;
-}
-
-void BKE_curve_id_copy_data(Main *bmain, ID *id_dst, const ID *id_src, const int flag)
-{
-  curve_copy_data(bmain, std::nullopt, id_dst, id_src, flag);
-}
-
-void BKE_curve_id_free_data(ID *id)
-{
-  curve_free_data(id);
-}
-
-void BKE_curve_id_foreach_id(ID *id, LibraryForeachIDData *data)
-{
-  curve_foreach_id(id, data);
 }
 
 Curve *BKE_curve_new_nomain()

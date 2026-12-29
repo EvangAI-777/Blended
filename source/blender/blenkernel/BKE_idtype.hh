@@ -454,4 +454,67 @@ void BKE_idtype_id_foreach_cache(ID *id,
                                  IDTypeForeachCacheFunctionCallback function_callback,
                                  void *user_data);
 
+/* -------------------------------------------------------------------- */
+/** \name Deregistered ID types that are still in use
+ *
+ * These types have no #IDTypeInfo, no index and no name map, and are not written to files. They
+ * still have a list in #Main (see #which_libbase), and the running program uses them: as object
+ * data, or through modifiers, particle systems, tools and annotations.
+ *
+ * Everything that generic ID code needs to know about such a type is in one #DeregisteredIDType,
+ * next to the code of the type, so that no step gets forgotten for one of them. To loop over
+ * the data-blocks, see #FOREACH_MAIN_ID_ALL_BEGIN.
+ * \{ */
+
+inline constexpr short DEREGISTERED_ID_CODES[] = {ID_CU_LEGACY,
+                                                  ID_LT,
+                                                  ID_VF,
+                                                  ID_BR,
+                                                  ID_PAL,
+                                                  ID_MSK,
+                                                  ID_LP,
+                                                  ID_PA,
+                                                  ID_TE,
+                                                  ID_LS,
+                                                  ID_GD_LEGACY};
+inline constexpr int DEREGISTERED_ID_TYPES_NUM = sizeof(DEREGISTERED_ID_CODES) /
+                                                 sizeof(*DEREGISTERED_ID_CODES);
+
+struct DeregisteredIDType {
+  short id_code;
+  /** Same meaning as in #IDTypeInfo. */
+  const char *name;
+  const char *name_plural;
+  /** The types have no collection in `bpy.data` to take the name from. */
+  const char *ui_name_plural;
+  size_t struct_size;
+  /** Allocate the struct with its default values, without any data-block setup. */
+  ID *(*struct_new)();
+  /** These can all be null, if there is nothing to do. */
+  IDTypeCopyDataFunction copy_data;
+  IDTypeFreeDataFunction free_data;
+  IDTypeForeachIDFunction foreach_id;
+  IDTypeForeachPathFunction foreach_path;
+  IDTypeForeachColorFunction foreach_working_space_color;
+};
+
+extern const DeregisteredIDType DeregisteredIDType_ID_CU_LEGACY;
+extern const DeregisteredIDType DeregisteredIDType_ID_LT;
+extern const DeregisteredIDType DeregisteredIDType_ID_VF;
+extern const DeregisteredIDType DeregisteredIDType_ID_BR;
+extern const DeregisteredIDType DeregisteredIDType_ID_PAL;
+extern const DeregisteredIDType DeregisteredIDType_ID_MSK;
+extern const DeregisteredIDType DeregisteredIDType_ID_LP;
+extern const DeregisteredIDType DeregisteredIDType_ID_PA;
+extern const DeregisteredIDType DeregisteredIDType_ID_TE;
+extern const DeregisteredIDType DeregisteredIDType_ID_LS;
+extern const DeregisteredIDType DeregisteredIDType_ID_GD_LEGACY;
+
+/** \return Null for registered types, and for types that are gone altogether. */
+const DeregisteredIDType *BKE_idtype_deregistered_get(short id_code);
+/** \return The position in #DEREGISTERED_ID_CODES, or -1. */
+int BKE_idtype_deregistered_index(short id_code);
+
+/** \} */
+
 }  // namespace blender

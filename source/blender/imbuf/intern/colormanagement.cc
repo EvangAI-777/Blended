@@ -3607,7 +3607,7 @@ void IMB_colormanagement_working_space_convert(Main *bmain,
    * though, they don't have colors. */
   /* TODO: Multithreading over IDs? */
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_iter) {
     if (linked_only) {
       if (!id_iter->lib) {
         continue;
@@ -3620,8 +3620,13 @@ void IMB_colormanagement_working_space_convert(Main *bmain,
     }
 
     const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(id_iter);
-    if (id_type->foreach_working_space_color) {
-      id_type->foreach_working_space_color(id_iter, fn);
+    const DeregisteredIDType *deregistered_type = BKE_idtype_deregistered_get(GS(id_iter->name));
+    const IDTypeForeachColorFunction foreach_color =
+        id_type           ? id_type->foreach_working_space_color :
+        deregistered_type ? deregistered_type->foreach_working_space_color :
+                            nullptr;
+    if (foreach_color) {
+      foreach_color(id_iter, fn);
       if (depsgraph_tag) {
         DEG_id_tag_update(id_iter, ID_RECALC_ALL);
       }

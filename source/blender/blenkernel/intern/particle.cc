@@ -3772,8 +3772,9 @@ void object_remove_particle_system(Main *bmain,
   DEG_id_tag_update(&ob->id, ID_RECALC_SYNC_TO_EVAL);
 }
 
-static void particle_settings_free_data(ParticleSettings &part)
+static void particle_settings_free_data(ID *id)
 {
+  ParticleSettings &part = *id_cast<ParticleSettings *>(id);
   for (MTex *&mtex : part.mtex) {
     MEM_SAFE_DELETE(mtex);
   }
@@ -3797,24 +3798,11 @@ static void particle_settings_free_data(ParticleSettings &part)
   MEM_SAFE_DELETE(part.fluid);
 }
 
-ID *BKE_particlesettings_id_alloc(Main *bmain, const char *name, const bool in_main)
-{
-  if (in_main) {
-    ParticleSettings *part = BKE_particlesettings_add(bmain, name);
-    /* The caller overwrites it all with the data of another data-block. */
-    particle_settings_free_data(*part);
-    return &part->id;
-  }
-  ParticleSettings *part = MEM_new<ParticleSettings>("ParticleSettings");
-  BKE_libblock_runtime_ensure(part->id);
-  part->id.tag |= ID_TAG_NO_MAIN | ID_TAG_NO_USER_REFCOUNT;
-  *(reinterpret_cast<short *>(part->id.name)) = ID_PA;
-  BLI_strncpy_utf8(part->id.name + 2, name, sizeof(part->id.name) - 2);
-  BKE_lib_libblock_session_uid_ensure(&part->id);
-  return &part->id;
-}
-
-void BKE_particlesettings_id_copy_data(ID *id_dst, const ID *id_src, const int /*flag*/)
+static void particle_settings_copy_data(Main * /*bmain*/,
+                                        std::optional<Library *> /*owner_library*/,
+                                        ID *id_dst,
+                                        const ID *id_src,
+                                        const int /*flag*/)
 {
   ParticleSettings *part_dst = id_cast<ParticleSettings *>(id_dst);
   const ParticleSettings *part_src = id_cast<const ParticleSettings *>(id_src);
@@ -3848,12 +3836,7 @@ void BKE_particlesettings_id_copy_data(ID *id_dst, const ID *id_src, const int /
   }
 }
 
-void BKE_particlesettings_id_free_data(ID *id)
-{
-  particle_settings_free_data(*id_cast<ParticleSettings *>(id));
-}
-
-void BKE_particlesettings_id_foreach_id(ID *id, LibraryForeachIDData *data)
+static void particle_settings_foreach_id(ID *id, LibraryForeachIDData *data)
 {
   ParticleSettings *part = id_cast<ParticleSettings *>(id);
 
@@ -3897,6 +3880,20 @@ void BKE_particlesettings_id_foreach_id(ID *id, LibraryForeachIDData *data)
     BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, weight.ob, IDWALK_CB_NOP);
   }
 }
+
+const DeregisteredIDType DeregisteredIDType_ID_PA = {
+    .id_code = ID_PA,
+    .name = "ParticleSettings",
+    .name_plural = "particles",
+    .ui_name_plural = N_("Particles"),
+    .struct_size = sizeof(ParticleSettings),
+    .struct_new = []() { return &MEM_new<ParticleSettings>("ParticleSettings")->id; },
+    .copy_data = particle_settings_copy_data,
+    .free_data = particle_settings_free_data,
+    .foreach_id = particle_settings_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = nullptr,
+};
 
 ParticleSettings *BKE_particlesettings_add(Main *bmain, const char *name)
 {

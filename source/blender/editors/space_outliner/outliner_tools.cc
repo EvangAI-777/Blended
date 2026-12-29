@@ -1259,7 +1259,7 @@ static void id_override_library_create_hierarchy(
   for (OutlinerLiboverrideDataIDRoot &data_idroot : data_idroots) {
     /* For now, remap all local usages of linked ID to local override one here. */
     ID *id_iter;
-    FOREACH_MAIN_ID_BEGIN (&bmain, id_iter) {
+    FOREACH_MAIN_ID_ALL_BEGIN (&bmain, id_iter) {
       if (ID_IS_LINKED(id_iter) || ID_IS_OVERRIDE_LIBRARY(id_iter)) {
         id_iter->tag &= ~ID_TAG_DOIT;
       }
