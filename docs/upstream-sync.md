@@ -80,7 +80,7 @@ Status on 2026-12-29: still no upstream merge. Upstream has released Blender 5.2
 
 Upstream is reachable from cloud sessions through the GitHub mirror (`https://github.com/blender/blender.git`); `projects.blender.org` is blocked there.
 
-**Since 2026-12-29** `projects.blender.org` and `download.blender.org` are open in Charles's cloud environment, so the prebuilt Linux libraries and the Git LFS files can be fetched there as well.
+**Since 2026-12-29** `projects.blender.org` and `download.blender.org` are open in Charles's cloud environment, so the prebuilt Linux libraries and the Git LFS files can be fetched there as well. So `upstream` is Blender's own site there too, as in the setup above, and the GitHub mirror isn't needed anymore.
 
 ### What can be tried before a merge now
 
