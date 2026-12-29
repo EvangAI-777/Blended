@@ -29,6 +29,7 @@
 #include "BKE_bpath.hh"
 #include "BKE_global.hh"
 #include "BKE_idtype.hh"
+#include "BKE_lattice.hh"
 #include "BKE_lib_id.hh"
 #include "BKE_lib_query.hh"
 #include "BKE_lib_remap.hh"
@@ -38,6 +39,7 @@
 #include "BKE_main_namemap.hh"
 #include "BKE_paint.hh"
 #include "BKE_report.hh"
+#include "BKE_vfont.hh"
 
 #include "IMB_colormanagement.hh"
 #include "IMB_imbuf.hh"
@@ -188,6 +190,10 @@ void BKE_main_clear(Main &bmain)
    * too, because #BKE_gpencil_palette_ensure and operators add palettes later. No data-block
    * points to them: brushes embed their palette. */
   BKE_palette_drain_from_bmain(&bmain);
+  /* Lattices made after reading the file, and fonts, which text loads when it needs them. After
+   * the objects and curves, which point to them. */
+  BKE_lattice_drain_from_bmain(&bmain);
+  BKE_vfont_drain_from_bmain(&bmain);
 
   if (bmain.relations) {
     BKE_main_relations_free(&bmain);
@@ -1111,9 +1117,9 @@ MainListsArray BKE_main_lists_get(Main &bmain)
   /* Intentionally excluded — Blended 0.5.0 Bucket 3 fold-downs (Scar 2):
    * bmain.lattices, bmain.palettes, and bmain.masks are kept as non-indexed runtime listbases
    * so that which_libbase() routing and blenloader versioning paths remain intact.
-   * They are NOT registered ID types (INIT_TYPE removed) and are NOT freed by
-   * BKE_main_free — this is the known Category C deferred memory leak, accepted
-   * until a post-read drain pass is added in a future version. */
+   * They are NOT registered ID types (INIT_TYPE removed), so the loop over this array doesn't
+   * free them. BKE_main_clear drains every such listbase after that loop, and readfile.cc drains
+   * some of them after reading a file. */
 
   return lb;
 }
