@@ -147,6 +147,11 @@ void BKE_texture_id_foreach_id(ID *id, LibraryForeachIDData *data)
   texture_foreach_id(id, data);
 }
 
+void BKE_texture_id_free_data(ID *id)
+{
+  texture_free_data(id);
+}
+
 static void texture_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   Tex *tex = id_cast<Tex *>(id);

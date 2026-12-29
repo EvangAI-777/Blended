@@ -208,6 +208,14 @@ static bScreen *workspace_screen_duplicate(Main *bmain, const bScreen *screen_sr
   }
   BKE_lib_libblock_session_uid_ensure(&screen->id);
 
+  /* Custom properties, which generic ID copying took care of. */
+  if (screen_src->id.properties) {
+    screen->id.properties = IDP_CopyProperty(screen_src->id.properties);
+  }
+  if (screen_src->id.system_properties) {
+    screen->id.system_properties = IDP_CopyProperty(screen_src->id.system_properties);
+  }
+
   BKE_screen_copy_data(screen, screen_src);
   return screen;
 }

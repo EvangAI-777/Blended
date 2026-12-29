@@ -734,6 +734,25 @@ const char *BKE_main_blendfile_path_from_library(const Library &library);
  */
 ListBaseT<ID> *which_libbase(Main *bmain, short type);
 
+/**
+ * Types that have no #IDTypeInfo anymore, but still have a list in #Main (see #which_libbase) that
+ * the running program uses: as object data, or through modifiers, particle systems, tools and
+ * annotations. They are not in #BKE_main_lists_get, so code that has to reach every ID (undo,
+ * remapping, freeing) goes through these too. One list for all of them, so that no type gets
+ * forgotten in one place.
+ */
+inline constexpr short MAIN_DEREGISTERED_ID_CODES[] = {ID_CU_LEGACY,
+                                                       ID_LT,
+                                                       ID_VF,
+                                                       ID_BR,
+                                                       ID_PAL,
+                                                       ID_MSK,
+                                                       ID_LP,
+                                                       ID_PA,
+                                                       ID_TE,
+                                                       ID_LS,
+                                                       ID_GD_LEGACY};
+
 /** Subtracting 1, because #INDEX_ID_NULL is ignored here. */
 using MainListsArray = std::array<ListBaseT<ID> *, INDEX_ID_MAX - 1>;
 

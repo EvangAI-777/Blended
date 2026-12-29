@@ -168,7 +168,7 @@ void BKE_main_clear(Main &bmain)
     BLI_listbase_clear(lb);
   }
 
-  /* Drain the four non-indexed Scar 2 listbases that are NOT in BKE_main_lists_get.
+  /* Drain the non-indexed Scar 2 listbases that are NOT in BKE_main_lists_get.
    * These must be freed here (after all Objects are freed by the indexed loop above) because
    * live Object fields hold pointers into these listbases during the session:
    *   bmain.particles  — ParticleSystem::part (live ParticleSettings *)
@@ -188,6 +188,8 @@ void BKE_main_clear(Main &bmain)
     drain_scar2_lb(bmain.textures);
     drain_scar2_lb(bmain.curves);
     drain_scar2_lb(bmain.linestyles);
+    /* Annotations: scenes, node trees, movie clips and editors point to them. */
+    drain_scar2_lb(bmain.gpencils);
   }
   /* Palettes have a drain of their own, which also runs after reading a file. It is needed here
    * too, because #BKE_gpencil_palette_ensure and operators add palettes later. No data-block

@@ -2935,9 +2935,7 @@ static void read_undo_reuse_noundo_local_ids(FileData *fd)
    * but objects, modifiers and tool settings still point to them. Keep them too, at their old
    * address (which is what the undo memory refers to). Otherwise, they would be freed together
    * with the old main, or leak with it. */
-  for (const short id_code :
-       {ID_CU_LEGACY, ID_LT, ID_VF, ID_BR, ID_PAL, ID_MSK, ID_LP, ID_PA, ID_TE, ID_LS})
-  {
+  for (const short id_code : MAIN_DEREGISTERED_ID_CODES) {
     ListBaseT<ID> *old_lb = which_libbase(old_bmain, id_code);
     ListBaseT<ID> *new_lb = which_libbase(new_bmain, id_code);
     BLI_assert(BLI_listbase_is_empty(new_lb));
@@ -4221,7 +4219,7 @@ static void read_undo_remap_noundo_data(FileData *fd)
   FOREACH_MAIN_ID_END;
 
   /* The kept data of deregistered types points to materials, objects and images. */
-  for (const short id_code : {ID_CU_LEGACY, ID_LT, ID_BR, ID_LS, ID_MSK, ID_TE}) {
+  for (const short id_code : MAIN_DEREGISTERED_ID_CODES) {
     for (ID &id : *which_libbase(new_bmain, id_code)) {
       BKE_library_foreach_ID_link(
           new_bmain, &id, read_undo_remap_noundo_data_cb, fd->new_idmap_uid, IDWALK_NOP);

@@ -24,6 +24,7 @@
 #include "BKE_anim_data.hh"
 #include "BKE_asset.hh"
 #include "BKE_curve.hh"
+#include "BKE_gpencil_legacy.h"
 #include "BKE_idprop.hh"
 #include "BKE_idtype.hh"
 #include "BKE_key.hh"
@@ -93,14 +94,29 @@ void BKE_libblock_free_datablock(ID *id, const int /*flag*/)
     return;
   }
 
-  /* Deregistered, but still the data of text, curve, surface and lattice objects. */
-  if (GS(id->name) == ID_CU_LEGACY) {
-    BKE_curve_id_free_data(id);
-    return;
-  }
-  if (GS(id->name) == ID_LT) {
-    BKE_lattice_id_free_data(id);
-    return;
+  /* Deregistered, but still in use (see #MAIN_DEREGISTERED_ID_CODES). The other types on that list
+   * have a drain of their own. */
+  switch (GS(id->name)) {
+    case ID_CU_LEGACY:
+      BKE_curve_id_free_data(id);
+      return;
+    case ID_LT:
+      BKE_lattice_id_free_data(id);
+      return;
+    case ID_PA:
+      BKE_particlesettings_id_free_data(id);
+      return;
+    case ID_TE:
+      BKE_texture_id_free_data(id);
+      return;
+    case ID_LS:
+      BKE_linestyle_id_free_data(id);
+      return;
+    case ID_GD_LEGACY:
+      BKE_gpencil_free_data(id_cast<bGPdata *>(id), true);
+      return;
+    default:
+      break;
   }
 
   BLI_assert_msg(0, "IDType Missing IDTypeInfo");

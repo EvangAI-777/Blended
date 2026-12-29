@@ -22,11 +22,13 @@
 #include "BKE_anim_data.hh"
 #include "BKE_brush.hh"
 #include "BKE_curve.hh"
+#include "BKE_gpencil_legacy.h"
 #include "BKE_idprop.hh"
 #include "BKE_idtype.hh"
 #include "BKE_lattice.hh"
 #include "BKE_linestyle.h"
 #include "BKE_mask.hh"
+#include "BKE_particle.h"
 #include "BKE_texture.h"
 #include "BKE_lib_id.hh"
 #include "BKE_lib_query.hh"
@@ -455,6 +457,12 @@ static bool library_foreach_ID_link(Main *bmain,
           break;
         case ID_TE:
           BKE_texture_id_foreach_id(id, &data);
+          break;
+        case ID_PA:
+          BKE_particlesettings_id_foreach_id(id, &data);
+          break;
+        case ID_GD_LEGACY:
+          BKE_gpencil_id_foreach_id(id, &data);
           break;
         default:
           break;

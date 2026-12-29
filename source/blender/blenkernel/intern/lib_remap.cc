@@ -541,7 +541,7 @@ static void libblock_remap_data(
 
     /* These deregistered types are not in #BKE_main_lists_get, but they point to materials,
      * objects and textures. */
-    for (const short id_code : {ID_CU_LEGACY, ID_LT, ID_BR, ID_LS, ID_MSK, ID_TE}) {
+    for (const short id_code : MAIN_DEREGISTERED_ID_CODES) {
       for (ID &id_legacy : *which_libbase(bmain, id_code)) {
         id_remap_data.id_owner = &id_legacy;
         libblock_remap_data_preprocess(id_remap_data.id_owner, remap_type, id_remapper);
