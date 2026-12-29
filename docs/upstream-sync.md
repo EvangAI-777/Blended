@@ -76,6 +76,8 @@ Push your sync branch and open a pull request against `main` for review.
 
 Blended forked from upstream `main` at `03de53b7` (2026-04-23, Blender 5.2 alpha), the last upstream commit before Blended's own history. It is an ancestor of upstream `blender-v5.2-release`. No upstream commits have been merged or cherry-picked since. When some are, record the last one here.
 
+Status on 2026-12-29: still no upstream merge. Upstream has released Blender 5.2.6 LTS and 5.3.1 since the fork point. The first merge has the Divergence Register below to go by; PR #262 added a row for the generic ID code, where conflicts are the most likely to matter.
+
 Upstream is reachable from cloud sessions through the GitHub mirror (`https://github.com/blender/blender.git`); `projects.blender.org` is blocked there.
 
 ## Conflict-Prone Files
