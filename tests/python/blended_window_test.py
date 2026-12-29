@@ -436,7 +436,7 @@ def menu(app, title_x, *keys):
 
 WINDOW_MENU_X = 184
 KEYMAP_TAB = 38, 377
-SELECT_WITH_RIGHT = 500, 200
+SELECT_WITH_RIGHT = 759, 105
 
 
 def case_two_windows(app, files):
