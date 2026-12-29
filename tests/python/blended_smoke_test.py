@@ -15,6 +15,8 @@ This script checks the runtime paths those crashes broke:
 - the file saves as `.blended` with the `BLENDED` magic and opens again;
 - the launcher keymap survives the Python keyconfig (build 110), Cycles loads, File > New gives
   an empty project and rendering it reports the missing camera (build 111);
+- a project with a camera renders and writes an image, and the program then quits with exit code 0
+  (build 113);
 - in CI (`BLENDED_SMOKE_CI=1`): the first-run copy from a seeded Blender folder, and a saved
   preference that `blended_prefs_check.py` reads back in a second run (build 111).
 
@@ -120,6 +122,25 @@ def main():
         rendered = False
         check("camera" in str(ex).lower(), "render of the empty project reports no camera: " + str(ex).strip())
     check(not rendered, "render of the empty project does not run")
+
+    # The cancelled render leaves `G.is_break` set, and background mode then quits with exit code 1
+    # (`creator.cc`), which failed build 113 after every check had passed. The next render clears
+    # it, so finish with one that works: a tiny Cycles render with a camera.
+    scene = bpy.context.scene
+    camera = bpy.data.objects.new("Smoke Camera", bpy.data.cameras.new("Smoke Camera"))
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = 1
+    scene.cycles.use_denoising = False
+    scene.render.resolution_x = scene.render.resolution_y = 16
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    render_path = os.path.join(output_dir, "smoke_render.png")
+    scene.render.filepath = render_path
+    check(bpy.ops.render.render(write_still=True) == {'FINISHED'}, "rendered a project with a camera")
+    check(os.path.isfile(render_path) and os.path.getsize(render_path) > 0, "render wrote an image")
 
     print("Blended smoke test passed")
 
