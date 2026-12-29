@@ -138,6 +138,9 @@ def add_material(data):
 def step_names(kind, data):
     check(data.bl_rna.identifier == RNA_NAMES[kind], "RNA type " + data.bl_rna.identifier)
     check("null" not in repr(data) and data.name in repr(data), "repr() " + repr(data))
+    if data.is_property_readonly("name"):
+        # Fonts are named after their file.
+        return
     data.name = "Zed"
     check(data.name == "Zed" and data.name_full == "Zed", "rename")
 
@@ -187,7 +190,7 @@ def step_undo(kind, data):
 def step_purge(kind, data):
     material = add_material(data)
     extra = data.copy()
-    extra.name = "Extra"
+    extra_name = extra.name
     extra.use_fake_user = False
     while extra.users:
         extra.user_clear()
@@ -196,7 +199,7 @@ def step_purge(kind, data):
     bpy.data.orphans_purge(do_recursive=True)
     data = get(kind)
     check(data is not None, "a used one is not purged")
-    check("Extra" not in {id_.name for id_ in bpy.data.user_map()}, "an unused one is")
+    check(extra_name not in {id_.name for id_ in bpy.data.user_map() if type(id_) is type(data)}, "an unused one is")
     if material:
         check("Only Here" in bpy.data.materials and data.materials[-1] is not None, "its material is not purged")
     update()
@@ -222,9 +225,10 @@ def step_remap(kind, data):
 
 
 def step_remove(kind, data):
+    uid = data.session_uid
     bpy.data.batch_remove([data])
     update()
-    check(get(kind) is None or get(kind).name != "Test Data", "removed, and nothing points to it")
+    check(get(kind) is None or get(kind).session_uid != uid, "removed, and nothing points to it")
     undo_steps()
     bpy.ops.ed.undo()
 
@@ -305,7 +309,8 @@ def step_colors(_kind, _data):
 
 def step_generic(_kind, data):
     """What Python offers for every data-block. Not all of it is supported, but none of it may crash."""
-    for name in ("asset_mark", "asset_clear", "override_create", "animation_data_create", "preview_ensure", "make_local"):
+    for name in ("asset_mark", "asset_clear", "override_create", "animation_data_create", "preview_ensure",
+                 "make_local"):
         try:
             print(name, getattr(data, name)())
         except (RuntimeError, TypeError, AttributeError) as ex:
@@ -325,7 +330,6 @@ def run_cell(kind, step):
     make(kind)
     data = get(kind)
     check(data is not None, "made " + kind)
-    data.name = "Test Data"
     update()
     STEPS[step](kind, data)
     print("Cell passed")

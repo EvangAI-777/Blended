@@ -335,6 +335,13 @@ jobs:
         }
         Assert-CleanLog "$out\stdout2.txt" "$out\stderr2.txt"
 
+        # Every deregistered ID type against every kind of issue, one short start per cell.
+        python "$env:SRC_DIR\tests\python\blended_id_types_test.py" $exe --logs "$out\id_types"
+        if ($LASTEXITCODE -ne 0) {
+          Write-Host "::error::Some deregistered ID types failed (see the table above)"
+          exit 1
+        }
+
     # ── Release files (tags only) ─────────────────────────────
     # The release itself is published by the `release` job, which is the only job with write
     # access to the repository. It runs only after this job, smoke test included, passed.
