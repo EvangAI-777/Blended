@@ -264,7 +264,8 @@ jobs:
     # ── Smoke test ────────────────────────────────────────────
     # Runs the packaged build headless: startup, Python startup scripts, window-manager RNA,
     # File > Open of a legacy .blend, Save As .blended and reopen, launcher keymap, Cycles,
-    # File > New, the first-run copy from a seeded Blender folder and a second start that must
+    # File > New, a small Cycles render, the first-run copy from a seeded Blender folder and a
+    # second start that must
     # load the saved preferences. Any Python Traceback or SyntaxError in either log fails it.
     # Runs after the upload so a failing build is still downloadable for debugging; a failure
     # blocks the GitHub Release.
