@@ -6,13 +6,29 @@ paths:
 
 # ID types: deregistered types, allocation and Main listbases
 
-Loaded when working on C/C++ sources. Moved verbatim from Scar 10 in PR #253; the story behind it is in `docs/scars.md` (Scars 2, 10, 25).
+Loaded when working on C/C++ sources. Moved verbatim from Scar 10 in PR #253; the story behind it is in `docs/scars.md` (Scars 2, 10, 25, 27).
 
 ## Deregistered ID types
 
 These ID codes have no `IDTypeInfo`: `ID_SCR_LEGACY`, `ID_WM_LEGACY`, `ID_WS_LEGACY` (runtime UI), `ID_PA`, `ID_GD_LEGACY`, `ID_LS`, `ID_MB`, `ID_TE`, `ID_CU_LEGACY`, `ID_CF` (0.4.0 removals), `ID_LP`, `ID_PAL`, `ID_LT`, `ID_MSK`, `ID_VF`, `ID_BR` (0.5.0 fold-downs). The authority is `idtype.cc` (`INIT_TYPE`) against `DNA_ID_enums.h`; `tools/check_blended.py` derives the list the same way. Any generic ID API that goes through the type info fails for them: allocation (`BKE_libblock_alloc`, `BKE_id_new`, `BKE_id_new_nomain`), naming (`BKE_id_new_name_validate`, the namemap), copying (`BKE_id_copy`), freeing (`BKE_id_free` / `id_free`, except screens, which `id_free` routes to `id_free_runtime_screen`), relinking and remapping (`IDRemapper::add` asserts). Use a type-specific path instead, as `BKE_curve_new_nomain` / `BKE_curve_free_nomain` do.
 
 **Keep the `Main` listbase (Scar 2).** Removing an ID type removes it from the registration machinery (`IDTypeInfo`, `INIT_TYPE`, the `INDEX_ID_*` enum, `BKE_main_lists_get`), not the `Main` field. `which_libbase` keeps its `case ID_XX:` so runtime code and the allocators below still find the listbase.
+
+## Types that objects still use (Scar 27)
+
+Text, curve and surface objects use `ID_CU_LEGACY`, lattice objects `ID_LT`. Since PR #262 the generic code handles these two on purpose; don't remove those branches, and give a type its own branch in each place if objects start to use it again:
+
+| Step | Where |
+|------|-------|
+| Evaluate | `deg_eval_copy_is_needed` (`deg_eval_copy_on_write.cc`): no copy, the original is evaluated in place. So these data-blocks point to original objects: use `DEG_get_evaluated` for them (bevel, taper) |
+| Copy | `legacy_object_data_copy` (`lib_id.cc`), called by `BKE_id_copy_in_lib` |
+| Free | `BKE_libblock_free_datablock` (`lib_id_delete.cc`) |
+| Visit ID pointers | `library_foreach_ID_link` (`lib_query.cc`) |
+| Remap | `libblock_remap_data` (`lib_remap.cc`); `IDRemapper` counts every deregistered type as "any type" (`lib_id_remapper.cc`) |
+| Unique names (all deregistered types) | `unique_name_ensure_unmapped` (`main_namemap.cc`) |
+| Undo (all deregistered types) | `read_undo_reuse_noundo_local_ids` (`readfile.cc`) keeps their lists; `kept_ui_move_for_undo` (`blendfile.cc`) keeps the windows and screens |
+| Quit | `BKE_main_clear` drains (`main.cc`) |
+| Save | Not handled: `writefile.cc` only writes registered types (`docs/runtime-audit.md`, known gaps) |
 
 ## Allocating a deregistered type
 
@@ -47,7 +63,7 @@ BKE_lib_libblock_session_uid_ensure(&obj->id);
 ```
 Requires `BKE_lib_id.hh` (for `BKE_libblock_runtime_ensure`, `BKE_lib_libblock_session_uid_ensure`, `id_sort_by_name`), `BKE_main.hh` (for `which_libbase`, `BKE_main_lock/unlock`), `BLI_string_utf8.h` (for `BLI_strncpy_utf8`), and `BLI_string_utils.hh` (for `BLI_uniquename_cb`).
 
-**Why not `BKE_id_new_name_validate`:** This function routes into `BKE_main_namemap_get_unique_name` → `namemap_get_name`, which indexes `maps[BKE_idtype_idcode_to_index(type)]`. For deregistered types, `BKE_idtype_idcode_to_index` returns -1, and `maps[-1]` is `0xFFFFFFFFFFFFFFF8` — reading garbage as a `Map<string>`, crashing in the string slot destructor. **Never call `BKE_id_new_name_validate` for a deregistered type.**
+**Why not `BKE_id_new_name_validate`:** This function routes into `BKE_main_namemap_get_unique_name` → `namemap_get_name`, which indexes `maps[BKE_idtype_idcode_to_index(type)]`. For deregistered types, `BKE_idtype_idcode_to_index` returns -1, and `maps[-1]` is `0xFFFFFFFFFFFFFFF8` — reading garbage as a `Map<string>`, crashing in the string slot destructor. **Never call `BKE_id_new_name_validate` for a deregistered type.** (Since PR #262 that call is safe, `BKE_main_namemap_get_unique_name` handles these types; the allocators keep their own pattern.)
 
 **Why `BLI_uniquename_cb` over `BLI_uniquename`:** `BLI_uniquename` has two gaps: (1) it doesn't call `id_sort_by_name` — the listbase is left unsorted; (2) it checks all IDs regardless of `id.lib` — a local "Foo" incorrectly gets renamed "Foo.001" if a linked library also has "Foo". `BKE_id_new_name_validate` scopes to `id.lib`; the lambda above preserves that behavior.
 

@@ -62,6 +62,7 @@ python build_files/utils/make_update.py
 
 Verify the build succeeds and Blended-specific features still work:
 
+- `tests/python/blended_smoke_test.py` passes and Blended quits without "Not freed memory blocks" (PR #262)
 - Window title shows "Blended 0.x.x"
 - Splash screen shows "Blended" name and tagline
 - `blended_rig_compat.py` loads — pre-5.0 Rigify rigs can access `action.fcurves`
@@ -114,6 +115,7 @@ Every place Blended deliberately differs from upstream Blender, one row per chan
 | UI-state ID types removed (`ID_WS`, `ID_SCR`, `ID_WM`) | `workspace.cc`, `screen.cc`, `wm.cc` (`wm_add_default` builds the runtime Launcher UI), `wm_files.cc`, `blendfile.cc` (`kept_ui_*` remap), `screen_edit.cc`, `lib_id_delete.cc` (`id_free_runtime_screen`), `rna_ID.cc` (legacy codes → RNA types), `DNA_ID_enums.h`, `main.cc` (`which_libbase`), workspace operators and menus | §10 Bucket 4 | Never; the post-1.0 user-workspaces plan changes the workspace part |
 | Fossil and deprecated ID types removed (`ID_CU_LEGACY`, `ID_GD_LEGACY`, `ID_CF`, `ID_PC`, `ID_SPK`, `ID_PA`, `ID_LS`, `ID_MB`, `ID_TE`) | `idtype.cc`, `main.cc` (kept listbases, `BKE_main_clear` drain), `DNA_ID_enums.h`, the Scar 10 allocators (`particle.cc`, `gpencil_legacy.cc`, `linestyle.cc`, `curve.cc`), `geometry_component_curves.cc`, depsgraph, outliner, animation channels, RNA, `intern/cycles/blender/addon/properties.py` | §10 Buckets 5–6 | Never |
 | Runtime types folded down (`ID_LP`, `ID_PAL`, `ID_LT`, `ID_MSK`, `ID_VF`, `ID_BR`) | `lightprobe.cc`, `paint.cc`, `lattice.cc`, mask, vfont and `brush.cc`, plus their permanent homes (Light type flag, Brush embed, `LatticeModifierData`, compositor node tree, `OB_FONT` filepath) | §10 Bucket 3 | Never |
+| Deregistered types in the generic ID code (Scar 27, PR #262) | `deg_eval_copy_on_write.cc`, `deg_builder_nodes.cc`, `depsgraph_tag.cc`, `lib_id.cc`, `lib_id_delete.cc`, `lib_query.cc`, `lib_remap.cc`, `lib_id_remapper.cc`, `main_namemap.cc`, `readfile.cc` and `blendfile.cc` (undo), `curve.cc`, `curve_bevel.cc`, `displist.cc`, `lattice.cc`, `workspace.cc`, `main.cc` | Text, curve, surface and lattice objects and the windows still work without registered types. On a sync, new generic ID code upstream needs the same look: does it survive a type without `IDTypeInfo`? | When no object uses `ID_CU_LEGACY` or `ID_LT` |
 | `.blended` native format | `BLENDED` magic in read/write, `FILE_TYPE_BLENDED`, file browser filter/draw/sort, `wm_files*.cc`, `wm_operator_props.cc` (`filter_blended`), platform registration (Windows, Linux MIME, macOS UTI) | §5 file format | Never |
 | `.blend` import | `versioning_520.cc` (502.23 `OB_SPEAKER` → `OB_EMPTY`, 502.31 `OB_MBALL` → `OB_EMPTY`), dropped-data manifest Text block | §5, 0.9.0 | Never |
 | Python UI for removed types | `scripts/startup/bl_ui/` (outliner, dope sheet, topbar workspace menu), `bl_operators` | §10 | Never; review on every sync |

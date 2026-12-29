@@ -77,6 +77,8 @@ This reflects the real semantic: screens are per-window runtime state, not a glo
 
 **The $15 and the terror.** This scar didn't just cost time — it nearly cost the entire session. The blast radius discovery happened mid-session while the context window was already deep. The developer had to pay $15 in extra Claude usage to avoid hitting the token limit while the codebase was in an unbuildable half-removed state. That is a real cost for a real human maintaining this project. It is unacceptable to leave a codebase partially dismantled because a session ran out of context without committing working checkpoints. The lesson is not "be more careful about removal scope" — it's **commit and push after every logical layer before continuing**.
 
+**Follow-up (PR #262):** keeping the listbase keeps the code that walks it working. It doesn't copy, undo or free what's in it, because that code goes through the registry. Those paths are in Scar 27.
+
 ---
 
 ### Scar 3: The Context-Limit Chiseling Protocol (Mandatory for All Future Chisel Sessions)
@@ -174,6 +176,7 @@ This is two failures compounded:
 
 The rule that would have caught #2 immediately: **read the struct before choosing the allocator.** If the struct has any in-class initializers (`= value`), `DNA_DEFINE_CXX_METHODS`, or non-trivial member types, it is non-trivial and requires `MEM_new`. `MEM_new_zeroed` enforces this with a static_assert. `MEM_callocN` does not — it silently does the wrong thing.
 
+**Follow-up (PR #262):** screens had one more site of this kind: New Main Window copied its screen with `BKE_id_copy_ex` and got null back. And `BKE_id_new_name_validate` no longer reads the name map at -1: for a deregistered type it compares with the names in the type's own list. The template in `id-types.md` still stands for new allocators.
 
 ---
 
@@ -411,6 +414,20 @@ grep -n "OUTPUT_NAME" source/creator/CMakeLists.txt
 For each hit, identify which `if(WIN32)` / `elseif(APPLE)` / `elseif(UNIX)` block it lives in. Verify every target platform has the correct name set. "There's an OUTPUT_NAME in the file" is not the check. "OUTPUT_NAME is set correctly for all platforms" is the check.
 
 **What was changed:** Added `set_target_properties(blender PROPERTIES OUTPUT_NAME Blended)` in the `if(WIN32 AND NOT WITH_PYTHON_MODULE)` block; updated `BLENDER_BIN` to `Blended.exe`; added `RENAME Blended.exe.manifest` to the external manifest install rule; updated `blender_launcher_win32.c` to launch `Blended.exe`.
+
+### Scar 27: The Type Was Removed, the Objects Were Not
+
+| When | Impact | Root cause | Rule |
+|------|--------|------------|------|
+| 0.2.0–0.5.0, found on 2026-12-29 (PR #262) | Undo, adding or copying a text, curve or lattice, and New Main Window crashed (seen in a Linux build of `main`; the code is the same since 0.5.0); 28,377 blocks left in memory at quit | Registry-based code finds nothing for a removed type, and the features that still use it were never tried after the removal | If anything still uses a deregistered type, try its whole life: add, copy, rename, delete, undo, quit |
+
+**What happened:** Scars 2 and 10 cover making and storing data of a removed type. The audits after them searched for allocation and naming, and those were fixed. But text, curve, surface and lattice objects, windows and screens still exist, and a data-block's life has more steps than being made. Each step went through the registry and found nothing there: the depsgraph couldn't make its evaluated copy, duplicate got a null pointer back, undo built a new `Main` without a window manager, renaming read the name map at index -1, deleting a material skipped the curves that point to it, and quitting freed the data-block but not what it owns.
+
+**Why it stayed hidden:** it all compiled, the smoke test opened and saved files without editing anything, and until build 109 no build reached its UI. The first hint was a line at quit that affects nothing: "Not freed memory blocks". Tracing that line led to the rest.
+
+**The rule:** after removing an `INIT_TYPE`, ask what still uses the type. If the answer isn't "nothing", go through each step: add, evaluate, copy, rename, remap (delete something it points to), delete, undo and redo, save and reopen, quit. The places are listed in [`.claude/rules/id-types.md`](../.claude/rules/id-types.md), "Types that objects still use". `tests/python/blended_smoke_test.py` walks these steps for text, lattice and curve objects in every Windows build.
+
+**Still open from this one:** save and reopen (these objects come back as Empties), undo of changes to their data, and keyframes on it. See `docs/runtime-audit.md`, "Known gaps in text, curve, surface and lattice objects".
 
 ## Working with Claude Code Efficiently
 
