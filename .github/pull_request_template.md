@@ -114,7 +114,7 @@
 - [ ] Nothing was skipped, or it says what and why
 - [ ] What wasn't tested is said, and Charles knows
 - [ ] CI is green and Codex is clean on the newest commit
-- [ ] No box is left empty: `gh api repos/EvangAI-777/blended/pulls/<number> --jq .body | grep -F -- '- [ ]'` finds nothing
+- [ ] No box is left empty: `gh api repos/EvangAI-777/blended/pulls/<number> --jq .body | grep -E '^ *- \[ \]'` finds nothing
 
 ---
 
