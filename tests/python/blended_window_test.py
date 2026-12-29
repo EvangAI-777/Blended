@@ -38,6 +38,10 @@ def watch(path):
 
     def state():
         windows = []
+        # The one thing done here: no button gives a screen a custom property, and files don't keep them.
+        first = bpy.context.window_manager.windows[0].screen
+        if bpy.data.filepath.endswith("monkey.blended") and "note" not in first:
+            first["note"] = "from the test"
         for win in bpy.context.window_manager.windows:
             areas = [{
                 "type": area.type if area.type else "?", "ui": area.ui_type,
@@ -53,6 +57,8 @@ def watch(path):
                 "main": win.parent is None, "note": win.screen.get("note"),
             })
         return {
+            "select_with": getattr(bpy.context.window_manager.keyconfigs.active.preferences, "select_mouse", None),
+            "preferences_dirty": bpy.context.preferences.is_dirty,
             "rendering": bpy.app.is_job_running('RENDER'),
             "windows": windows, "file": bpy.data.filepath, "dirty": bpy.data.is_dirty,
             "objects": {ob.name: [ob.type, [round(v, 4) for v in ob.location]] for ob in bpy.data.objects},
@@ -82,11 +88,12 @@ class Failed(Exception):
 
 
 class Blended:
-    def __init__(self, executable, out, name, *args, factory=True):
+    def __init__(self, executable, out, name, *args, factory=True, home=None):
         self.out = os.path.join(out, name)
         os.makedirs(self.out, exist_ok=True)
         self.temp = os.path.join(self.out, "temp")
-        self.home = os.path.join(self.out, "home")
+        self.executable = executable
+        self.home = home or os.path.join(self.out, "home")
         for folder in (self.temp, self.home):
             os.makedirs(folder, exist_ok=True)
         # Xvfb picks a free display itself, so two runs next to each other never share a screen.
@@ -239,7 +246,6 @@ bpy.ops.wm.save_as_mainfile(filepath=folder + "/timeline.blended")
 
 bpy.ops.wm.read_homefile(app_template="")
 bpy.ops.mesh.primitive_monkey_add()
-bpy.context.window_manager.windows[0].screen["note"] = "from the test"
 bpy.ops.wm.save_as_mainfile(filepath=folder + "/monkey.blended")
 
 # Meshes that Geometry Nodes turn into curves: bare ones on the left, which only the viewport draws (as in
@@ -429,6 +435,8 @@ def menu(app, title_x, *keys):
 
 
 WINDOW_MENU_X = 184
+KEYMAP_TAB = 38, 377
+SELECT_WITH_RIGHT = 500, 200
 
 
 def case_two_windows(app, files):
@@ -570,6 +578,33 @@ def case_dialogs(app, _files):
     app.quit()
 
 
+def case_preferences(app, _files):
+    """A keymap setting marks Preferences as changed, quitting saves them, and the next start has them."""
+    app.move(640, 400)
+    if app.state()["preferences_dirty"]:
+        raise Failed("Preferences count as changed before anything was changed")
+    app.keys("ctrl+comma")
+    app.wait(lambda s: len(s["windows"]) == 2 and on('PREFERENCES', 1)(s), "Preferences")
+    time.sleep(0.7)
+    app.click(*KEYMAP_TAB, 1)
+    time.sleep(0.7)
+    app.picture("keymap")
+    app.click(*SELECT_WITH_RIGHT, 1)
+    app.wait(lambda s: s["select_with"] == 'RIGHT', "Select with the right button")
+    app.wait(lambda s: s["preferences_dirty"], "Preferences count as changed")
+    app.picture("keymap-changed")
+    app.quit()
+    again = Blended(app.executable, app.out, "again", factory=False, home=app.home)
+    try:
+        again.wait(lambda s: s["select_with"] == 'RIGHT', "the next start has it")
+        again.quit()
+    finally:
+        again.close()
+
+
+case_preferences.factory = False
+
+
 def case_curves(app, files):
     """A mesh that Geometry Nodes turn into curves: drawn and rendered."""
     app.move(640, 400)
@@ -681,7 +716,7 @@ def main():
         shutil.rmtree(os.path.join(out, name), ignore_errors=True)
         app = None
         try:
-            app = Blended(executable, out, name)
+            app = Blended(executable, out, name, factory=getattr(CASES[name], "factory", True))
             CASES[name](app, files)
             print("PASSED " + name, flush=True)
         except Failed as ex:
