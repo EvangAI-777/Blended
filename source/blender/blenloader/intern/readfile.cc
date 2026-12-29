@@ -2930,6 +2930,22 @@ static void read_undo_reuse_noundo_local_ids(FileData *fd)
       id_iter.tag |= ID_TAG_UNDO_OLD_ID_REUSED_NOUNDO;
     }
   }
+
+  /* Deregistered types are never written to the undo memory and are not in #BKE_main_lists_get,
+   * but objects, modifiers and tool settings still point to them. Keep them too, at their old
+   * address (which is what the undo memory refers to). Otherwise, they would be freed together
+   * with the old main, or leak with it. */
+  for (const short id_code :
+       {ID_CU_LEGACY, ID_LT, ID_VF, ID_BR, ID_PAL, ID_MSK, ID_LP, ID_PA, ID_TE, ID_LS})
+  {
+    ListBaseT<ID> *old_lb = which_libbase(old_bmain, id_code);
+    ListBaseT<ID> *new_lb = which_libbase(new_bmain, id_code);
+    BLI_assert(BLI_listbase_is_empty(new_lb));
+    BLI_movelisttolist(new_lb, old_lb);
+    for (ID &id_iter : *new_lb) {
+      oldnewmap_lib_insert(fd, &id_iter, &id_iter, id_code);
+    }
+  }
 }
 
 static void read_undo_move_libmain_data(FileData *fd, Main *libmain, BHead *bhead)
@@ -3939,7 +3955,9 @@ static void lib_link_all(FileData *fd, Main *bmain)
  * Those operations cannot perform properly in a split bmain case, since some data from other
  * bmain's (aka libraries) may not have been processed yet.
  */
-static void after_liblink_merged_bmain_process(Main *bmain, BlendFileReadReport *reports)
+static void after_liblink_merged_bmain_process(Main *bmain,
+                                               BlendFileReadReport *reports,
+                                               const bool is_undo)
 {
   /* We only expect a merged Main here, not a split one. */
   BLI_assert(!bmain->split_mains);
@@ -3965,6 +3983,12 @@ static void after_liblink_merged_bmain_process(Main *bmain, BlendFileReadReport 
   /* We have to rebuild that runtime information *after* all data-blocks have been properly linked.
    */
   BKE_main_collections_parent_relations_rebuild(bmain);
+
+  if (is_undo) {
+    /* The Scar 2 listbases below were kept (see #read_undo_reuse_noundo_local_ids) and are in use.
+     * There is also nothing new to report about them. */
+    return;
+  }
 
   /* Drain the Scar 2 bmain->fonts listbase. After this, font data is loaded lazily from
    * cu->font_filepath on first BKE_vfont_to_curve* call (via BKE_curve_vfont_ensure).
@@ -4164,7 +4188,8 @@ static int read_undo_remap_noundo_data_cb(LibraryIDLinkCallbackData *cb_data)
 
   IDNameLib_Map *new_idmap_uid = static_cast<IDNameLib_Map *>(cb_data->user_data);
   ID **id_pointer = cb_data->id_pointer;
-  if (*id_pointer != nullptr) {
+  /* Data of deregistered types is always kept at the same address (and not in the map). */
+  if (*id_pointer != nullptr && BKE_idtype_get_info_from_id(*id_pointer) != nullptr) {
     *id_pointer = BKE_main_idmap_lookup_uid(new_idmap_uid, (*id_pointer)->session_uid);
   }
 
@@ -4194,6 +4219,14 @@ static void read_undo_remap_noundo_data(FileData *fd)
         new_bmain, id_iter, read_undo_remap_noundo_data_cb, fd->new_idmap_uid, IDWALK_INCLUDE_UI);
   }
   FOREACH_MAIN_ID_END;
+
+  /* The kept data of text, curve, surface and lattice objects points to materials and objects. */
+  for (const short id_code : {ID_CU_LEGACY, ID_LT}) {
+    for (ID &id : *which_libbase(new_bmain, id_code)) {
+      BKE_library_foreach_ID_link(
+          new_bmain, &id, read_undo_remap_noundo_data_cb, fd->new_idmap_uid, IDWALK_NOP);
+    }
+  }
 }
 
 /**
@@ -4468,7 +4501,7 @@ BlendFileData *blo_read_file_internal(FileData *fd, const char *filepath)
     blo_join_main(bfd->main);
 
     lib_link_all(fd, bfd->main);
-    after_liblink_merged_bmain_process(bfd->main, fd->reports);
+    after_liblink_merged_bmain_process(bfd->main, fd->reports, is_undo);
 
     if (is_undo) {
       /* Ensure ID usages of reused 'no undo' IDs remain valid. */
@@ -5446,7 +5479,7 @@ static void library_link_end(Main *mainl, FileData **fd, const int flag, ReportL
 
   lib_link_all(*fd, mainvar);
   if ((flag & BLO_LIBLINK_COLLECTION_NO_HIERARCHY_REBUILD) == 0) {
-    after_liblink_merged_bmain_process(mainvar, (*fd)->reports);
+    after_liblink_merged_bmain_process(mainvar, (*fd)->reports, false);
   }
 
   /* Some versioning code does expect some proper userrefcounting, e.g. in conversion from

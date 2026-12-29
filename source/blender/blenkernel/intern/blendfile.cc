@@ -920,6 +920,10 @@ static void kept_ui_screens_move(Main *old_bmain, Main *new_bmain)
    * over a deregistered type. */
   BLI_assert(BLI_listbase_is_empty(&new_bmain->screens));
   std::swap(new_bmain->screens, old_bmain->screens);
+}
+
+static void kept_ui_screens_session_uid_renew(Main *new_bmain)
+{
   for (bScreen &screen : new_bmain->screens) {
     /* Necessary as all `session_uid` are renewed on blendfile loading. */
     BKE_lib_libblock_session_uid_renew(&screen.id);
@@ -1100,6 +1104,45 @@ static void kept_ui_remap_apply(ReuseOldBMainData *reuse_data,
       IDWALK_NOP);
 }
 
+/**
+ * Undo reads into a new #Main as well, but keeps IDs and their session UID's. Move the window
+ * manager and the screens over, and update their pointers to IDs that got a new address, or are
+ * gone in this undo step. The undo code of the reader (#read_undo_reuse_noundo_local_ids and
+ * #read_undo_remap_noundo_data) does the same for the registered types that ignore undo.
+ */
+static void kept_ui_move_for_undo(Main *old_bmain, Main *new_bmain)
+{
+  BLI_assert(BLI_listbase_is_empty(&new_bmain->wm));
+  std::swap(new_bmain->wm, old_bmain->wm);
+  kept_ui_screens_move(old_bmain, new_bmain);
+
+  wmWindowManager *wm = static_cast<wmWindowManager *>(new_bmain->wm.first);
+  if (wm == nullptr) {
+    return;
+  }
+
+  IDNameLib_Map *id_map = BKE_main_idmap_create(
+      new_bmain, false, nullptr, MAIN_IDMAP_TYPE_UID);
+  kept_ui_foreach_id(
+      new_bmain,
+      wm,
+      [&](LibraryIDLinkCallbackData *cb_data) {
+        if (cb_data->cb_flag & (IDWALK_CB_EMBEDDED | IDWALK_CB_EMBEDDED_NOT_OWNING)) {
+          return int(IDWALK_RET_NOP);
+        }
+        ID **id_p = cb_data->id_pointer;
+        /* The old #Main still exists, so removed IDs can be accessed here. Deregistered IDs are
+         * kept on undo (or are the UI itself), pointers to them stay valid. */
+        if (*id_p != nullptr && BKE_idtype_get_info_from_id(*id_p) != nullptr) {
+          *id_p = BKE_main_idmap_lookup_uid(id_map, (*id_p)->session_uid);
+        }
+        return int(IDWALK_RET_NOP);
+      },
+      nullptr,
+      IDWALK_NOP);
+  BKE_main_idmap_destroy(id_map);
+}
+
 /** \} */
 
 static void wm_data_consistency_ensure(wmWindowManager *curwm,
@@ -1222,6 +1265,7 @@ static void setup_app_data(bContext *C,
     {
       kept_wm = wm_setup_data->old_wm;
       kept_ui_screens_move(reuse_data.old_bmain, reuse_data.new_bmain);
+      kept_ui_screens_session_uid_renew(reuse_data.new_bmain);
     }
 
     /* Needs to happen after all data from `old_bmain` has been moved into new one. */
@@ -1261,6 +1305,10 @@ static void setup_app_data(bContext *C,
         }
       }
     }
+  }
+
+  if (mode == LOAD_UNDO) {
+    kept_ui_move_for_undo(reuse_data.old_bmain, reuse_data.new_bmain);
   }
 
   /* Logic for 'track_undo_scene' is to keep using the scene which the active screen has, as long
