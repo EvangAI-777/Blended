@@ -53,6 +53,7 @@ def watch(path):
                 "main": win.parent is None,
             })
         return {
+            "rendering": bpy.app.is_job_running('RENDER'),
             "windows": windows, "file": bpy.data.filepath, "dirty": bpy.data.is_dirty,
             "objects": {ob.name: [ob.type, [round(v, 4) for v in ob.location]] for ob in bpy.data.objects},
             "texts": {ob.name: ob.data.body for ob in bpy.data.objects if ob.type == 'FONT'},
@@ -81,8 +82,6 @@ class Failed(Exception):
 
 
 class Blended:
-    displays = iter(range(300, 400))
-
     def __init__(self, executable, out, name, *args, factory=True):
         self.out = os.path.join(out, name)
         os.makedirs(self.out, exist_ok=True)
@@ -90,14 +89,18 @@ class Blended:
         self.home = os.path.join(self.out, "home")
         for folder in (self.temp, self.home):
             os.makedirs(folder, exist_ok=True)
-        self.display = ":{}".format(next(self.displays))
+        # Xvfb picks a free display itself, so two runs next to each other never share a screen.
+        reader, writer = os.pipe()
+        self.helpers = [subprocess.Popen(
+            ["Xvfb", "-displayfd", str(writer), "-screen", "0", "{}x{}x24".format(*SCREEN)], pass_fds=(writer,),
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
+        os.close(writer)
+        with os.fdopen(reader) as fh:
+            self.display = ":" + fh.readline().strip()
         self.env = {**os.environ, "DISPLAY": self.display, "HOME": self.home, "TMPDIR": self.temp}
         for key in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "WAYLAND_DISPLAY"):
             self.env.pop(key, None)
         quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "env": self.env}
-        self.helpers = [subprocess.Popen(
-            ["Xvfb", self.display, "-screen", "0", "{}x{}x24".format(*SCREEN)], **quiet)]
-        time.sleep(1.0)
         self.helpers.append(subprocess.Popen(["openbox"], **quiet))
         self.state_path = os.path.join(self.out, "state.json")
         self.log_path = os.path.join(self.out, "log.txt")
@@ -183,13 +186,9 @@ class Blended:
         self.picture("file-browser")
         self.click(w - 72, h - 22, browser)
 
-    def open_file(self, path, windows=1, save_first=False):
+    def open_file(self, path, windows=1):
         """File > Open, by typing the path."""
         self.keys("ctrl+o")
-        if save_first:
-            time.sleep(0.7)
-            self.picture("save-first")
-            self.keys("n")
         state = self.wait(lambda s: len(s["windows"]) == windows + 1, "the file browser")
         self.choose(state, path)
         self.wait(lambda s: s["file"] == path and len(s["windows"]) == windows, "opened " + os.path.basename(path), 20)
@@ -203,7 +202,7 @@ class Blended:
             time.sleep(0.8)
             if self.process.poll() is None:
                 self.picture("quit")
-                self.keys("n")
+                self.keys("d")
         try:
             code = self.process.wait(20)
         except subprocess.TimeoutExpired:
@@ -242,17 +241,27 @@ bpy.ops.wm.read_homefile(app_template="")
 bpy.ops.mesh.primitive_monkey_add()
 bpy.ops.wm.save_as_mainfile(filepath=folder + "/monkey.blended")
 
-# A mesh that Geometry Nodes turn into curves, a camera above it and a light material.
+# Meshes that Geometry Nodes turn into curves: bare ones on the left, which only the viewport draws (as in
+# Blender), and ones with a body on the right, which render too. With a camera above them and a light.
 bpy.ops.wm.read_homefile(app_template="")
-bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=2.0)
-tree = bpy.data.node_groups.new("Curves", 'GeometryNodeTree')
-tree.interface.new_socket("Geometry", in_out='INPUT', socket_type='NodeSocketGeometry')
-tree.interface.new_socket("Geometry", in_out='OUTPUT', socket_type='NodeSocketGeometry')
-nodes = [tree.nodes.new(kind) for kind in ('NodeGroupInput', 'GeometryNodeMeshToCurve', 'NodeGroupOutput')]
-for a, b in zip(nodes, nodes[1:]):
-    tree.links.new(a.outputs[0], b.inputs[0])
-bpy.context.object.modifiers.new("Curves", 'NODES').node_group = tree
-bpy.ops.object.camera_add(location=(0, 0, 10), rotation=(0, 0, 0))
+for name, x in (("Bare", -2.5), ("Body", 2.5)):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=2.0, location=(x, 0, 0))
+    bpy.context.object.name = name
+    tree = bpy.data.node_groups.new(name, 'GeometryNodeTree')
+    tree.interface.new_socket("Geometry", in_out='INPUT', socket_type='NodeSocketGeometry')
+    tree.interface.new_socket("Geometry", in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    kinds = ['NodeGroupInput', 'GeometryNodeMeshToCurve', 'NodeGroupOutput']
+    if name == "Body":
+        kinds.insert(2, 'GeometryNodeCurveToMesh')
+    nodes = [tree.nodes.new(kind) for kind in kinds]
+    for a, b in zip(nodes, nodes[1:]):
+        tree.links.new(a.outputs[0], b.inputs[0])
+    if name == "Body":
+        circle = tree.nodes.new('GeometryNodeCurvePrimitiveCircle')
+        circle.inputs["Radius"].default_value = 0.1
+        tree.links.new(circle.outputs[0], nodes[2].inputs[1])
+    bpy.context.object.modifiers.new("Curves", 'NODES').node_group = tree
+bpy.ops.object.camera_add(location=(0, 0, 14), rotation=(0, 0, 0))
 bpy.context.scene.camera = bpy.context.object
 bpy.ops.object.light_add(type='SUN', location=(0, 0, 10))
 bpy.context.object.data.energy = 5
@@ -309,6 +318,8 @@ def has_color(path, rect, color):
     from PIL import Image
     x, y, w, h = rect
     colors = Image.open(path).convert("RGB").crop((x, y, x + w, y + h)).getcolors(1 << 24)
+    if color is None:  # Anything bright.
+        return sum(count for count, value in colors if min(value) > 150)
     return sum(count for count, value in colors if all(abs(a - b) <= 3 for a, b in zip(value, color)))
 
 
@@ -408,49 +419,6 @@ def case_timeline(app, files):
     app.quit()
 
 
-CASES = {name[5:]: function for name, function in list(globals().items()) if name.startswith("case_")}
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
-    parser.add_argument("executable")
-    parser.add_argument("--cases", default=",".join(CASES))
-    parser.add_argument("--out", default="blended_window_test")
-    args = parser.parse_args()
-    for tool in ("Xvfb", "openbox", "xdotool", "import"):
-        if not shutil.which(tool):
-            sys.exit("{} is missing".format(tool))
-    out = os.path.abspath(args.out)
-    os.makedirs(out, exist_ok=True)
-    executable = os.path.abspath(args.executable)
-    files = make_files(executable, out)
-    failed = []
-    for name in args.cases.split(","):
-        print("{}: {}".format(name, CASES[name].__doc__), flush=True)
-        shutil.rmtree(os.path.join(out, name), ignore_errors=True)
-        app = None
-        try:
-            app = Blended(executable, out, name)
-            CASES[name](app, files)
-            print("PASSED " + name, flush=True)
-        except Failed as ex:
-            print("FAILED {}: {}".format(name, ex), flush=True)
-            failed.append(name)
-        finally:
-            if app:
-                app.close()
-    print("{} of {} cases passed, pictures in {}".format(
-        len(args.cases.split(",")) - len(failed), len(args.cases.split(",")), out))
-    sys.exit(1 if failed else 0)
-
-
-if __name__ == "__main__":
-    if "--watch" in sys.argv:
-        watch(sys.argv[-1])
-    else:
-        main()
-
-
 def menu(app, title_x, *keys):
     """A menu of the top bar, then its entries by the first letters typed or by arrow keys."""
     app.click(title_x, 14)
@@ -477,6 +445,7 @@ def case_two_windows(app, files):
     app.open_file(os.path.join(files, "monkey.blended"), windows=2)
     app.wait(lambda s: all(w["scene_objects"] == ["Suzanne"] for w in s["windows"]), "both show the new file")
     app.picture("both-new")
+    app.keys("alt+Tab")
     second = 1
     app.click(*app.middle(window=second), second)
     app.wait(lambda s: s["selected"] == ["Suzanne"], "a click in the second window selects")
@@ -502,9 +471,12 @@ def case_objects(app, _files):
     app.move(640, 400)
     app.open_file(LEGACY_BLEND)
     app.move(*app.middle())
-    app.keys("shift+a", "t", "t")
+    app.keys("shift+a")
+    time.sleep(0.4)
+    app.write("text")
     time.sleep(0.3)
     app.picture("add")
+    app.keys("Return")
     app.wait(lambda s: "Text" in s["objects"], "Add > Text")
     app.keys("Tab")
     app.wait(lambda s: s["windows"][0]["mode"] == 'EDIT', "edit mode")
@@ -521,9 +493,16 @@ def case_objects(app, _files):
     app.wait(lambda s: len(s["objects"]) == 6, "copied and pasted")
     app.keys("ctrl+z")
     app.wait(lambda s: len(s["objects"]) == 5, "and undone")
-    app.keys("x")
+    app.keys("shift+a")
     time.sleep(0.4)
+    app.write("lattice")
+    time.sleep(0.3)
     app.keys("Return")
+    app.wait(lambda s: "Lattice" in s["objects"], "Add > Lattice")
+    app.keys("g", "2", "Return", "ctrl+z", "ctrl+z")
+    app.wait(lambda s: "Lattice" not in s["objects"], "undone")
+    app.keys("ctrl+shift+z")
+    app.wait(lambda s: "Lattice" in s["objects"], "and back")
     app.picture("objects")
     menu(app, WINDOW_MENU_X, "Down", "Down", "Return")
     app.wait(lambda s: len(s["windows"]) == 2 and s["windows"][1]["main"], "a second main window")
@@ -550,12 +529,13 @@ def case_dialogs(app, _files):
     time.sleep(0.7)
     app.picture("preferences")
     app.move(state["windows"][1]["rect"][2] // 2, 200, 1)
-    app.tool("getactivewindow", "windowclose") if False else app.keys("alt+F4")
+    app.keys("alt+F4")
     app.wait(lambda s: len(s["windows"]) == 1, "Preferences closed")
     app.click(*app.middle())
     app.keys("F12")
     app.wait(lambda s: len(s["windows"]) == 2 and on('IMAGE_EDITOR', 1)(s), "the render window", 60)
-    time.sleep(3.0)
+    app.wait(lambda s: not s["rendering"], "rendered", 200)
+    time.sleep(1.0)
     app.picture("render")
     names = subprocess.run(
         "for w in $(xdotool search --onlyvisible --name .); do xdotool getwindowname $w; done", shell=True,
@@ -581,10 +561,82 @@ def case_curves(app, files):
     app.picture("viewport")
     app.keys("F12")
     app.wait(lambda s: len(s["windows"]) == 2, "the render window", 60)
-    time.sleep(6.0)
-    app.picture("render")
+    app.wait(lambda s: not s["rendering"], "rendered", 120)
+    time.sleep(1.0)
+    x, y, w, h = app.state()["windows"][1]["rect"]
+    rect = x, SCREEN[1] - (y + h), w, h - 60
+    half = rect[0] + w // 2, rect[1] + 60, w // 2, h - 60
+    if has_color(app.picture("render"), half, None) < 100:
+        raise Failed("the curves with a body are not in the render")
+    print("  ok: the curves with a body are in the render", flush=True)
     app.keys("alt+F4")
     app.wait(lambda s: len(s["windows"]) == 1, "closed")
+    app.quit()
+
+
+def switch_editor(app, key):
+    app.move(*app.middle(app.state()["windows"][0]["areas"][0]["type"]))
+    app.keys(key)
+
+
+def outliner_view(app, name):
+    """The Outliner's display mode, by its menu in the header (the second one from the left)."""
+    app.click(62, 40)
+    time.sleep(0.5)
+    app.write(name)
+    time.sleep(0.4)
+    app.picture("menu")
+    app.keys("Return")
+    time.sleep(0.8)
+    return app.picture("outliner-" + name.lower().replace(" ", "-"))
+
+
+def case_outliner(app, _files):
+    """The Outliner shows the file and the unused data, texts and lattices included."""
+    app.move(640, 400)
+    app.open_file(LEGACY_BLEND)
+    app.move(*app.middle())
+    for name in ("text", "lattice"):
+        app.keys("shift+a")
+        time.sleep(0.4)
+        app.write(name)
+        time.sleep(0.3)
+        app.keys("Return")
+        time.sleep(0.5)
+    app.wait(lambda s: {"Text", "Lattice"} <= set(s["objects"]), "a text and a lattice")
+    app.keys("Delete")
+    app.wait(lambda s: "Lattice" not in s["objects"], "the lattice is deleted")
+    switch_editor(app, "shift+F9")
+    app.wait(on('OUTLINER'), "Shift+F9 opens the Outliner")
+    time.sleep(0.5)
+    app.picture("outliner")
+    outliner_view(app, "Blender File")
+    outliner_view(app, "Unused Data")
+    app.keys("ctrl+z")
+    app.wait(lambda s: "Lattice" in s["objects"], "Ctrl+Z brings the lattice back")
+    app.picture("lattice-back")
+    app.quit()
+
+
+def case_two_programs(app, _files):
+    """A second Blended starts next to the first one and works; both quit."""
+    second = subprocess.Popen(
+        [app.process.args[0], "--factory-startup", "--window-geometry", "300", "50", "900", "600", LEGACY_BLEND],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=app.env, cwd=app.temp)
+    try:
+        time.sleep(6.0)
+        app.picture("two-programs")
+        if second.poll() is not None:
+            raise Failed("the second one is gone (exit code {})".format(second.returncode))
+        app.tool("mousemove", 750, 500)
+        app.keys("ctrl+q")
+        if second.wait(20) != 0:
+            raise Failed("the second one quit with exit code {}".format(second.returncode))
+        print("  ok: the second one quit", flush=True)
+    finally:
+        if second.poll() is None:
+            second.kill()
+    app.click(1000, 14)
     app.quit()
 
 
