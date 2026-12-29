@@ -76,6 +76,9 @@ Run what applies. State in the PR what could not be checked in this container.
   kind of issue. A new kind of issue is a new row, checked for every type.
 - **3.3 Needs a window** → the build testing part of the PR's Test Plan (step 7.2) and the open
   runtime checks in `docs/runtime-audit.md`.
+  First a case in `tests/python/blended_window_test.py`, run on the build without and with the change, with its
+  pictures looked at by eye. Only what needs Windows, a real graphics card or Charles's hands goes on
+  his list.
 - **3.4 A new rule or check** → run it against the whole codebase in the same session (Scar 25).
 - **3.5 The tests that are easy to forget, and the home page** are listed in the PR template's Test
   Plan. Keep the lines that apply, with their results.
@@ -138,7 +141,7 @@ version maps or decisions.*
   the diff and the record before it's posted (1.4). The description and every review reply say
   "Charles", not "the developer" (1.4).
 - **7.2 Test Plan, four parts** (BLENDED.md §4 "Test plans"): automated (what ran), build testing
-  (the hardware tests for the next Windows build, written before merge in the chat-list form),
+  (the hardware tests for the next Windows build, written before merge in the chat-list form), after the window test on Linux,
   developer testing, user testing where it applies. "None" with the reason for a part that
   doesn't apply.
 - **7.3 Codex.** After each push, comment `@codex review` (with the attribution footer). Verify

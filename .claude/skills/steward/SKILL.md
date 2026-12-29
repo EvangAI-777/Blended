@@ -54,7 +54,8 @@ Step 7 of `docs/codex-standard.md`, plus:
   this change needs on the next Windows build. The build runs only after merge (it never runs on
   a PR), so when it is handed to Charles the full chat list is posted **verbatim** as a
   comment on each merged PR the build carries (`runtime-audit` skill). A list given in chat while
-  a PR is still open goes into its Test Plan verbatim.
+  a PR is still open goes into its Test Plan verbatim. Before that Claude runs what it can of the list on Linux
+  (`tests/python/blended_window_test.py`) and writes the result into the Test Plan.
 - When later commits change what the PR does (a Codex fix, a new commit), **rewrite the
   description** so it matches the final diff before handing the PR to Charles.
 - **Write "Charles", not "the developer"**, in the description, commit messages, thread replies

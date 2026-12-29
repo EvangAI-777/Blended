@@ -52,6 +52,8 @@ The types stay chiseled out of the registry. What the program still uses of them
 | Outliner | `tree_element_id.cc`, `outliner_draw.cc` (icons), the Blender File and Orphan Data views |
 | Quit | `BKE_main_clear` drains (`main.cc`) |
 | Save | Not handled: `writefile.cc` only writes registered types (`docs/runtime-audit.md`, known gaps) |
+| Append, link, paste | `after_liblink_merged_bmain_process` (`readfile.cc`) must not clean up the open file: the drains are only for a file being opened |
+| Lists of ID codes | `ELEM(GS(id->name), …)`, `switch` cases, `ID_CHECK_UNDO`: a code that got a `_LEGACY` name has to stay in them, no compile error says so. Compare with the fork point (`docs/upstream-sync.md`) |
 
 ## Allocating a deregistered type
 

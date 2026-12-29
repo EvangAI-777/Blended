@@ -12,10 +12,12 @@ Every session through 0.9.x has been Claude operating on the codebase while Char
 
 **Since 2026-12-29, Claude can be inside the running build too.** The paragraph above was true when it was written. For PR #262, Claude compiled Blended on Linux from this repo with the release configuration, opened it on a virtual screen, and used it with real mouse clicks and key presses: undo and redo, Add > Text and typing, Add > Lattice, duplicate, New Main Window and Quit. That is how it saw what it was fixing instead of only reading about it. What it can't replace: Windows, a real graphics card, more than a simulated screen, and what Blended feels like in the hand. Those halves are still Charles's.
 
+**Later on 2026-12-29 Charles folded his hardware list into this:** whatever the testing roadmaps left for him to do on a build is now Claude's to try in a real build, as it is with the real tests for Minecraft in Fun-Innovation. `tests/python/blended_window_test.py` does it: it opens Blended in a real window, clicks and types, looks at the pictures, and quits. Windows itself, a real graphics card and how Blended feels stay with Charles. The open checks below say which case covers them.
+
 **The update cycle now:**
 1. `tools/check_blended.py`, and a compile on Linux.
 2. The smoke test on the build with the change, and on the one without it.
-3. Claude opens Blended and tries the change with mouse and keyboard.
+3. Claude opens Blended and tries the change with mouse and keyboard. With `tests/python/blended_window_test.py`: every case there, plus a new case for what the change does.
 4. Codex reviews; CI checks the PR.
 5. After merge, the Windows build with its own smoke test.
 6. Charles runs that build. Whatever slipped through all of this, Charles and Claude play through live together and fix, as the collaboration mode below says.
@@ -51,6 +53,24 @@ The Known Runtime Artifacts table in this file (Categories A, B, C) is the start
 **Known gap: paint modes have no brush** (seen on Linux during PR #262 with a script, not changed there): with the real `essentials_brushes-gp_draw.blend` in place, Blended lists its materials, scene and texts but no brush, `brush.asset_activate` finds no asset in it, and Grease Pencil draw mode starts without a brush. `bpy.data.brushes` doesn't exist either. So the undo and removal fix for what brushes point to (PR #262) is checked by reading, not by running. The other paint and sculpt modes were not tried.
 
 **Two windows and two instances are different tests.** *Two windows*: one running Blended, Window > New Window, so one program shows the same file in two windows. When File > Open loads a new file, the old file's scenes are freed and every window has to be switched to the new file, the one you didn't click in included (PR #244 step 7); a window that's missed points at freed memory and crashes. *Two instances*: start `Blended.exe` again while it's running. That gives two separate programs that share no data, so it can't reach that path. It checks only that a second copy starts (the Windows prompt it raises is SmartScreen, see below). A report of either one is not a result for the other.
+
+**Tried in a real window by Claude** (Linux, local build with the PR #262 fixes, `tests/python/blended_window_test.py`, each case ends with Quit, exit code 0 and nothing left in memory). These are the open checks below, now done on Linux. What's left of them is a look on Windows with a real graphics card:
+
+| Case | What the hands do | Open check it covers |
+|------|-------------------|----------------------|
+| `launcher` | first start; each of the 28 doors, and Ctrl+Alt+Home back | build 111 findings: empty startup, content dot |
+| `open` | File > Open of a legacy file, G, undo, redo, Save As, open another, reopen the saved one | File > Open enters the editor; reopening keeps the change; undo after File > Open |
+| `timeline` | File > Open of a project with only a timeline | it goes to the sequencer |
+| `two_windows` | Window > New Window, File > Open in the first, then select, orbit and Tab in the second | PR #244 step 7 |
+| `objects` | Add > Text, type, duplicate, copy and paste; Add > Lattice; undo and redo; New Main Window, undo with both open | the build 114 list |
+| `screen_properties` | New Main Window from a screen with custom properties, close it again | Codex's finding on PR #262 |
+| `dialogs` | Preferences and the render window open and close; window title, status bar | build 110 findings 1 and 5, build 111 title and version |
+| `preferences` | a keymap setting, quit, start again: the setting is kept | new |
+| `curves` | a mesh turned into curves by Geometry Nodes, in the viewport and with F12 | render-curve fix `2895a4d8`. Bare curves only show in the viewport, as in Blender; with Curve to Mesh they render |
+| `outliner` | Blended File and Unused Data views, with a text and a deleted lattice; undo | removed types in the Outliner |
+| `two_programs` | a second Blended next to the first | second instance |
+
+It found things too: the launcher had a dot on Design in an empty project (every file has a "Render Result" image, which now doesn't count), and changing something in the interface, such as the Outliner's view, cost an extra Ctrl+Z (Category D).
 
 **Open runtime checks (not yet run on hardware):** these paths have changed since the last hardware run, or were not reached in build 111. The CI smoke test covers their headless parts; everything that needs a window still needs a hardware run. (Since PR #262 Claude can try the parts with a window on Linux first, on a virtual screen. The run on Windows hardware stays open until Charles has done it.) **Checked by CI instead of by hand** (from the build after 112): no Python `Traceback` or `SyntaxError` in the smoke logs, the launcher keymap after the Python keyconfig, Cycles loading, File > New > General empty, rendering an empty project reporting the missing camera, the first-run copy from a seeded Blender folder, and a saved preference loading on a second start (`tests/python/blended_smoke_test.py`, `blended_prefs_check.py`); from build 114 also undo and redo, text, lattice and curve objects, and no memory left at quit. Keep them off the hardware lists.
 - After File > Open, the launcher switches to the opened file's editor (the 3D view for a scene) and editors keep working (PR #244 steps 4–11, build 111 finding 2).
@@ -141,9 +161,11 @@ All pre-1.0.0 deferred debt resolved in 0.9.x. See CHANGELOG.md `## 0.9.0` for f
 | Undo and redo, in any project | `ED_editors_init_for_undo` read a null window manager. Undo builds a new `Main` from memory, and window managers, screens and the data of deregistered types are never written there. The kept UI is now moved to the new `Main` (`kept_ui_move_for_undo`, `blendfile.cc`), as File > Open already does, and the lists of the deregistered types are kept at their old address (`read_undo_reuse_noundo_local_ids`, `readfile.cc`). | 0.3.0 (`ID_WM`, `ID_SCR`), 0.4.0–0.5.0 for the other types | PR #262 |
 | Adding a text, curve, surface or lattice object | `deg::graph_id_tag_update` read a null evaluated copy: the depsgraph can't copy a data-block without `IDTypeInfo`. These are now evaluated in place (`deg_eval_copy_is_needed`). Bevel and taper objects are looked up in the depsgraph, since such a curve points to the original object. | 0.4.0 (`ID_CU_LEGACY`), 0.5.0 (`ID_LT`) | PR #262 |
 | Window > New Main Window | `BKE_id_copy_ex` returned null for the screen. `workspace_screen_duplicate` (`workspace.cc`) now allocates it itself (Scar 10 pattern). | 0.3.0 (`ID_SCR`) | PR #262 |
-| Duplicating a text, curve, surface or lattice object, or `data.copy()` | `BKE_id_copy_ex` returned null (behind the crash above). It now copies these two types (`legacy_object_data_copy`, `lib_id.cc`). | 0.4.0, 0.5.0 | PR #262 |
+| Duplicating a text, curve, surface or lattice object, or `data.copy()` | `BKE_id_copy_ex` returned null (behind the crash above). It now copies these two types (`legacy_object_data_copy`, `lib_id.cc`; since the second round `deregistered_id_copy`, for all of them). | 0.4.0, 0.5.0 | PR #262 |
 | Renaming or freeing the data of these objects (found by reading, not seen as a crash) | The name map was read at index -1. Deregistered types now get their unique name from their own list, and removing a name does nothing for them (`main_namemap.cc`). | 0.4.0, 0.5.0 | PR #262 |
 | Deleting a material, bevel or taper object used by a curve (found by reading, not seen as a crash) | `libblock_remap_data` only walks `BKE_main_lists_get`, so the curve kept pointing to the freed data. It now walks curves, lattices, brushes, line styles, masks and textures too, and so does undo for the lists it keeps. | 0.4.0, 0.5.0 | PR #262 |
+| Linking, appending or pasting anything | `after_liblink_merged_bmain_process` (`readfile.cc`) ran the clean-up for dropped types on the open file too, not only on a file being opened: its fonts, masks, palettes, light probes, lattices and brushes without a fake user were freed. Pasting a lattice crashed. It is skipped now when linking. | 0.4.0, 0.5.0 | PR #262 |
+| Changing any setting in the interface | Undo steps for changes that undo can't keep: `ID_CHECK_UNDO` (`DNA_ID.h`) had lost the window manager, screens and workspaces when their codes were renamed. Before PR #262 the old build crashed on it (no name for the type), after the first fixes it only cost an extra Ctrl+Z. All lists of ID codes were then compared with the fork point (`03de53b7`): also put back in evaluation copies, writing from Python while drawing, VR shading, keymap preferences and annotations in the node editor. | 0.2.0, 0.3.0 | PR #262 |
 
 ### Startup crash — fixed (PR #244), launcher verified on hardware in build 109
 

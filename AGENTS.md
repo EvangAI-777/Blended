@@ -17,7 +17,8 @@ are locked: don't propose restoring something it removed.
 Built with Claude (Anthropic) as implementation partner and Codex (OpenAI) as reviewer of every pull request, across the whole project, not a version range (`BLENDED.md` §4, "Built with Claude and Codex").
 
 Status: 1.0.0-dev, Phase 1 runtime audit. Charles runs each Windows CI build on hardware
-and reports; fixes go in through pull requests. `docs/runtime-audit.md` lists known runtime
+and reports; fixes go in through pull requests. Claude tries each build's
+hands-on list on Linux first, in a real window (`tests/python/blended_window_test.py`). `docs/runtime-audit.md` lists known runtime
 behavior (Categories A–D). Check it before reporting expected behavior as a bug.
 
 ## Map

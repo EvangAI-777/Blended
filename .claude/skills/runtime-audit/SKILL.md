@@ -7,6 +7,9 @@ description: Run the Blended Phase 1 runtime audit loop — hand a finished CI b
 
 Since PR #262, Claude can also compile Blended on Linux and try it with mouse and keyboard on a
 virtual screen before a build goes to Charles (`docs/runtime-audit.md`, "The update cycle now").
+Charles folded his hands-on lists into that on 2026-12-29: run `tests/python/blended_window_test.py`
+first, look at its pictures, and give Charles only what is left (Windows, a real graphics card, how it
+feels), with a line on what already ran on Linux.
 
 Phase 1 of 1.0.0: Charles runs each build on hardware and reports; Claude triages, fixes and
 documents; the next build verifies. The reference for everything known so far is

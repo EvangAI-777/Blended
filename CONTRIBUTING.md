@@ -32,7 +32,8 @@ For security problems, see [`SECURITY.md`](SECURITY.md).
 - The Test Plan covers every kind of testing the change needs: automated checks, build testing
   (the hardware tests for the next Windows build, written before merge), developer testing, and
   user testing where it applies. The full test list for each build is posted on the merged pull
-  requests it carries.
+  requests it carries. What can be tried in a window on Linux is tried there first, before the merge
+  (`tests/python/blended_window_test.py`).
 - Blended is chiseled from upstream Blender, and every change is a cut ([`BLENDED.md`](BLENDED.md) §4,
   "Chiseling"). Subtraction is the method: when removing something, remove it completely and follow the compile
   errors ([`BLENDED.md`](BLENDED.md) §4 and its "Appendix — Development Philosophy").

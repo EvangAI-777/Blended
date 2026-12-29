@@ -429,6 +429,8 @@ For each hit, identify which `if(WIN32)` / `elseif(APPLE)` / `elseif(UNIX)` bloc
 
 **Still open from this one:** save and reopen (these objects come back as Empties), undo of changes to their data, and keyframes on it. See `docs/runtime-audit.md`, "Known gaps in text, curve, surface and lattice objects".
 
+**The second round, the same day:** Codex kept finding the next type missing in the next place, because the fixes went one finding at a time. Charles: "you're supposed to check every type for every kind of issue". So it became a table (`tests/python/blended_id_types_test.py`, 10 types and 19 steps) and a pair of hands (`tests/python/blended_window_test.py`). The table found that appending or pasting anything freed the open file's fonts, masks and lattices. The hands found that switching the Outliner's view cost an extra Ctrl+Z: the codes of the interface types had been renamed, and a renamed code silently falls out of every list it stood in. **Added to the rule:** make the whole table first, and compare every list of codes with the fork point.
+
 ## Working with Claude Code Efficiently
 
 ### Session Discipline: Always Run a Todo List

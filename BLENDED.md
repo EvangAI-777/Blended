@@ -121,7 +121,7 @@ The rest of the process fits the same frame:
 - **The hands on the chisel** make the cuts: Claude, implementing.
 - **Codex** inspects every cut before it stays.
 - **A scar** (`docs/scars.md`) is where the chisel slipped, written down so it doesn't slip there again.
-- **The hardware run** is stepping back to look at the figure in real light.
+- **The hardware run** is stepping back to look at the figure in real light. Since 2026-12-29 Claude takes that step back first, in a real window on Linux (`docs/runtime-audit.md`).
 - **Phase 2**, the GitHub Pages launch, is showing the sculpture.
 - **Upstream keeps changing its own marble**, so fixes come over in small, verified pieces (cherry-picks), never as a fresh block (`docs/upstream-sync.md`).
 
@@ -169,7 +169,7 @@ Every change, of any size, follows one indexed process: `docs/codex-standard.md`
 
 ### Test plans
 
-Every pull request's Test Plan covers each kind of testing the change needs, in one place: automated checks (`tools/check_blended.py`, the smoke test), build testing (the hardware tests for the next Windows build, written before merge), developer testing (hands-on checks and design calls), and user testing where it applies. The Windows build runs only after merge, so the full test list Claude gives Charles for each build is posted verbatim on every merged PR the build carries. The template is `.github/pull_request_template.md`.
+Every pull request's Test Plan covers each kind of testing the change needs, in one place: automated checks (`tools/check_blended.py`, the smoke test), build testing (the hardware tests for the next Windows build, written before merge), developer testing (hands-on checks and design calls), and user testing where it applies. The Windows build runs only after merge, so the full test list Claude gives Charles for each build is posted verbatim on every merged PR the build carries. The template is `.github/pull_request_template.md`. Since 2026-12-29 what these lists asked of Charles is done by Claude first, in a real Linux build (`tests/python/blended_window_test.py`); on Windows, a real graphics card and the feel of it stay with Charles.
 
 ### Codex pre-audit
 
@@ -177,7 +177,7 @@ Implementation plans written into the docs at implementation resolution (CLAUDE.
 
 ### Runtime smoke test
 
-A green compile is not proof that Blended runs. Most builds from 101 to 108 compiled green and still crashed at startup on hardware. Every Windows CI build therefore runs the packaged binary headless (`tests/python/blended_smoke_test.py`): startup, the Python startup scripts, window-manager RNA, File > Open of a legacy `.blend`, Save As `.blended` and reopen. Since PR #262 it also adds, copies, renames, deletes and undoes objects, among them the ones whose data has a removed ID type (text, lattice, curve), and the build fails when Blended quits with memory it did not free. A failing smoke test fails the build. Paths that need a window are still checked by hand in the runtime audit.
+A green compile is not proof that Blended runs. Most builds from 101 to 108 compiled green and still crashed at startup on hardware. Every Windows CI build therefore runs the packaged binary headless (`tests/python/blended_smoke_test.py`): startup, the Python startup scripts, window-manager RNA, File > Open of a legacy `.blend`, Save As `.blended` and reopen. Since PR #262 it also adds, copies, renames, deletes and undoes objects, among them the ones whose data has a removed ID type (text, lattice, curve), and the build fails when Blended quits with memory it did not free. A failing smoke test fails the build. Paths that need a window are still checked by hand in the runtime audit. Since PR #262 Claude checks them in a real window on Linux with `tests/python/blended_window_test.py`, and `tests/python/blended_id_types_test.py` runs every removed ID type through every step.
 
 ### Source checks before the build
 
@@ -268,7 +268,7 @@ Next in the foundation chain:
 5. **Per-format final decisions** in §5 Groups 2–6.
 6. **Detailed launcher UI** — deferred until foundation is solid.
 7. **`.blend` import pipeline (0.9.x).** ✓ CI-complete (build 101, commit `c8e87078`, 2026-06-01). Read any `.blend` file with no crashes, no leaks, no silent truncation. One-way: `.blend` → `.blended`. Five layers delivered: OB_MBALL versioning pass 502.31, `BKE_main_clear` Scar 2 drain (PA/TE/CU/LS), `BKE_screen_blend_read_data` deletion, dropped-data manifest Text block. Layer 3 post-read LS drain removed — Codex catch PR #229. See CHANGELOG.md `## 0.9.0` for full detail.
-8. **Runtime audit — Phase 1 of 1.0.0 release (Charles-driven triage loop).** The first time in the project where Charles runs the actual Blended build hands-on. Ground zero as of 2026-06-01 except Category D (BKE_palette_add crash, build 97, fixed PR #214). Checklist: Known Runtime Artifacts (Categories A–D) — see §17 for full tables. Collaboration mode flips: Charles runs and reports, Claude triages and fixes, Charles re-tests. Phase 1 gates Phase 2. See `docs/runtime-audit.md` (`## 1.0.0-dev Runtime Audit Protocol`) for operational detail.
+8. **Runtime audit — Phase 1 of 1.0.0 release (Charles-driven triage loop).** The first time in the project where Charles runs the actual Blended build hands-on. Ground zero as of 2026-06-01 except Category D (BKE_palette_add crash, build 97, fixed PR #214). Checklist: Known Runtime Artifacts (Categories A–D) — see §17 for full tables. Collaboration mode flips: Charles runs and reports, Claude triages and fixes, Charles re-tests. Phase 1 gates Phase 2. See `docs/runtime-audit.md` (`## 1.0.0-dev Runtime Audit Protocol`) for operational detail. (Since 2026-12-29 Claude runs these checks too, in a real window on Linux, before Charles gets a build.)
 9. **GitHub Pages — Phase 2 of 1.0.0 release.** Polished public-facing site for Blended: marketing landing page + tech demo (screenshots, data model visuals, what was removed and why, what remains). Multiple tabs. Primary deliverable is a static site; no dependency on WebAssembly. Stretch goal: WASM interactive demo — Blended's reduced footprint (39 → ~19 ID types) may clear the browser memory wall that blocks full Blender from running in-browser; this is worth an attempt but does not block Phase 2 shipping. Old Pages site (Emscripten build, deployed March 2026) was wiped in the rebase — greenfield. Tech stack TBD. Phase 2 starts after Phase 1 clears; both gate the 1.0.0 release tag. See §17 for full plan.
 10. **User workspaces (post-1.0).** Where does a user's own variant of a mode ("my Rig layout") live, now that workspaces are not project data (§10 Bucket 4)? Likely per-user (preferences/config), not in the `.blended` file. The answer gives workspaces an owner and brings back Duplicate, Delete, Reorder and Cycle, which were disabled or stubbed when ID_WS was removed. It also closes the Launcher-workspace leak (Category C; freed at quit since PR #262, still without an owner) and `context.temp_override(screen=...)` (Category A). Plan in CHANGELOG.md "Post-1.0 roadmap".
 
@@ -1545,7 +1545,7 @@ Assets Charles is responsible for creating and committing. All commit to branch 
 
 ### Phase 1 — Runtime Audit
 
-The first time in the project where Charles runs the actual Blended build hands-on. All sessions through 0.9.x had Claude operating on the codebase while Charles watched from outside. The direction of information flow reverses here: Charles runs and reports, Claude triages and fixes, Charles re-tests. See `docs/runtime-audit.md` (`## 1.0.0-dev Runtime Audit Protocol`) for the per-session operational protocol.
+The first time in the project where Charles runs the actual Blended build hands-on. All sessions through 0.9.x had Claude operating on the codebase while Charles watched from outside. The direction of information flow reverses here: Charles runs and reports, Claude triages and fixes, Charles re-tests. Since 2026-12-29 Claude can be inside the build too, and does the hands-on list on Linux first. See `docs/runtime-audit.md` (`## 1.0.0-dev Runtime Audit Protocol`) for the per-session operational protocol.
 
 **Since 2026-12-29 (PR #262):** Claude can run Blended too. It compiled it on Linux, opened it on a virtual screen and tried undo, text, lattices and New Main Window with real clicks and keys, which Claude had never done in this project before. Charles's run on Windows stays the last word, and what slips through every check gets played through live together. The steps are in `docs/runtime-audit.md` ("The update cycle now").
 
