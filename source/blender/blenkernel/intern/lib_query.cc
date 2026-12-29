@@ -866,6 +866,16 @@ static bool id_is_enforced_used(ID &id, UnusedIDsData &data)
     return true;
   }
 
+  if (id_type == nullptr && ID_REAL_USERS(&id) > 0) {
+    /* Editors use some of the deregistered types directly (an image editor its annotations). The
+     * screens are not in the relations, so a user that nothing in there accounts for is one. */
+    const MainIDRelationsEntry *entry =
+        data.bmain->relations->relations_from_pointers->lookup(&id);
+    if (entry->from_ids == nullptr) {
+      return true;
+    }
+  }
+
   return false;
 }
 
