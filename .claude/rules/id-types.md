@@ -14,19 +14,42 @@ These ID codes have no `IDTypeInfo`: `ID_SCR_LEGACY`, `ID_WM_LEGACY`, `ID_WS_LEG
 
 **Keep the `Main` listbase (Scar 2).** Removing an ID type removes it from the registration machinery (`IDTypeInfo`, `INIT_TYPE`, the `INDEX_ID_*` enum, `BKE_main_lists_get`), not the `Main` field. `which_libbase` keeps its `case ID_XX:` so runtime code and the allocators below still find the listbase.
 
-## Types that objects still use (Scar 27)
+## Types that are still in use (Scar 27)
 
-Text, curve and surface objects use `ID_CU_LEGACY`, lattice objects `ID_LT`. Since PR #262 the generic code handles these two on purpose; don't remove those branches, and give a type its own branch in each place if objects start to use it again:
+The types stay chiseled out of the registry. What the program still uses of them has to work all the same, in every step. Eleven of them have a `DeregisteredIDType` (`BKE_idtype.hh`): the names, size, copy, free, ID pointer, path and color functions, written next to the type's own code (`curve.cc`, `lattice.cc`, `particle.cc` and so on). `DEREGISTERED_ID_CODES` lists them.
+
+| Code | What it is | How it's made today |
+|------|------------|---------------------|
+| `ID_CU_LEGACY` | text, curve and surface objects | Add > Text, Curve, Surface; importers |
+| `ID_LT` | lattice objects | Add > Lattice |
+| `ID_VF` | fonts | text objects, Open Font |
+| `ID_PA` | particle settings | the Particle System modifier, fluid |
+| `ID_GD_LEGACY` | annotations | the Annotate tool, in the 3D view and in the image, clip, sequence and node editors |
+| `ID_MSK` | masks | New Mask |
+| `ID_PAL` | palettes | New Palette, sampling colors (nothing can use one yet) |
+| `ID_BR`, `ID_LS`, `ID_LP`, `ID_TE` | brushes, line styles, light probes, textures | nothing, only code that can't be reached now |
+
+`ID_SCR_LEGACY`, `ID_WM_LEGACY` and `ID_WS_LEGACY` are the running UI and have code of their own. `ID_MB` and `ID_CF` are gone.
+
+**Check every type for every kind of issue, not piece by piece** (Charles, 2026-12-29). The table is a test: `tests/python/blended_id_types_test.py <blended>` runs every type that can be made through every step, each in a program of its own, and the Windows build runs it too. When something turns up in one cell, look at its whole row and column. A new step gets a `step_…` function there, a new type a branch in `make` and `get`.
 
 | Step | Where |
 |------|-------|
+| Reach them all | `FOREACH_MAIN_ID_ALL_BEGIN`, `FOREACH_MAIN_LISTBASE_ALL_BEGIN`, `BKE_main_lists_all_get` (`BKE_main.hh`). The loops without `ALL` only reach registered types: right for reading, writing, linking and overrides, wrong for nearly everything else |
+| Names in messages, `repr()` and tooltips | `BKE_idtype_idcode_to_name` and `_name_plural` (`idtype.cc`) |
+| RNA type | `ID_code_to_RNA_type` (`rna_ID.cc`) |
 | Evaluate | `deg_eval_copy_is_needed` (`deg_eval_copy_on_write.cc`): no copy, the original is evaluated in place. So these data-blocks point to original objects: use `DEG_get_evaluated` for them (bevel, taper) |
-| Copy | `legacy_object_data_copy` (`lib_id.cc`), called by `BKE_id_copy_in_lib` |
+| Copy | `deregistered_id_copy` (`lib_id.cc`), called by `BKE_id_copy_in_lib` |
 | Free | `BKE_libblock_free_datablock` (`lib_id_delete.cc`) |
-| Visit ID pointers | `library_foreach_ID_link` (`lib_query.cc`), also for brushes, line styles, masks and textures |
+| Visit ID pointers | `library_foreach_ID_link` (`lib_query.cc`) |
 | Remap | `libblock_remap_data` (`lib_remap.cc`); `IDRemapper` counts every deregistered type as "any type" (`lib_id_remapper.cc`) |
+| Delete several, purge | `id_delete`, `BKE_id_multi_tagged_delete` (`lib_id_delete.cc`), the unused-ID code in `lib_query.cc` |
+| User counts after undo and loading | `BKE_main_id_refcount_recompute` (`lib_id.cc`), then `kept_ui_refcount_add` (`blendfile.cc`) for what only an editor uses |
 | Unique names (all deregistered types) | `unique_name_ensure_unmapped` (`main_namemap.cc`) |
 | Undo (all deregistered types) | `read_undo_reuse_noundo_local_ids` (`readfile.cc`) keeps their lists; `kept_ui_move_for_undo` (`blendfile.cc`) keeps the windows and screens |
+| File paths | `BKE_bpath_foreach_path_id` (`bpath.cc`) |
+| Working color space | `colormanagement.cc` |
+| Outliner | `tree_element_id.cc`, `outliner_draw.cc` (icons), the Blender File and Orphan Data views |
 | Quit | `BKE_main_clear` drains (`main.cc`) |
 | Save | Not handled: `writefile.cc` only writes registered types (`docs/runtime-audit.md`, known gaps) |
 

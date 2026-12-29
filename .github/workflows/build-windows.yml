@@ -266,12 +266,13 @@ jobs:
     # File > Open of a legacy .blend, Save As .blended and reopen, launcher keymap, Cycles,
     # File > New, a small Cycles render, the first-run copy from a seeded Blender folder and a
     # second start that must
-    # load the saved preferences. Any Python Traceback or SyntaxError in either log fails it.
+    # load the saved preferences. Then the table of deregistered ID types against every kind of
+    # issue (blended_id_types_test.py). Any Python Traceback or SyntaxError in either log fails it.
     # Runs after the upload so a failing build is still downloadable for debugging; a failure
     # blocks the GitHub Release.
     - name: Smoke test (headless)
       shell: pwsh
-      timeout-minutes: 15
+      timeout-minutes: 30
       run: |
         $exe   = Join-Path $env:PACKAGE_DIR 'Blended.exe'
         $out   = Join-Path $env:RUNNER_TEMP 'blended-smoke'
