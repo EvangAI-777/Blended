@@ -3955,7 +3955,8 @@ static void lib_link_all(FileData *fd, Main *bmain)
  */
 static void after_liblink_merged_bmain_process(Main *bmain,
                                                BlendFileReadReport *reports,
-                                               const bool is_undo)
+                                               const bool is_undo,
+                                               const bool is_link)
 {
   /* We only expect a merged Main here, not a split one. */
   BLI_assert(!bmain->split_mains);
@@ -3985,6 +3986,14 @@ static void after_liblink_merged_bmain_process(Main *bmain,
   if (is_undo) {
     /* The Scar 2 listbases below were kept (see #read_undo_reuse_noundo_local_ids) and are in use.
      * There is also nothing new to report about them. */
+    return;
+  }
+
+  if (is_link) {
+    /* Linking, appending and pasting read into the Main of the open file, so what the Scar 2
+     * listbases hold here is the data of that file, which is in use. What was read from the
+     * library is not in them: #add_main_to_main only joins the indexed listbases, the rest is freed
+     * with the library's own Main. */
     return;
   }
 
@@ -4499,7 +4508,7 @@ BlendFileData *blo_read_file_internal(FileData *fd, const char *filepath)
     blo_join_main(bfd->main);
 
     lib_link_all(fd, bfd->main);
-    after_liblink_merged_bmain_process(bfd->main, fd->reports, is_undo);
+    after_liblink_merged_bmain_process(bfd->main, fd->reports, is_undo, false);
 
     if (is_undo) {
       /* Ensure ID usages of reused 'no undo' IDs remain valid. */
@@ -5477,7 +5486,7 @@ static void library_link_end(Main *mainl, FileData **fd, const int flag, ReportL
 
   lib_link_all(*fd, mainvar);
   if ((flag & BLO_LIBLINK_COLLECTION_NO_HIERARCHY_REBUILD) == 0) {
-    after_liblink_merged_bmain_process(mainvar, (*fd)->reports, false);
+    after_liblink_merged_bmain_process(mainvar, (*fd)->reports, false, true);
   }
 
   /* Some versioning code does expect some proper userrefcounting, e.g. in conversion from

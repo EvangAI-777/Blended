@@ -1208,7 +1208,6 @@ void BKE_gpencil_palette_ensure(Main *bmain, Scene *scene)
   if (palette == nullptr) {
     /* Fall back to creating a palette. */
     palette = BKE_palette_add(bmain, palette_id);
-    id_us_min(&palette->id);
 
     /* Create Colors. */
     for (int i = 0; i < ARRAY_SIZE(hexcol); i++) {

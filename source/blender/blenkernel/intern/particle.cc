@@ -5535,8 +5535,9 @@ void BKE_particle_system_blend_read_after_liblink(BlendLibReader * /*reader*/,
       BKE_modifier_remove_from_list(ob, reinterpret_cast<ModifierData *>(psmd));
       BKE_modifier_free(reinterpret_cast<ModifierData *>(psmd));
 
+      /* Everything read with it goes too, the settings it belonged to are not written to files. */
       BLI_remlink(particles, &psys);
-      MEM_delete(&psys);
+      psys_free(ob, &psys);
     }
   }
 }

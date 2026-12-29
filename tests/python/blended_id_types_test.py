@@ -21,6 +21,7 @@ import argparse
 import concurrent.futures
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -38,6 +39,9 @@ RNA_NAMES = {
 
 # --------------------------------------------------------------------------------------------------
 # Inside Blended.
+# The palettes the startup file comes with.
+STARTUP_PALETTES = set()
+
 
 def check(condition, message):
     if not condition:
@@ -75,6 +79,11 @@ def make(kind):
         ops.object.text_add()
         with bpy.context.temp_override(**editor('PROPERTIES')):
             ops.font.open(filepath=font_file())
+        # Without a font button to press, the operator only loads it, and keeps the user it is made with.
+        font = next(id_ for id_ in bpy.data.user_map()
+                    if isinstance(id_, bpy.types.VectorFont) and id_.filepath != "<builtin>")
+        font.user_clear()
+        bpy.context.object.data.font = font
     elif kind == 'particles':
         ops.mesh.primitive_plane_add()
         bpy.context.object.modifiers.new("Particles", 'PARTICLE_SYSTEM')
@@ -94,6 +103,7 @@ def make(kind):
             else:
                 ops.gpencil.annotation_add()
     elif kind == 'palette':
+        STARTUP_PALETTES.update(id_.session_uid for id_ in bpy.data.user_map() if isinstance(id_, bpy.types.Palette))
         ops.palette.new()
 
 
@@ -114,7 +124,8 @@ def get(kind):
         space = bpy.context.window_manager.windows[0].screen.areas[0].spaces[0]
         return space.mask if kind == 'mask' else space.annotation
     # Nothing uses a palette, there is no brush to put it in.
-    return next((id_ for id_ in bpy.data.user_map() if id_.id_type == 'PALETTE'), None)
+    return next((id_ for id_ in bpy.data.user_map()
+                 if isinstance(id_, bpy.types.Palette) and id_.session_uid not in STARTUP_PALETTES), None)
 
 
 def update():
@@ -246,8 +257,10 @@ def step_origin(_kind, _data):
         return
     for origin in ('GEOMETRY_ORIGIN', 'ORIGIN_GEOMETRY', 'ORIGIN_CURSOR'):
         bpy.ops.object.origin_set(type=origin)
+    # Text can only have its scale applied.
+    is_text = bpy.context.object.type == 'FONT'
     bpy.context.object.scale = 2.0, 2.0, 2.0
-    bpy.ops.object.transform_apply()
+    bpy.ops.object.transform_apply(location=not is_text, rotation=not is_text)
     update()
 
 
@@ -268,13 +281,34 @@ def step_single_user(_kind, _data):
     update()
 
 
-def step_copy_paste(_kind, _data):
+def step_copy_paste(kind, data):
     if not bpy.context.object:
         return
+    uid = data.session_uid
     with bpy.context.temp_override(**editor('VIEW_3D')):
         bpy.ops.view3d.copybuffer()
         bpy.ops.view3d.pastebuffer()
+    check(get(kind) is not None and get(kind).session_uid == uid, "the copied one keeps its data-block")
     update()
+
+
+def step_append(kind, data):
+    """Appending and linking read into the open file, its own data stays."""
+    uid = data.session_uid
+    texts = len(bpy.data.texts)
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "library.blended")
+        mesh = bpy.data.meshes.new("From Library")
+        bpy.data.libraries.write(path, {mesh})
+        bpy.data.meshes.remove(mesh)
+        for link in (False, True):
+            with bpy.data.libraries.load(path, link=link) as (data_from, data_to):
+                data_to.meshes = data_from.meshes
+            check(data_to.meshes[0] is not None, "read the mesh")
+            check(get(kind) is not None and get(kind).session_uid == uid, "the data-block is still there")
+            check(data.name in repr(get(kind)), "and can be used")
+            update()
+    check(len(bpy.data.texts) == texts, "no import manifest for the open file")
 
 
 def step_paths(kind, data):
@@ -340,15 +374,20 @@ def run_cell(kind, step):
 
 def run_process(executable, kind, step, logs):
     path = os.path.join(logs, "{}-{}.txt".format(kind, step))
+    # The clipboard is a file in the temporary directory, so each cell gets one of its own.
+    temp = os.path.join(os.path.abspath(logs), "temp-{}-{}".format(kind, step))
+    os.makedirs(temp, exist_ok=True)
+    env = {**os.environ, "TMPDIR": temp, "TEMP": temp, "TMP": temp}
     command = [
         executable, "--debug-memory", "--background", "--factory-startup", "--python-exit-code", "1",
         "--python", os.path.abspath(__file__), "--", kind, step,
     ]
     with open(path, "w", encoding="utf-8") as fh:
         try:
-            code = subprocess.run(command, stdout=fh, stderr=subprocess.STDOUT, timeout=180).returncode
+            code = subprocess.run(command, stdout=fh, stderr=subprocess.STDOUT, timeout=180, env=env).returncode
         except subprocess.TimeoutExpired:
             code = "timeout"
+    shutil.rmtree(temp, ignore_errors=True)
     with open(path, encoding="utf-8", errors="replace") as fh:
         text = fh.read()
     if code != 0 and "Traceback" not in text:

@@ -1247,7 +1247,9 @@ Palette *BKE_palette_add(Main *bmain, const char *name)
   Palette *palette = MEM_new<Palette>("Palette");
   BKE_libblock_runtime_ensure(palette->id);
   *(reinterpret_cast<short *>(palette->id.name)) = ID_PAL;
-  palette->id.us = 1;
+  /* No user yet: nothing takes over the one new data-blocks start with, the fake user below is what
+   * keeps the palette. */
+  palette->id.us = 0;
   {
     ListBaseT<ID> *lb = which_libbase(bmain, ID_PAL);
     BKE_main_lock(bmain);
