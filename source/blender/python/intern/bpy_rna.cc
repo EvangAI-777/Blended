@@ -456,7 +456,7 @@ static bool rna_id_write_error(PointerRNA *ptr, PyObject *key)
   if (id) {
     const short idcode = GS(id->name);
     /* May need more ID types added here. */
-    if (!ELEM(idcode, ID_WM_LEGACY, ID_SCR_LEGACY)) {
+    if (!ELEM(idcode, ID_WM_LEGACY, ID_SCR_LEGACY, ID_WS_LEGACY)) {
       const char *idtype = BKE_idtype_idcode_to_name(idcode);
       const char *pyname;
       if (key && PyUnicode_Check(key)) {

@@ -50,7 +50,7 @@ def watch(path):
                 "scene": win.scene.name, "scene_objects": sorted(ob.name for ob in win.scene.objects),
                 "active": win.view_layer.objects.active.name if win.view_layer.objects.active else None,
                 "mode": win.view_layer.objects.active.mode if win.view_layer.objects.active else None,
-                "main": win.parent is None,
+                "main": win.parent is None, "note": win.screen.get("note"),
             })
         return {
             "rendering": bpy.app.is_job_running('RENDER'),
@@ -228,7 +228,7 @@ class Blended:
 # --------------------------------------------------------------------------------------------------
 # Files the cases open, made with the program itself.
 
-MAKE_FILES = """
+MAKE_FILES = r"""
 import bpy, sys
 folder = sys.argv[-1]
 
@@ -239,6 +239,7 @@ bpy.ops.wm.save_as_mainfile(filepath=folder + "/timeline.blended")
 
 bpy.ops.wm.read_homefile(app_template="")
 bpy.ops.mesh.primitive_monkey_add()
+bpy.context.window_manager.windows[0].screen["note"] = "from the test"
 bpy.ops.wm.save_as_mainfile(filepath=folder + "/monkey.blended")
 
 # Meshes that Geometry Nodes turn into curves: bare ones on the left, which only the viewport draws (as in
@@ -466,6 +467,25 @@ def case_two_windows(app, files):
     app.quit()
 
 
+def case_screen_properties(app, files):
+    """New Main Window copies a screen that has custom properties; the copy goes, and both quit."""
+    app.move(640, 400)
+    app.open_file(os.path.join(files, "monkey.blended"))
+    menu(app, WINDOW_MENU_X, "Down", "Down", "Return")
+    state = app.wait(lambda s: len(s["windows"]) == 2 and s["windows"][1]["main"], "a second main window")
+    if [w["note"] for w in state["windows"]] != ["from the test"] * 2:
+        raise Failed("the screens' custom properties are {}".format([w["note"] for w in state["windows"]]))
+    print("  ok: both screens have the custom property", flush=True)
+    time.sleep(1.0)
+    app.picture("two-main-windows")
+    app.keys("alt+F4")
+    app.wait(lambda s: len(s["windows"]) == 1, "the new one closed")
+    app.click(*app.middle())
+    app.keys("g", "2", "Return", "ctrl+z")
+    time.sleep(0.5)
+    app.quit()
+
+
 def case_objects(app, _files):
     """Add > Text and type, duplicate; Add > Lattice; undo and redo; New Main Window, undo with both open."""
     app.move(640, 400)
@@ -580,13 +600,12 @@ def switch_editor(app, key):
 
 
 def outliner_view(app, name):
-    """The Outliner's display mode, by its menu in the header (the second one from the left)."""
+    """The Outliner's display mode, by its menu in the header (the second one from the left) and first letter."""
     app.click(62, 40)
     time.sleep(0.5)
-    app.write(name)
-    time.sleep(0.4)
     app.picture("menu")
-    app.keys("Return")
+    app.keys(name[0].lower())
+    app.move(*app.middle('OUTLINER'))
     time.sleep(0.8)
     return app.picture("outliner-" + name.lower().replace(" ", "-"))
 
@@ -610,7 +629,7 @@ def case_outliner(app, _files):
     app.wait(on('OUTLINER'), "Shift+F9 opens the Outliner")
     time.sleep(0.5)
     app.picture("outliner")
-    outliner_view(app, "Blender File")
+    outliner_view(app, "Blended File")
     outliner_view(app, "Unused Data")
     app.keys("ctrl+z")
     app.wait(lambda s: "Lattice" in s["objects"], "Ctrl+Z brings the lattice back")
@@ -636,7 +655,7 @@ def case_two_programs(app, _files):
     finally:
         if second.poll() is None:
             second.kill()
-    app.click(1000, 14)
+    app.click(900, 60)
     app.quit()
 
 

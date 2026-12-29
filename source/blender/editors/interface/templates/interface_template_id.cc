@@ -1280,7 +1280,8 @@ static void template_ID(const bContext *C,
                       UI_UNIT_Y,
                       std::nullopt);
       }
-      else if (!ELEM(GS(id->name), ID_GR, ID_SCE, ID_OB) && (hide_buttons == false))
+      else if (!ELEM(GS(id->name), ID_GR, ID_SCE, ID_SCR_LEGACY, ID_OB, ID_WS_LEGACY) &&
+               (hide_buttons == false))
       {
         uiDefIconButR(block,
                       ButtonType::IconToggle,
