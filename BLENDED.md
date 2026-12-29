@@ -114,7 +114,7 @@ The work happens in two stages, in version order. The "Foundation-first order" b
 1. **Roughing out: cutting away the raw material.** The pieces that don't belong come off whole: the datablock audit (0.2.x–0.5.x, 39 → ~19 ID types) and the evaluation seam (0.6.x). Subtraction is the tool, and the compile errors after each cut show where the block was still holding on.
 2. **Sculpting inside: shaping what's left.** With the bulk gone, the work moves into the form itself: the launcher and mode lenses (0.7.x), `.blended` as the project file (0.8.x), `.blend` import (0.9.x), and the runtime audit (1.0.0 Phase 1), which finds the cracks earlier cuts left and closes them. Sculpting still removes more than it adds. When it adds, as with the launcher, it's carving the shape the plan calls for, not attaching a new block.
 
-**Blended is in the sculpting stage now.**
+**Blended is in the sculpting stage now.** The two aren't strictly one after the other, though: the work switches between chiseling and sculpting as the project demands, by where it is on the roadmap (Charles, 2026-12-29: "we are Michelangelo chiseling and sculpting as the project demands"). The old ID types show both: they stay chiseled out of the registry, and the ones the program still uses get sculpted until they work properly (`.claude/rules/id-types.md`).
 
 The rest of the process fits the same frame:
 - **The chiseler** decides where each cut goes and what the figure is: Charles, holding the whole project in mind since April.
