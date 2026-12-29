@@ -105,6 +105,17 @@
      false starts that were reworked, anything unexpected. An accurate record beats
      a clean one. -->
 
+## Check audit
+
+<!-- The very last step before merging, on the newest commit. Read this description from GitHub again and go through every box in it. -->
+
+- [ ] Every test above was really run on the newest commit, or run again if something changed since, and its result is written next to it
+- [ ] Every test this PR needs is in the list, the home page and the ones that are easy to forget included
+- [ ] Nothing was skipped, or it says what and why
+- [ ] What wasn't tested is said, and Charles knows
+- [ ] CI is green and Codex is clean on the newest commit
+- [ ] No box is left empty: `gh api repos/EvangAI-777/blended/pulls/<number> --jq .body | grep -F -- '- [ ]'` finds nothing
+
 ---
 
 _Generated with [Claude Code](https://claude.ai/code)_
