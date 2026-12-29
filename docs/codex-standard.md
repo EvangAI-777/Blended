@@ -72,9 +72,13 @@ Run what applies. State in the PR what could not be checked in this container.
   planted violation.
 - **3.2 Runtime check that doesn't need a window** → `tests/python/blended_smoke_test.py` (CI),
   not Charles's hardware list.
+- **3.2b Deregistered ID types** → `tests/python/blended_id_types_test.py` (CI): every type for every
+  kind of issue. A new kind of issue is a new row, checked for every type.
 - **3.3 Needs a window** → the build testing part of the PR's Test Plan (step 7.2) and the open
   runtime checks in `docs/runtime-audit.md`.
 - **3.4 A new rule or check** → run it against the whole codebase in the same session (Scar 25).
+- **3.5 The tests that are easy to forget, and the home page** are listed in the PR template's Test
+  Plan. Keep the lines that apply, with their results.
 
 ## 4. Docs
 

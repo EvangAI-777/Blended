@@ -25,6 +25,31 @@
 <!-- What ran and its result: `python3 tools/check_blended.py`, actionlint, syntax checks, and any
      smoke-test (`tests/python/blended_smoke_test.py`) changes, with the build they first run in. -->
 
+### Tests that are easy to forget
+
+<!-- Keep the lines this PR needs and give each its result, or "not run" and why. Take out the others. -->
+
+- [ ] Every type for every kind of issue: `tests/python/blended_id_types_test.py <blended>`, with its table (`.claude/rules/id-types.md`)
+- [ ] The new checks fail on the old build
+- [ ] Smoke test and `blended_prefs_check.py` in a local Linux build
+- [ ] With a window: tried with mouse and keyboard on a virtual screen
+- [ ] Undo and redo, two windows, New Main Window, quit: no crash, no "Not freed memory blocks"
+- [ ] Files: a legacy `.blend` opens, a `.blended` survives save and reopen
+- [ ] First start with an empty user folder, and next to an existing Blender folder
+- [ ] Launcher: every mode opens in its editor
+- [ ] Upstream's own tests, where one covers the change (`tests/python/`, `make test`)
+- [ ] Refused sites: none, or allowed by Charles and the step run again from the start
+
+### Home page
+
+<!-- The GitHub Pages site (Phase 2; today its design is in `docs/design/`), and the README as the
+     repo's front page. "Not touched" otherwise. -->
+
+- [ ] Opened in a browser, wide and narrow, with no errors in the console
+- [ ] Every link and download clicked
+- [ ] Versions and build numbers match
+- After merge: the live page opens
+
 ### Build testing
 
 <!-- The hardware tests this change needs on the next Windows build, written before merge in the
