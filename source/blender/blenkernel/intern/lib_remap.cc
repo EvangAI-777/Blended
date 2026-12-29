@@ -11,6 +11,7 @@
 #include "CLG_log.h"
 
 #include "BLI_array.hh"
+#include "BLI_listbase.h"
 #include "BLI_utildefines.h"
 
 #include "DNA_collection_types.h"
@@ -537,6 +538,17 @@ static void libblock_remap_data(
           bmain, id_curr, foreach_libblock_remap_callback, &id_remap_data, foreach_id_flags);
     }
     FOREACH_MAIN_ID_END;
+
+    /* The data of text, curve, surface and lattice objects is not in #BKE_main_lists_get, but it
+     * points to materials and objects. */
+    for (const short id_code : {ID_CU_LEGACY, ID_LT}) {
+      for (ID &id_legacy : *which_libbase(bmain, id_code)) {
+        id_remap_data.id_owner = &id_legacy;
+        libblock_remap_data_preprocess(id_remap_data.id_owner, remap_type, id_remapper);
+        BKE_library_foreach_ID_link(
+            bmain, &id_legacy, foreach_libblock_remap_callback, &id_remap_data, foreach_id_flags);
+      }
+    }
   }
 
   id_remapper.iter([&](ID *old_id, ID *new_id) {

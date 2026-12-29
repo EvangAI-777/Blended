@@ -10,15 +10,24 @@
 
 namespace blender::bke::id {
 
+/**
+ * Deregistered types (such as the data of text and lattice objects) have no filter bit. Count as
+ * every type then, so that no owner is skipped because of it.
+ */
+static IDTypeFilter source_type_filter(const ID &id)
+{
+  const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(&id);
+  return id_type ? id_type->id_filter : ~IDTypeFilter(0);
+}
+
 void IDRemapper::add(ID *old_id, ID *new_id)
 {
   BLI_assert(old_id != nullptr);
   BLI_assert(new_id == nullptr || this->allow_idtype_mismatch ||
              (GS(old_id->name) == GS(new_id->name)));
-  BLI_assert(BKE_idtype_idcode_to_idfilter(GS(old_id->name)) != 0);
 
   mappings_.add(old_id, new_id);
-  source_types_ |= BKE_idtype_idcode_to_idfilter(GS(old_id->name));
+  source_types_ |= source_type_filter(*old_id);
 }
 
 void IDRemapper::add_overwrite(ID *old_id, ID *new_id)
@@ -26,10 +35,9 @@ void IDRemapper::add_overwrite(ID *old_id, ID *new_id)
   BLI_assert(old_id != nullptr);
   BLI_assert(new_id == nullptr || this->allow_idtype_mismatch ||
              (GS(old_id->name) == GS(new_id->name)));
-  BLI_assert(BKE_idtype_idcode_to_idfilter(GS(old_id->name)) != 0);
 
   mappings_.add_overwrite(old_id, new_id);
-  source_types_ |= BKE_idtype_idcode_to_idfilter(GS(old_id->name));
+  source_types_ |= source_type_filter(*old_id);
 }
 
 IDRemapperApplyResult IDRemapper::get_mapping_result(ID *id,
