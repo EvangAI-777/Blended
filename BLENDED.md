@@ -181,7 +181,7 @@ A green compile is not proof that Blended runs. Most builds from 101 to 108 comp
 
 ### Source checks before the build
 
-Bugs that can be seen in the source are caught on the pull request, not after a 2-hour build. `tools/check_blended.py` runs on every PR (`.github/workflows/checks.yml`). It checks Python syntax in the shipped scripts, flags allocation of deregistered ID types (Scar 10), flags `bpy.types` references to removed RNA types, and flags `LISTBASE_FOREACH` outside `listbase.cc`. Each check comes from a bug that once shipped in a Windows build. When a new class of bug can be caught from source, a check is added. Builds also carry checksums and a signed build-provenance attestation, so anyone can verify a binary came from this repository: proof that persuades has to be checkable.
+Bugs that can be seen in the source are caught on the pull request, not after a 2-hour build. `tools/check_blended.py` runs on every PR (`.github/workflows/checks.yml`). It checks Python syntax in the shipped scripts, flags allocation of deregistered ID types (Scar 10), flags `bpy.types` references to removed RNA types, and flags `LISTBASE_FOREACH` outside `listbase.cc`. Each check comes from a bug that once shipped in a Windows build. When a new class of bug can be caught from source, a check is added. Builds also carry checksums and a signed build-provenance attestation, so anyone can verify a binary came from this repository: proof that persuades has to be checkable. The build uses the compiler and Ninja that come with GitHub's Windows image, and every action it uses is pinned to a commit (PR #260).
 
 ### Dogfooding
 
