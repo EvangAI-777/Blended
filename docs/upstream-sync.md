@@ -80,6 +80,18 @@ Status on 2026-12-29: still no upstream merge. Upstream has released Blender 5.2
 
 Upstream is reachable from cloud sessions through the GitHub mirror (`https://github.com/blender/blender.git`); `projects.blender.org` is blocked there.
 
+**Since 2026-12-29** `projects.blender.org` and `download.blender.org` are open in Charles's cloud environment, so the prebuilt Linux libraries and the Git LFS files can be fetched there as well.
+
+### What can be tried before a merge now
+
+When this document was written, a merge or cherry-pick could only be read, sent to CI and then run by Charles. A cloud session can now do more of it before Charles sees a build:
+
+1. Compile Blended on Linux with the release configuration, with and without the upstream change. The first compile was 7,059 steps; after that only the changed files are compiled.
+2. Run `tests/python/blended_smoke_test.py` in both builds and compare them.
+3. Open both and try the changed part with real mouse clicks and key presses on a virtual screen.
+
+Done this way so far: PR #262 (memory at quit, undo, text, lattices, New Main Window), which is Blended's own change. No upstream change has gone through it yet. Windows and real graphics hardware still need the Windows build and Charles's run.
+
 ## Conflict-Prone Files
 
 These files are modified by Blended and will likely conflict on upstream merges.

@@ -10,6 +10,16 @@ In the chiseling frame (BLENDED.md §4), the runtime audit is part of sculpting 
 
 Every session through 0.9.x has been Claude operating on the codebase while Charles watches from outside — grep, edit, compile, CI confirms. The direction of information flow reverses at 1.0.0-dev. Charles runs the actual Blended build hands-on, doing real debugging and prototype testing inside the application. Claude cannot be inside the running build. Charles can. Neither can do the other's half.
 
+**Since 2026-12-29, Claude can be inside the running build too.** The paragraph above was true when it was written. For PR #262, Claude compiled Blended on Linux from this repo with the release configuration, opened it on a virtual screen, and used it with real mouse clicks and key presses: undo and redo, Add > Text and typing, Add > Lattice, duplicate, New Main Window and Quit. That is how it saw what it was fixing instead of only reading about it. What it can't replace: Windows, a real graphics card, more than a simulated screen, and what Blended feels like in the hand. Those halves are still Charles's.
+
+**The update cycle now:**
+1. `tools/check_blended.py`, and a compile on Linux.
+2. The smoke test on the build with the change, and on the one without it.
+3. Claude opens Blended and tries the change with mouse and keyboard.
+4. Codex reviews; CI checks the PR.
+5. After merge, the Windows build with its own smoke test.
+6. Charles runs that build. Whatever slipped through all of this, Charles and Claude play through live together and fix, as the collaboration mode below says.
+
 **Collaboration mode:**
 1. Charles runs Blended and works through a checklist item.
 2. Charles reports findings back to Claude: what happened, what was expected, what the actual behavior was, any crash output or visual artifact.
@@ -42,7 +52,7 @@ The Known Runtime Artifacts table in this file (Categories A, B, C) is the start
 
 **Two windows and two instances are different tests.** *Two windows*: one running Blended, Window > New Window, so one program shows the same file in two windows. When File > Open loads a new file, the old file's scenes are freed and every window has to be switched to the new file, the one you didn't click in included (PR #244 step 7); a window that's missed points at freed memory and crashes. *Two instances*: start `Blended.exe` again while it's running. That gives two separate programs that share no data, so it can't reach that path. It checks only that a second copy starts (the Windows prompt it raises is SmartScreen, see below). A report of either one is not a result for the other.
 
-**Open runtime checks (not yet run on hardware):** these paths have changed since the last hardware run, or were not reached in build 111. The CI smoke test covers their headless parts; everything that needs a window still needs a hardware run. **Checked by CI instead of by hand** (from the build after 112): no Python `Traceback` or `SyntaxError` in the smoke logs, the launcher keymap after the Python keyconfig, Cycles loading, File > New > General empty, rendering an empty project reporting the missing camera, the first-run copy from a seeded Blender folder, and a saved preference loading on a second start (`tests/python/blended_smoke_test.py`, `blended_prefs_check.py`); from build 114 also undo and redo, text, lattice and curve objects, and no memory left at quit. Keep them off the hardware lists.
+**Open runtime checks (not yet run on hardware):** these paths have changed since the last hardware run, or were not reached in build 111. The CI smoke test covers their headless parts; everything that needs a window still needs a hardware run. (Since PR #262 Claude can try the parts with a window on Linux first, on a virtual screen. The run on Windows hardware stays open until Charles has done it.) **Checked by CI instead of by hand** (from the build after 112): no Python `Traceback` or `SyntaxError` in the smoke logs, the launcher keymap after the Python keyconfig, Cycles loading, File > New > General empty, rendering an empty project reporting the missing camera, the first-run copy from a seeded Blender folder, and a saved preference loading on a second start (`tests/python/blended_smoke_test.py`, `blended_prefs_check.py`); from build 114 also undo and redo, text, lattice and curve objects, and no memory left at quit. Keep them off the hardware lists.
 - After File > Open, the launcher switches to the opened file's editor (the 3D view for a scene) and editors keep working (PR #244 steps 4–11, build 111 finding 2).
 - Two windows in one running Blended (Window > New Window; not a second instance): File > Open from the first window, then use the second window (orbit, select, switch mode). It shows the newly opened file and doesn't crash (PR #244 step 7).
 - Reopen a saved `.blended`: it opens in its editor with the saved change.

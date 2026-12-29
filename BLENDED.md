@@ -1547,6 +1547,10 @@ Assets Charles is responsible for creating and committing. All commit to branch 
 
 The first time in the project where Charles runs the actual Blended build hands-on. All sessions through 0.9.x had Claude operating on the codebase while Charles watched from outside. The direction of information flow reverses here: Charles runs and reports, Claude triages and fixes, Charles re-tests. See `docs/runtime-audit.md` (`## 1.0.0-dev Runtime Audit Protocol`) for the per-session operational protocol.
 
+**Since 2026-12-29 (PR #262):** Claude can run Blended too. It compiled it on Linux, opened it on a virtual screen and tried undo, text, lattices and New Main Window with real clicks and keys, which Claude had never done in this project before. Charles's run on Windows stays the last word, and what slips through every check gets played through live together. The steps are in `docs/runtime-audit.md` ("The update cycle now").
+
+**How this work is run:** Charles steers it from one Claude Code session called "Minecraft Studio validation engine". It began on 2026-12-27 in Fun-Innovation, Blended was added to it on 2026-12-28, and Possibility on 2026-12-29.
+
 **Starting state (2026-06-01):** Ground zero except Category D (BKE_palette_add crash, build 97, fixed PR #214 before the audit formally began). Categories A, B, C — all entries unverified at runtime.
 
 **Current state (2026-06-05):** Five Category D items fixed across three audit sessions. `wm_add_default` null-deref (build 101, `wm.cc`), `screen_add` null-deref (`screen_edit.cc`), test helper null-deref (`blendfile_loading_base_test.cc`), build 103 startup crash — second-generation Scar 10 namemap bug in 11 deregistered-type allocators (PR #235), and build 104 MSVC compile failure — `LISTBASE_FOREACH` file-local macro used in all 11 Scar 10 lambdas (PR #237). Categories A, B, C runtime verification still pending.

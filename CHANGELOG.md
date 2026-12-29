@@ -261,6 +261,8 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Claude AI contributor (2026-12-29 — PR #262):** Built Blended on Linux from this repo with the release configuration, once as it was and once with the changes, to compare them. Ran the smoke test in both: the old one crashes at its first undo, the new one passes with exit code 0 and nothing left in memory. Seven cases with a window (plain, undo, lattice, text, second main window, open a file, Preferences) also end with exit code 0 and nothing left. Real clicks and key presses on a virtual screen confirmed undo, text, lattice and New Main Window. Nothing has run on Windows yet. Codex's review found three more things, all right: copies of text, curve and lattice data ignored the library they were asked for, masks, light probes and brushes were not freed at quit, and undo did not update what brushes, line styles, masks and textures point to. Fixed; the smoke test passes on Linux with nothing left in memory. The brush part could not be run, because paint modes have no brush (see the known gap in `docs/runtime-audit.md`).
 
+**What Claude can do now, written into the docs (2026-12-29):** the runtime audit said that Claude can't be inside the running build. It can now, on Linux, and next to that line the audit has the new update cycle. `docs/upstream-sync.md` says what can be tried before a merge, `BLENDED.md` and `CLAUDE.md` point to it. The older words stay.
+
 ---
 
 ## 0.9.0 — 2026-06-01 — CI-complete (build 101, commit `c8e87078`)

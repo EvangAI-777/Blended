@@ -5,6 +5,9 @@ description: Run the Blended Phase 1 runtime audit loop — hand a finished CI b
 
 # Runtime audit loop
 
+Since PR #262, Claude can also compile Blended on Linux and try it with mouse and keyboard on a
+virtual screen before a build goes to Charles (`docs/runtime-audit.md`, "The update cycle now").
+
 Phase 1 of 1.0.0: Charles runs each build on hardware and reports; Claude triages, fixes and
 documents; the next build verifies. The reference for everything known so far is
 [`docs/runtime-audit.md`](../../../docs/runtime-audit.md): the protocol, the open runtime checks,

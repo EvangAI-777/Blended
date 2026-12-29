@@ -35,7 +35,7 @@ Blended is a fork of Blender 5.2 (GPL-2.0-or-later) being chiseled from the foun
 
 ## Status and roadmap
 
-Phase 1 of 1.0.0, the runtime audit, is in progress: Charles runs each Windows build on hardware and reports; Claude triages, fixes and documents; the next build verifies. Use the `runtime-audit` skill when a build finishes or a report comes in. Phase 2 (GitHub Pages) starts after the audit checklist clears; the release tag needs both.
+Phase 1 of 1.0.0, the runtime audit, is in progress: Charles runs each Windows build on hardware and reports; Claude triages, fixes and documents; the next build verifies. Since PR #262 Claude also compiles Blended on Linux and tries changes in it with mouse and keyboard first (`docs/runtime-audit.md`, "The update cycle now"). Use the `runtime-audit` skill when a build finishes or a report comes in. Phase 2 (GitHub Pages) starts after the audit checklist clears; the release tag needs both.
 
 ### Foundation Layer Roadmap
 
