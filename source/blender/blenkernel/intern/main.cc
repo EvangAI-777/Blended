@@ -36,6 +36,7 @@
 #include "BKE_main.hh"
 #include "BKE_main_idmap.hh"
 #include "BKE_main_namemap.hh"
+#include "BKE_paint.hh"
 #include "BKE_report.hh"
 
 #include "IMB_colormanagement.hh"
@@ -183,6 +184,10 @@ void BKE_main_clear(Main &bmain)
     drain_scar2_lb(bmain.curves);
     drain_scar2_lb(bmain.linestyles);
   }
+  /* Palettes have a drain of their own, which also runs after reading a file. It is needed here
+   * too, because #BKE_gpencil_palette_ensure and operators add palettes later. No data-block
+   * points to them: brushes embed their palette. */
+  BKE_palette_drain_from_bmain(&bmain);
 
   if (bmain.relations) {
     BKE_main_relations_free(&bmain);
