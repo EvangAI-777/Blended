@@ -142,6 +142,11 @@ static void texture_foreach_id(ID *id, LibraryForeachIDData *data)
   BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, texture->ima, IDWALK_CB_USER);
 }
 
+void BKE_texture_id_foreach_id(ID *id, LibraryForeachIDData *data)
+{
+  texture_foreach_id(id, data);
+}
+
 static void texture_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   Tex *tex = id_cast<Tex *>(id);

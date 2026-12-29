@@ -29,7 +29,10 @@
 #include "BKE_bpath.hh"
 #include "BKE_global.hh"
 #include "BKE_idtype.hh"
+#include "BKE_brush.hh"
 #include "BKE_lattice.hh"
+#include "BKE_lightprobe.h"
+#include "BKE_mask.hh"
 #include "BKE_lib_id.hh"
 #include "BKE_lib_query.hh"
 #include "BKE_lib_remap.hh"
@@ -194,6 +197,9 @@ void BKE_main_clear(Main &bmain)
    * the objects and curves, which point to them. */
   BKE_lattice_drain_from_bmain(&bmain);
   BKE_vfont_drain_from_bmain(&bmain);
+  BKE_mask_drain_from_bmain(&bmain);
+  BKE_lightprobe_drain_from_bmain(&bmain);
+  BKE_brush_drain_from_bmain(&bmain);
 
   if (bmain.relations) {
     BKE_main_relations_free(&bmain);

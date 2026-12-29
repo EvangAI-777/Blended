@@ -26,11 +26,18 @@ enum class PaintMode : int8_t;
 struct Brush;
 struct ImBuf;
 struct ImagePool;
+struct LibraryForeachIDData;
+struct ID;
 struct Main;
 struct MTex;
 struct Paint;
 struct Scene;
 struct UnifiedPaintSettings;
+
+/** Visit the ID pointers of this type, which has no #IDTypeInfo anymore. */
+void BKE_brush_id_foreach_id(ID *id, LibraryForeachIDData *data);
+/** Free every brush. Only when nothing uses them anymore: it doesn't clear pointers to them. */
+void BKE_brush_drain_from_bmain(Main *bmain);
 
 /* Globals for brush execution. */
 

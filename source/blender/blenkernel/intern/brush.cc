@@ -247,6 +247,11 @@ static void brush_foreach_id(ID *id, LibraryForeachIDData *data)
                                           BKE_texture_mtex_foreach_id(data, &brush->mask_mtex));
 }
 
+void BKE_brush_id_foreach_id(ID *id, LibraryForeachIDData *data)
+{
+  brush_foreach_id(id, data);
+}
+
 static void brush_foreach_working_space_color(ID *id, const IDTypeForeachColorFunctionCallback &fn)
 {
   Brush *brush = reinterpret_cast<Brush *>(id);
@@ -769,6 +774,17 @@ void BKE_brush_drain_transient(Main *bmain)
       MEM_delete(brush);
     }
     brush = next;
+  }
+}
+
+void BKE_brush_drain_from_bmain(Main *bmain)
+{
+  for (Brush *brush = static_cast<Brush *>(bmain->brushes.first), *next; brush; brush = next) {
+    next = static_cast<Brush *>(brush->id.next);
+    BLI_remlink(&bmain->brushes, brush);
+    brush_free_data(&brush->id);
+    BKE_libblock_free_data(&brush->id, false);
+    MEM_delete(brush);
   }
 }
 

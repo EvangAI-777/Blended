@@ -23,7 +23,7 @@ Text, curve and surface objects use `ID_CU_LEGACY`, lattice objects `ID_LT`. Sin
 | Evaluate | `deg_eval_copy_is_needed` (`deg_eval_copy_on_write.cc`): no copy, the original is evaluated in place. So these data-blocks point to original objects: use `DEG_get_evaluated` for them (bevel, taper) |
 | Copy | `legacy_object_data_copy` (`lib_id.cc`), called by `BKE_id_copy_in_lib` |
 | Free | `BKE_libblock_free_datablock` (`lib_id_delete.cc`) |
-| Visit ID pointers | `library_foreach_ID_link` (`lib_query.cc`) |
+| Visit ID pointers | `library_foreach_ID_link` (`lib_query.cc`), also for brushes, line styles, masks and textures |
 | Remap | `libblock_remap_data` (`lib_remap.cc`); `IDRemapper` counts every deregistered type as "any type" (`lib_id_remapper.cc`) |
 | Unique names (all deregistered types) | `unique_name_ensure_unmapped` (`main_namemap.cc`) |
 | Undo (all deregistered types) | `read_undo_reuse_noundo_local_ids` (`readfile.cc`) keeps their lists; `kept_ui_move_for_undo` (`blendfile.cc`) keeps the windows and screens |

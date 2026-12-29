@@ -21,9 +21,14 @@ struct BezTriple;
 struct Depsgraph;
 struct Image;
 struct ImageUser;
+struct LibraryForeachIDData;
+struct ID;
 struct Main;
 struct MovieClip;
 struct MovieClipUser;
+
+/** Visit the ID pointers of this type, which has no #IDTypeInfo anymore. */
+void BKE_mask_id_foreach_id(ID *id, LibraryForeachIDData *data);
 
 /* `mask_ops.cc` */
 

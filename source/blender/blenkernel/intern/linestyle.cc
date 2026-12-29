@@ -184,6 +184,11 @@ static void linestyle_foreach_id(ID *id, LibraryForeachIDData *data)
   }
 }
 
+void BKE_linestyle_id_foreach_id(ID *id, LibraryForeachIDData *data)
+{
+  linestyle_foreach_id(id, data);
+}
+
 static void linestyle_foreach_working_space_color(ID *id,
                                                   const IDTypeForeachColorFunctionCallback &fn)
 {

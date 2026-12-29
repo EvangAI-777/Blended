@@ -679,13 +679,20 @@ bool BKE_id_copy_is_allowed(const ID *id)
  * Copy the data of text, curve, surface and lattice objects. Their types are deregistered, so
  * #BKE_libblock_copy_in_lib can't allocate them, but objects still use and duplicate them.
  */
-static ID *legacy_object_data_copy(Main *bmain, const ID *id, const int flag)
+static ID *legacy_object_data_copy(Main *bmain,
+                                   std::optional<Library *> owner_library,
+                                   const ID *id,
+                                   const int flag)
 {
   const bool in_main = (flag & LIB_ID_CREATE_NO_MAIN) == 0;
   const bool is_curve = GS(id->name) == ID_CU_LEGACY;
   ID *new_id = is_curve ? BKE_curve_id_alloc(bmain, BKE_id_name(*id), in_main) :
                           BKE_lattice_id_alloc(bmain, BKE_id_name(*id), in_main);
   new_id->us = (in_main && (flag & LIB_ID_CREATE_NO_USER_REFCOUNT) == 0) ? 1 : 0;
+
+  if (owner_library) {
+    new_id->lib = *owner_library;
+  }
 
   const size_t size = is_curve ? sizeof(Curve) : sizeof(Lattice);
   memcpy(reinterpret_cast<char *>(new_id) + sizeof(ID),
@@ -754,7 +761,7 @@ ID *BKE_id_copy_in_lib(Main *bmain,
     }
   }
   else if (ELEM(GS(id->name), ID_CU_LEGACY, ID_LT) && (flag & LIB_ID_CREATE_NO_ALLOCATE) == 0) {
-    newid = legacy_object_data_copy(bmain, id, flag);
+    newid = legacy_object_data_copy(bmain, owner_library, id, flag);
   }
   else {
     BLI_assert_msg(0, "IDType Missing IDTypeInfo");

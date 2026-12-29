@@ -4220,8 +4220,8 @@ static void read_undo_remap_noundo_data(FileData *fd)
   }
   FOREACH_MAIN_ID_END;
 
-  /* The kept data of text, curve, surface and lattice objects points to materials and objects. */
-  for (const short id_code : {ID_CU_LEGACY, ID_LT}) {
+  /* The kept data of deregistered types points to materials, objects and images. */
+  for (const short id_code : {ID_CU_LEGACY, ID_LT, ID_BR, ID_LS, ID_MSK, ID_TE}) {
     for (ID &id : *which_libbase(new_bmain, id_code)) {
       BKE_library_foreach_ID_link(
           new_bmain, &id, read_undo_remap_noundo_data_cb, fd->new_idmap_uid, IDWALK_NOP);

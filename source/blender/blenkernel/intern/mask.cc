@@ -98,6 +98,11 @@ static void mask_foreach_id(ID *id, LibraryForeachIDData *data)
   }
 }
 
+void BKE_mask_id_foreach_id(ID *id, LibraryForeachIDData *data)
+{
+  mask_foreach_id(id, data);
+}
+
 static void mask_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   Mask *mask = id_cast<Mask *>(id);

@@ -108,6 +108,23 @@ def check_curve_with_bevel_object():
     bpy.context.view_layer.update()
 
 
+def check_brush_material():
+    """Undo keeps brushes and masks as they are. What they point to can move, or go away."""
+    brush = bpy.data.brushes.new("Smoke Brush", mode='PAINT_GREASE_PENCIL')
+    material = bpy.data.materials.new("Smoke Brush Material")
+    brush.gpencil_settings.material = material
+    bpy.data.masks.new("Smoke Mask")
+    bpy.ops.ed.undo_push(message="Smoke brush")
+    material.diffuse_color = (1.0, 0.0, 0.0, 1.0)
+    bpy.ops.ed.undo_push(message="Smoke brush color")
+    bpy.ops.ed.undo()
+    brush = bpy.data.brushes["Smoke Brush"]
+    material = bpy.data.materials["Smoke Brush Material"]
+    check(brush.gpencil_settings.material == material, "undo keeps a brush and its material together")
+    bpy.data.materials.remove(material)
+    check(brush.gpencil_settings.material is None, "removing the material clears it from the brush")
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if len(argv) != 2:
@@ -184,6 +201,7 @@ def main():
     check_legacy_object("text", bpy.ops.object.text_add, 'FONT')
     check_legacy_object("lattice", lambda: bpy.ops.object.add(type='LATTICE'), 'LATTICE')
     check_curve_with_bevel_object()
+    check_brush_material()
 
     # File > New > General passes an empty template name.
     check(bpy.ops.wm.read_homefile(app_template="") == {'FINISHED'}, "File > New > General")

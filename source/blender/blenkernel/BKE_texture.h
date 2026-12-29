@@ -15,11 +15,15 @@ struct FreestyleLineStyle;
 struct ImagePool;
 struct LibraryForeachIDData;
 struct MTex;
+struct ID;
 struct Main;
 struct ParticleSettings;
 struct Tex;
 struct TexMapping;
 struct TexResult;
+
+/** Visit the ID pointers of this type, which has no #IDTypeInfo anymore. */
+void BKE_texture_id_foreach_id(ID *id, LibraryForeachIDData *data);
 
 /** #ColorBand.data length. */
 #define MAXCOLORBAND 32
