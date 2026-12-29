@@ -78,9 +78,7 @@ Blended forked from upstream `main` at `03de53b7` (2026-04-23, Blender 5.2 alpha
 
 Status on 2026-12-29: still no upstream merge. Upstream has released Blender 5.2.6 LTS and 5.3.1 since the fork point. The first merge has the Divergence Register below to go by; PR #262 added a row for the generic ID code, where conflicts are the most likely to matter.
 
-Upstream is reachable from cloud sessions through the GitHub mirror (`https://github.com/blender/blender.git`); `projects.blender.org` is blocked there.
-
-**Since 2026-12-29** `projects.blender.org` and `download.blender.org` are open in Charles's cloud environment, so the prebuilt Linux libraries and the Git LFS files can be fetched there as well. So `upstream` is Blender's own site there too, as in the setup above, and the GitHub mirror isn't needed anymore.
+Cloud sessions use `projects.blender.org` directly, as in the setup above; Charles allowed it and `download.blender.org` in his cloud environment on 2026-12-29. The prebuilt Linux libraries and the Git LFS files come from there too. (Until then this section sent cloud sessions to a GitHub mirror, because the site was blocked. That detour is gone.)
 
 ### What can be tried before a merge now
 
