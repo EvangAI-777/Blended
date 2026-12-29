@@ -14,6 +14,8 @@ hardware (docs/runtime-audit.md, Category D). None of them needs a build:
   `IDTypeInfo` the allocation returns null and the caller dereferences it (Scar 10).
 - `bpy.types` references to RNA types removed with their ID type. `bpy.types.MetaBall` stopped
   Cycles from registering in build 110.
+- Operators that went with their ID type, still named in a shortcut, a menu or a script. The metaball
+  and paint-curve shortcuts stayed in both keymaps until December 2026, and warned at every start.
 - `LISTBASE_FOREACH` outside `listbase.cc`, where it is a file-local macro. It broke the
   build 104 compile (Scar 24).
 
@@ -39,6 +41,13 @@ NON_ID_CODES = {
 
 # RNA types removed together with their ID type (BLENDED.md §10).
 REMOVED_RNA_TYPES = ("MetaBall", "Speaker", "PaintCurve", "CacheFile")
+
+# Operators that are gone with those types. `texture.new` is gone too, but the "New" buttons of the texture
+# fields still name it: docs/runtime-audit.md, known gaps.
+REMOVED_OPERATORS = (
+    r"mball\.(?!blend\b)\w+", r"paintcurve\.\w+", r"cachefile\.\w+", r"nla\.soundclip_add", r"object\.metaball_add",
+    r"object\.speaker_add", r"object\.particle_system_(?:add|remove)", r"particle\.particle_system_remove_all",
+)
 
 SOURCE_EXTENSIONS = (".c", ".cc", ".cpp", ".h", ".hh")
 
@@ -128,6 +137,21 @@ def check_removed_rna_types():
     return errors
 
 
+def check_removed_operators():
+    pattern = re.compile(r"(?:bpy\.ops\.|[\"'])(" + "|".join(REMOVED_OPERATORS) + r")\b")
+    errors = []
+    for subdir in PYTHON_DIRS + ("tests", "tools"):
+        for path in walk(subdir, (".py",)):
+            # Its own list, and the generated map of links into Blender's manual
+            if rel(path) in {"tools/check_blended.py", "scripts/modules/_rna_manual_reference.py"}:
+                continue
+            text = read(path)
+            for match in pattern.finditer(text):
+                errors.append("{}:{}: {} no longer exists (removed with its ID type)".format(
+                    rel(path), line_of(text, match.start()), match.group(1)))
+    return errors
+
+
 def check_listbase_foreach():
     allowed = "source/blender/blenlib/intern/listbase.cc"
     pattern = re.compile(r"\bLISTBASE_FOREACH\w*\s*\(")
@@ -146,6 +170,7 @@ CHECKS = (
     ("Python syntax", check_python_syntax),
     ("Deregistered ID allocation", check_deregistered_allocation),
     ("Removed RNA types", check_removed_rna_types),
+    ("Removed operators", check_removed_operators),
     ("LISTBASE_FOREACH outside listbase.cc", check_listbase_foreach),
 )
 

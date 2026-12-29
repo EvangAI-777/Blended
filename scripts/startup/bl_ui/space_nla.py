@@ -212,7 +212,6 @@ class NLA_MT_add(Menu):
 
         layout.operator("nla.actionclip_add", text="Action")
         layout.operator("nla.transition_add", text="Transition")
-        layout.operator("nla.soundclip_add", text="Sound")
 
         layout.separator()
         layout.operator("nla.selected_objects_add", text="Selected Objects")

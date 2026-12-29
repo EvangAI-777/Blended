@@ -2859,7 +2859,6 @@ def km_nla_editor(params):
         op_menu_pie("NLA_MT_view_pie", {"type": 'ACCENT_GRAVE', "value": 'PRESS'}),
         ("nla.actionclip_add", {"type": 'A', "value": 'PRESS', "shift": True}, None),
         ("nla.transition_add", {"type": 'T', "value": 'PRESS', "shift": True}, None),
-        ("nla.soundclip_add", {"type": 'K', "value": 'PRESS', "shift": True}, None),
         ("nla.meta_add", {"type": 'G', "value": 'PRESS', "ctrl": True}, None),
         ("nla.meta_remove", {"type": 'G', "value": 'PRESS', "ctrl": True, "alt": True}, None),
         ("nla.duplicate_linked_move", {"type": 'D', "value": 'PRESS', "shift": True}, None),
@@ -4734,39 +4733,6 @@ def km_pose(params):
 # ------------------------------------------------------------------------------
 # Object Paint Modes
 
-def km_paint_curve(params):
-    items = []
-    keymap = (
-        "Paint Curve",
-        {"space_type": 'EMPTY', "region_type": 'WINDOW'},
-        {"items": items},
-    )
-
-    items.extend([
-        ("paintcurve.add_point_slide", {"type": params.action_mouse, "value": 'PRESS', "ctrl": True}, None),
-        ("paintcurve.select", {"type": params.select_mouse, "value": 'PRESS'}, None),
-        ("paintcurve.select", {"type": params.select_mouse, "value": 'PRESS', "shift": True},
-         {"properties": [("extend", True)]}),
-        ("paintcurve.slide", {"type": params.action_mouse, "value": 'PRESS'},
-         {"properties": [("align", False)]}),
-        ("paintcurve.slide", {"type": params.action_mouse, "value": 'PRESS', "shift": True},
-         {"properties": [("align", True)]}),
-        ("paintcurve.select", {"type": 'A', "value": 'PRESS'},
-         {"properties": [("toggle", True)]}),
-        ("paintcurve.cursor", {"type": params.action_mouse, "value": 'PRESS', "shift": True, "ctrl": True}, None),
-        ("paintcurve.delete_point", {"type": 'X', "value": 'PRESS'}, None),
-        ("paintcurve.delete_point", {"type": 'DEL', "value": 'PRESS'}, None),
-        ("paintcurve.draw", {"type": 'RET', "value": 'PRESS'}, None),
-        ("paintcurve.draw", {"type": 'NUMPAD_ENTER', "value": 'PRESS'}, None),
-        ("transform.translate", {"type": 'G', "value": 'PRESS'}, None),
-        ("transform.translate", {"type": params.select_mouse, "value": 'CLICK_DRAG'}, None),
-        ("transform.rotate", {"type": 'R', "value": 'PRESS'}, None),
-        ("transform.resize", {"type": 'S', "value": 'PRESS'}, None),
-    ])
-
-    return keymap
-
-
 # Radial control setup helpers, this operator has a lot of properties.
 
 
@@ -5762,34 +5728,6 @@ def km_edit_armature(params):
             (op_tool_cycle, "builtin.roll"), params),
         # Menus.
         *_template_items_context_menu("VIEW3D_MT_armature_context_menu", params.context_menu_event),
-    ])
-
-    return keymap
-
-
-# Meta-ball edit mode.
-def km_edit_metaball(params):
-    items = []
-    keymap = (
-        "Metaball",
-        {"space_type": 'EMPTY', "region_type": 'WINDOW'},
-        {"items": items},
-    )
-
-    items.extend([
-        # Transform Actions.
-        *_template_items_transform_actions(params, use_mirror=True),
-
-        ("object.metaball_add", {"type": 'A', "value": 'PRESS', "shift": True}, None),
-        *_template_items_hide_reveal_actions("mball.hide_metaelems", "mball.reveal_metaelems"),
-        ("mball.delete_metaelems", {"type": 'X', "value": 'PRESS'}, None),
-        ("mball.delete_metaelems", {"type": 'DEL', "value": 'PRESS'}, None),
-        ("mball.duplicate_move", {"type": 'D', "value": 'PRESS', "shift": True}, None),
-        *_template_items_select_actions(params, "mball.select_all"),
-        ("mball.select_similar", {"type": 'G', "value": 'PRESS', "shift": True}, None),
-        *_template_items_proportional_editing(
-            params, connected=True, toggle_data_path="tool_settings.use_proportional_edit"),
-        *_template_items_context_menu("VIEW3D_MT_edit_metaball_context_menu", params.context_menu_event),
     ])
 
     return keymap
@@ -9025,7 +8963,6 @@ def generate_keymaps(params=None):
         km_object_non_modal(params),
         km_pose(params),
         # Object paint modes.
-        km_paint_curve(params),
         km_image_paint(params),
         km_vertex_paint(params),
         km_weight_paint(params),
@@ -9037,7 +8974,6 @@ def generate_keymaps(params=None):
         # Object edit modes.
         km_edit_mesh(params),
         km_edit_armature(params),
-        km_edit_metaball(params),
         km_edit_lattice(params),
         km_edit_particle(params),
         km_edit_font(params),

@@ -2626,40 +2626,6 @@ def km_object_mode(params):
     return keymap
 
 
-def km_paint_curve(params):
-    items = []
-    keymap = (
-        "Paint Curve",
-        {"space_type": 'EMPTY', "region_type": 'WINDOW'},
-        {"items": items},
-    )
-
-    items.extend([
-        ("paintcurve.add_point_slide", {"type": 'LEFTMOUSE', "value": 'PRESS', "ctrl": True}, None),
-        ("paintcurve.select", {"type": 'LEFTMOUSE', "value": 'PRESS'},
-         {"properties": [("extend", False)]}),
-        ("paintcurve.select", {"type": 'LEFTMOUSE', "value": 'PRESS', "shift": True},
-         {"properties": [("extend", True)]}),
-        ("paintcurve.slide", {"type": 'LEFTMOUSE', "value": 'PRESS'},
-         {"properties": [("align", False)]}),
-        ("paintcurve.slide", {"type": 'LEFTMOUSE', "value": 'PRESS', "shift": True},
-         {"properties": [("align", True)]}),
-        ("paintcurve.select", {"type": 'A', "value": 'PRESS'},
-         {"properties": [("toggle", True)]}),
-        ("paintcurve.cursor", {"type": 'LEFTMOUSE', "value": 'PRESS'}, None),
-        ("paintcurve.delete_point", {"type": 'BACK_SPACE', "value": 'PRESS'}, None),
-        ("paintcurve.delete_point", {"type": 'DEL', "value": 'PRESS'}, None),
-        ("paintcurve.draw", {"type": 'RET', "value": 'PRESS'}, None),
-        ("paintcurve.draw", {"type": 'NUMPAD_ENTER', "value": 'PRESS'}, None),
-        ("transform.translate", {"type": 'W', "value": 'PRESS'}, None),
-        ("transform.translate", {"type": 'LEFTMOUSE', "value": 'CLICK_DRAG'}, None),
-        ("transform.rotate", {"type": 'E', "value": 'PRESS'}, None),
-        ("transform.resize", {"type": 'R', "value": 'PRESS'}, None),
-    ])
-
-    return keymap
-
-
 def km_curve(params):
     items = []
     keymap = (
@@ -3204,39 +3170,6 @@ def km_armature(params):
         op_tool_cycle("builtin.roll", {"type": 'Y', "value": 'PRESS'}),
         op_tool_cycle("builtin.extrude", {"type": 'E', "value": 'PRESS', "ctrl": True}),
 
-    ])
-
-    return keymap
-
-
-# Meta-ball edit mode.
-def km_metaball(params):
-    items = []
-    keymap = (
-        "Metaball",
-        {"space_type": 'EMPTY', "region_type": 'WINDOW'},
-        {"items": items},
-    )
-
-    items.extend([
-        ("mball.reveal_metaelems", {"type": 'H', "value": 'PRESS', "alt": True}, None),
-        ("mball.hide_metaelems", {"type": 'H', "value": 'PRESS', "ctrl": True},
-         {"properties": [("unselected", False)]}),
-        ("mball.hide_metaelems", {"type": 'H', "value": 'PRESS', "shift": True},
-         {"properties": [("unselected", True)]}),
-        ("mball.delete_metaelems", {"type": 'BACK_SPACE', "value": 'PRESS'}, None),
-        ("mball.delete_metaelems", {"type": 'DEL', "value": 'PRESS'}, None),
-        ("mball.duplicate_move", {"type": 'D', "value": 'PRESS', "ctrl": True}, None),
-        ("mball.select_all", {"type": 'A', "value": 'PRESS', "ctrl": True}, {"properties": [("action", 'SELECT')]}),
-        ("mball.select_all", {"type": 'A', "value": 'PRESS', "ctrl": True,
-         "shift": True}, {"properties": [("action", 'DESELECT')]}),
-        ("mball.select_all", {"type": 'I', "value": 'PRESS', "ctrl": True}, {"properties": [("action", 'INVERT')]}),
-        ("mball.select_similar", {"type": 'G', "value": 'PRESS', "shift": True}, None),
-        *_template_items_context_menu("VIEW3D_MT_edit_metaball_context_menu", {"type": 'RIGHTMOUSE', "value": 'PRESS'}),
-        ("wm.context_toggle", {"type": 'B', "value": 'PRESS'},
-         {"properties": [("data_path", "tool_settings.use_proportional_edit")]}),
-        # Tools
-        *_template_items_basic_tools(),
     ])
 
     return keymap
@@ -3855,7 +3788,6 @@ def generate_keymaps_impl(params=None):
         km_weight_paint_vertex_selection(params),
         km_pose(params),
         km_object_mode(params),
-        km_paint_curve(params),
         km_curve(params),
         km_image_paint(params),
         km_vertex_paint(params),
@@ -3863,7 +3795,6 @@ def generate_keymaps_impl(params=None):
         km_sculpt(params),
         km_mesh(params),
         km_armature(params),
-        km_metaball(params),
         km_lattice(params),
         km_particle(params),
         km_font(params),

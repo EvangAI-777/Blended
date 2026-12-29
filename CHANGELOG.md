@@ -265,6 +265,10 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Claude AI contributor (2026-12-29 — PR #262, second round):** Codex had five more findings, all right. Instead of fixing them one by one, Claude made the table, fixed what it showed together, and then compared every list of ID codes with the fork point. The build from before the fixes fails for all ten types; the new one passes all 190 cells. The window cases crash the old build in undo, Preferences and New Main Window. All of it on Linux; Windows gets it with build 114.
 
+**Shortcuts and menus of removed types (PR #262):** 28 operators went with their ID types, and 14 of them were still named in shortcuts, a menu or a script. Gone now: the metaball and paint-curve shortcuts in both keymaps, with their empty sections in Preferences > Keymap, the NLA's Add > Sound entry and its Shift+K, "Metaballs" in Batch Rename, and the metaball steps in four upstream test and tool scripts. `tools/check_blended.py` looks for them from now on. The 15th, `texture.new`, is still named by the "New" buttons of texture fields: a known gap in `docs/runtime-audit.md`.
+
+**Claude AI contributor (2026-12-29 — PR #262, old information in test files):** Charles asked to look for old information inside test files too. A test script that still added a metaball led to the shortcuts. Compared every operator in the source with the fork point, then with what the scripts name.
+
 **What Claude can do now, written into the docs (2026-12-29):** the runtime audit said that Claude can't be inside the running build. It can now, on Linux, and next to that line the audit has the new update cycle. `docs/upstream-sync.md` says what can be tried before a merge, `BLENDED.md` and `CLAUDE.md` point to it. The older words stay.
 
 ---

@@ -90,7 +90,6 @@ OPERATOR_IGNORE = (
     "paint.face_select_linked_pick",
     "paint.weight_sample",
     "paint.weight_sample_group",
-    "paintcurve.draw",  # Interactive drawing.
     "particle.select_linked_pick",
     "pose.select_linked_pick",
     "preferences.addon_disable",
@@ -439,11 +438,6 @@ def ctx_editmode_curve():
 
 def ctx_editmode_surface():
     bpy.ops.surface.primitive_nurbs_surface_torus_add()
-    bpy.ops.object.mode_set(mode='EDIT')
-
-
-def ctx_editmode_mball():
-    bpy.ops.object.metaball_add()
     bpy.ops.object.mode_set(mode='EDIT')
 
 
