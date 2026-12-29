@@ -17,7 +17,9 @@
 
 #include "DNA_ID_enums.h"
 #include "DNA_layer_types.h"
+#include "DNA_screen_types.h"
 #include "DNA_windowmanager_types.h"
+#include "DNA_workspace_types.h"
 
 #include "MEM_guardedalloc.h"
 
@@ -26,6 +28,7 @@
 #include "BLI_string_utf8.h"
 #include "BLI_string_utils.hh"
 #include "BLI_utildefines.h"
+#include "BLI_vector_set.hh"
 
 #include "BLT_translation.hh"
 
@@ -448,6 +451,38 @@ void wm_close_and_free(bContext *C, wmWindowManager *wm)
   }
 
   MEM_delete(wm->runtime);
+}
+
+void wm_runtime_ui_free_on_exit(Main *bmain)
+{
+  /* Nothing lists the workspaces (`bmain->workspaces` is gone), so collect them from the windows
+   * before those are freed. Windows can share a workspace. */
+  VectorSet<WorkSpace *> workspaces;
+  for (wmWindowManager &wm : bmain->wm) {
+    for (wmWindow &win : wm.windows) {
+      if (WorkSpace *workspace = BKE_workspace_active_get(win.workspace_hook)) {
+        workspaces.add(workspace);
+      }
+    }
+  }
+
+  while (wmWindowManager *wm = static_cast<wmWindowManager *>(bmain->wm.first)) {
+    /* No context: the handlers it would remove are gone since the start of #WM_exit_ex, and the
+     * operator types they used are freed. */
+    wm_close_and_free(nullptr, wm);
+    BLI_remlink(&bmain->wm, wm);
+    BKE_libblock_free_data_py(&wm->id);
+    BKE_libblock_free_data(&wm->id, false);
+    MEM_delete(wm);
+  }
+
+  /* After the windows, which point into the layouts. Also frees the screens of the layouts. */
+  for (WorkSpace *workspace : workspaces) {
+    BKE_workspace_remove(bmain, workspace);
+  }
+  while (bScreen *screen = static_cast<bScreen *>(bmain->screens.first)) {
+    BKE_id_free(bmain, screen);
+  }
 }
 
 void WM_main(bContext *C)

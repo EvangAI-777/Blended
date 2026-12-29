@@ -130,7 +130,15 @@ void BKE_workspace_remove(Main *bmain, WorkSpace *workspace)
     BKE_workspace_layout_remove(bmain, workspace, layout);
   }
   BKE_workspace_relations_free(&workspace->hook_layout_relations);
+  BLI_freelistN(&workspace->owner_ids);
+  while (bToolRef *tref = static_cast<bToolRef *>(workspace->tools.first)) {
+    BKE_workspace_tool_remove(workspace, tref);
+  }
+  BKE_viewer_path_clear(&workspace->viewer_path);
   MEM_delete(workspace->runtime);
+  /* No #IDTypeInfo (ID_WS is deregistered), so #BKE_id_free can't be used. */
+  BKE_libblock_free_data_py(&workspace->id);
+  BKE_libblock_free_data(&workspace->id, false);
   MEM_delete(workspace);
 }
 

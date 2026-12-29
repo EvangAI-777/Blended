@@ -579,6 +579,12 @@ void WM_exit_ex(bContext *C, const bool do_python_exit, const bool do_user_exit_
     BKE_image_free_unused_gpu_textures();
   }
 
+  if (G_MAIN) {
+    /* Before the window manager, which its icon preview jobs reference (see #BKE_blender_free). */
+    BKE_studiolight_free();
+    wm_runtime_ui_free_on_exit(G_MAIN);
+  }
+
   /* Frees the entire library (#G_MAIN) and space-types. */
   BKE_blender_free();
 
