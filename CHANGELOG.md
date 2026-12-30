@@ -271,7 +271,7 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **What opening a `.blend` drops, as a test (PR #262):** `tests/python/blended_import_test.py` lets a real Blender write 24 files, one per type, and opens each in Blended. 7 are ok so far; the other 17 are in `docs/runtime-audit.md`, a crash with the Lattice modifier among them, and get their own PR.
 
-**Lists, tests and tables are never held back for Codex (PR #262):** Charles's rule for all three repositories, in `docs/codex-standard.md` step 0 and as a box in the PR template. What's found goes into its list right away, on the side branch while Codex reads.
+**Lists, tests and tables are never held back for Codex (PR #262):** Charles's rule for all three repositories, in `docs/codex-standard.md` step 0 and as a box in the PR template. What's found goes into its list right away, on the side branch while Codex reads. When Codex has findings, everything held goes onto the same PR with the fixes and back to Codex.
 
 **Upstream sync, the way we work now (PR #262):** at Charles's request, `docs/upstream-sync.md` starts with "The Workflow Now": see what's new upstream, run a real Blender and Blended next to each other, give every difference a cause, take over what fits in small pieces, build and test before and after, write it down. New for it: `tools/compare_with_blender.py`, which asks both programs what they have and lets both do the same work. Its first run showed that Claude's Linux builds for this PR had only Blender's small `blender_lite.cmake` set of parts, not the release configuration that the notes here name. The checks get run again on a build with `blended_release.cmake`.
 
