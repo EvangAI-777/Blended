@@ -1589,7 +1589,7 @@ The list for the vetting, looked at on 2026-12-30 in the open window on Linux an
 |-------|-------|------|
 | [ ] Program icon on Windows (exe, taskbar) | the orange blender | `release/windows/icons/winblended.ico` |
 | [ ] Program icon on Linux | the orange blender | `release/freedesktop/icons/scalable/apps/blended.svg` |
-| [ ] One-color icon on Linux | Blender's, name included | `release/freedesktop/icons/symbolic/apps/blender-symbolic.svg` |
+| [ ] One-color icon on Linux | Blender's (the menu entry next to it says "Blended") | `release/freedesktop/icons/symbolic/apps/blender-symbolic.svg` |
 | [ ] Splash (Help menu, and the menu at the top left) | the orange blender over the picture | `release/datafiles/splash.png` |
 | [ ] **Top left icon in the program** | Blender's | `space_topbar.py` asks for `BLENDER`: `icons_svg/blender.svg` |
 | [ ] Icon in the window's title bar on Linux | Blender's | `intern/ghost/intern/GHOST_IconX11.hh` |
