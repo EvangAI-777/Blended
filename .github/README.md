@@ -29,7 +29,7 @@ What's Different
 
 - **Branding** — "Blended X.Y.Z" in window titles, splash, and about dialog. Tagline: *Blender, simplified.* A design pass is planned: the orange blender on every icon, and a more professional look (BLENDED.md §16).
 - **Simplified data model** — 39 → ~19 ID types. Fossils, UI-state types, and upstream deprecations removed through the datablock audit (0.2.x–0.5.x). Remaining types have a permanent home in the data model, not just tolerance.
-- **`.blended` project format** — magic bytes `"BLENDED"`, `.blended` extension, `FILE_TYPE_BLENDED` flag, platform integration (Windows registry, Linux MIME, macOS UTI). Import from `.blend` is one-way with a dropped-data manifest.
+- **`.blended` project format** — magic bytes `"BLENDED"`, `.blended` extension, `FILE_TYPE_BLENDED` flag, platform integration (Windows registry, Linux MIME, macOS UTI). Import from `.blend` is one-way: lattices, masks and light probes move to their place in Blended, and a text in the project names everything that was left out.
 - **Pre-5.0 rig compatibility** — `blended_rig_compat.py` restores `action.fcurves` for pre-Blender-5.0 Rigify rigs.
 - **Update notifications** — Background GitHub Releases check at startup with top-bar notification when an update is available.
 - **CI** — Windows x64 portable builds via GitHub Actions, on manual dispatch and `v*` tags (tags also publish a GitHub Release). Each build is smoke-tested headless: startup, opening a `.blend`, saving and reopening a `.blended`. Since December 2026 every removed ID type also runs through every step there, and Claude uses a Linux build in a real window with mouse and keyboard before the Windows build (`tests/python/blended_window_test.py`).
