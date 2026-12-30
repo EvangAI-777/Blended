@@ -19,7 +19,7 @@ Every session through 0.9.x has been Claude operating on the codebase while Char
 2. The smoke test on the build with the change, and on the one without it.
 3. Claude opens Blended and tries the change with mouse and keyboard. With `tests/python/blended_window_test.py`: every case there, plus a new case for what the change does.
 4. Codex reviews; CI checks the PR.
-5. After merge, the Windows build with its own smoke test. Since PR #266 `.github/workflows/test-windows-build.yml` follows it: the window test and the import test on that finished build, and Claude looks at the pictures.
+5. After merge, the Windows build with its own smoke test. Since PR #266 `.github/workflows/test-windows-build.yml` follows every successful one: the window test and the import test on that finished build, and Claude looks at the pictures.
 6. Charles runs that build. Whatever slipped through all of this, Charles and Claude play through live together and fix, as the collaboration mode below says.
 
 **Collaboration mode:**

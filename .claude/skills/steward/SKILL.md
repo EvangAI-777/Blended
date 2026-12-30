@@ -83,6 +83,6 @@ Step 7 of the Codex Standard, plus:
   through the check audit and gets merged, unless Charles says to hold off (Codex Standard, step 0 and 8.1).
 - After a merge Claude did on request: unsubscribe from the PR and cancel its check-in. If Charles asked for a build, dispatch `build-windows.yml` on `main` with
   `inputs: {"build_type": "Release"}` and schedule one check on the result about 110 minutes out.
-  A build takes 1.5–2 hours.
+  A build takes 1.5–2 hours. After it `test-windows-build.yml` uses it for about 20 minutes more.
 - A finished build goes to Charles for the hardware run: the `runtime-audit` skill. His
   report starts the next triage loop.

@@ -72,8 +72,8 @@ On Linux, with `build_files/cmake/config/blended_release.cmake`, the file the Wi
 | `tools/blended_version.py` | The version of Blender underneath, and every doc that names it |
 | `tests/python/blended_smoke_test.py` | Everyday work, and no memory left at quit |
 | `tests/python/blended_id_types_test.py` | Every removed type against every kind of issue |
-| `tests/python/blended_window_test.py` | The real window, with mouse and keyboard. Claude looks at the pictures. `.github/workflows/test-windows-build.yml` runs it on every Windows build, too |
-| `tests/python/blended_import_test.py` | A real Blender writes a file for every type, Blended opens it (known gaps in `docs/runtime-audit.md`). On every Windows build, too |
+| `tests/python/blended_window_test.py` | The real window, with mouse and keyboard. Claude looks at the pictures. `.github/workflows/test-windows-build.yml` runs it on every successful Windows build, too |
+| `tests/python/blended_import_test.py` | A real Blender writes a file for every type, Blended opens it (known gaps in `docs/runtime-audit.md`). On every successful Windows build, too |
 | `tools/compare_with_blender.py` | Step 2 again: only what was meant to change has changed |
 
 A new test has to fail on the old build.

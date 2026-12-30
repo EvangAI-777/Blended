@@ -51,7 +51,8 @@ For security problems, see [`SECURITY.md`](SECURITY.md).
 - A change that alters behavior updates the docs in the same pull request: `CLAUDE.md`,
   `CHANGELOG.md`, `BLENDED.md` and `.github/README.md`.
 - Blended is built with Claude (Anthropic) as implementation partner and Codex (OpenAI) as reviewer, across the whole project (`BLENDED.md` §4). Every pull request is reviewed by Codex and by the maintainer. The full Windows build runs on
-  manual dispatch and on release tags, and includes a headless smoke test of the packaged build.
+  manual dispatch and on release tags, and includes a headless smoke test of the packaged build. After it, `test-windows-build.yml` uses the
+  build in a real window and opens files from a real Blender in it.
 
 ## Building
 

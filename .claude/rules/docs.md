@@ -54,7 +54,7 @@ changes match more than one.
 |------------|--------|
 | **Any change** | `CHANGELOG.md` *Unreleased*: a note on what changed and why, with PR number; a "Claude AI contributor" note for the session's work. |
 | **Behavior, workflow, process or structure** (code that changes what the program does, a CI change, a new rule, a new procedure) | All four mandatory docs: `CLAUDE.md` (the current-version line or roadmap row if status changed; a rule line if it's an always-true rule), `CHANGELOG.md`, `BLENDED.md` (the Status line, and the section the change belongs to, e.g. §4 for methodology), `.github/README.md` (the status sentence, or a line in the section it belongs to). |
-| **A build result or hardware finding** | `docs/runtime-audit.md` (verified list, findings, open checks, Categories A–D) and the status lines in CLAUDE.md, BLENDED.md and the README. |
+| **A build result or hardware finding** | `docs/runtime-audit.md` (verified list, findings, open checks, Categories A–D) and the status lines in CLAUDE.md, BLENDED.md and the README. `tools/blended_version.py` fails when one of them doesn't name the newest build. |
 | **A design decision, or one under discussion** | `BLENDED.md`, in the section it belongs to; an undecided one is marked "under discussion", and the code doesn't change until it's decided. |
 | **A version bump** | The `version-bump` skill: the header plus all four docs in one commit. `python3 tools/blended_version.py <version>` sets the number everywhere. |
 | **A new place that names the version** | The list in `tools/blended_version.py`, in the same commit. |

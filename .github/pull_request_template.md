@@ -147,7 +147,7 @@ _Generated with [Claude Code](https://claude.ai/code)_
 
 - The checks on `main` are green
 - The live page opens, when it changed
-- The Windows build, if one is due: dispatched on `main`, its smoke test read in the log, and the link given to Charles
+- The Windows build, if one is due: dispatched on `main`, its smoke test read in the log, the result and pictures of `test-windows-build.yml` looked at, and the link given to Charles
 - For a release: the zip and its `.sha256` are on it, and the checksum fits
 - The PR isn't watched any more, and the branch is restarted from `main`
 - What the next session needs is in the doc it belongs to, and in Claude's memory

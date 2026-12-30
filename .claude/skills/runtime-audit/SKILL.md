@@ -21,7 +21,8 @@ Categories A–D and the build-by-build findings. Read it before triaging.
 
 1. Check the run (`mcp__github__actions_list`, `list_workflow_runs` for `build-windows.yml`):
    conclusion, the `Smoke test (headless)` step, and the commit it built. A red smoke test or build
-   is triaged from the job logs before anything goes to Charles.
+   is triaged from the job logs before anything goes to Charles. `test-windows-build.yml` starts by itself after a
+   successful build: read its two results and look at the pictures, too.
 2. Give Charles a **short** test list in chat (Charles asked for simpler lists on
    2026-10-17, replacing the earlier "full list, nothing shortened" rule):
    - Setup in one compact block: the artifact link, unzip into a **new, empty** folder, `cmd` in
