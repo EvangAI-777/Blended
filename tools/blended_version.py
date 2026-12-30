@@ -69,7 +69,7 @@ MILESTONE = re.compile(
     r"Phase [12] of 1\.0\.0|1\.0\.0-dev(?:`?\)?)? (?:[Rr]untime [Aa]udit|session|builds|\(PR #|\(`)|1\.0\.0 (?:Phase 1|release tag|Release Plan)|"
     r"1\.0\.0 ships when|1\.0\.0 will be the first|[Pp](?:re|ost)-1\.0\.0|[Ff]rom 1\.0\.0 on|before 1\.0\.0|unknowns at 1\.0\.0|"
     r"since 1\.0\.0|reverses at 1\.0\.0-dev|LOCKED 1\.0\.0-dev|\| 1\.0\.0-dev \||^\| 1\.0\.0 \||[Aa] tag such as `v1\.0\.0", re.MULTILINE)
-# Records of what happened, where every version stays as written.
+# Records of what happened, where every version stays as written. Something that's left out here comes in when it gets updated.
 RECORDS = {"CHANGELOG.md", "docs/scars.md", "docs/wtf.md"}
 
 # Blended's own scripts outside those folders.

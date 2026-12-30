@@ -58,6 +58,7 @@ changes match more than one.
 | **A design decision, or one under discussion** | `BLENDED.md`, in the section it belongs to; an undecided one is marked "under discussion", and the code doesn't change until it's decided. |
 | **A version bump** | The `version-bump` skill: the header plus all four docs in one commit. `python3 tools/blended_version.py <version>` sets the number everywhere. |
 | **A new place that names the version** | The list in `tools/blended_version.py`, in the same commit. |
+| **Something that the version check leaves out** (`RECORDS`, Blender's own folders) **gets updated for Blended** | Take it into `tools/blended_version.py` in the same PR, and change the note under "Not checked on purpose" in `CLAUDE.md`. |
 | **How a release goes** | CLAUDE.md "Version Management", `.claude/rules/workflows.md`, and `build-windows.yml`. |
 | **The Codex Standard's shared part** | CLAUDE.md in Fun-Innovation, Blended and Possibility, in the same words, and the fingerprint in the check of each (`tools/check_blended.py` here). It's done in each repository by itself; the check reads only its own copy. |
 | **A review rule Codex should apply** | `AGENTS.md`, kept consistent with CLAUDE.md. |
