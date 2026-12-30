@@ -573,7 +573,7 @@ Charles asked Claude to settle these from this document. What it already says is
 - Wordmark, New Project, Open, project settings, version and publisher move into it too, as the sidebar option above describes. That takes the launcher's own header strip away, so there is one header and not two.
 - The pipeline scroll stays centered in the rest of the window. In a window too narrow for both, the sidebar folds into the compact header from the dropdown option, so the scroll never gets squeezed.
 
-**The order:** (1) the doors open their own mode, with switching inside a section; (2) the sidebar with everything in it; (3) Open goes to the launcher; (4) keyboard and the pressed color. Each is its own PR.
+**The order:** (1) the doors open their own mode, with switching inside a section; (2) the sidebar with everything in it; (3) Open goes to the launcher; (4) keyboard and the pressed color. Each is its own PR. **On hold since 2026-12-30:** Charles said not to do these four yet. They start when he says so.
 
 ### Still open
 
