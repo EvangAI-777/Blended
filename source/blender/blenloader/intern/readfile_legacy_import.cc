@@ -90,7 +90,7 @@ static std::string legacy_type_name(const char *id_name)
   if (const DeregisteredIDType *type = BKE_idtype_deregistered_get(GS(id_name))) {
     return type->name;
   }
-  switch (GS(id_name)) {
+  switch (int(GS(id_name))) {
     case MAKE_ID2('M', 'B'):
       return "MetaBall";
     case MAKE_ID2('S', 'K'):
@@ -595,7 +595,7 @@ void blo_legacy_import_convert(Main *bmain,
     BLO_readfile_id_runtime_data_free(*id);
     BKE_libblock_free_datablock(id, 0);
     BKE_libblock_free_data(id, false);
-    MEM_delete_void(id);
+    MEM_delete(id);
   }
 }
 
