@@ -200,7 +200,7 @@ def check_listbase_foreach():
 
 
 # The same in all three repositories. When the standard changes, change it in all three, and this too.
-CODEX_STANDARD_FINGERPRINT = "7253c1ff5494de04"
+CODEX_STANDARD_FINGERPRINT = "1b6eb545c3f54374"
 
 
 def check_codex_standard():
@@ -217,6 +217,17 @@ def check_codex_standard():
     if found != CODEX_STANDARD_FINGERPRINT:
         errors.append("CLAUDE.md: the Codex Standard changed here. Change Fun-Innovation and Possibility, too, "
                       "and put {} into the check of each".format(found))
+    # What belongs to it: Blended's part, the box in the template, and what Codex reads by itself.
+    for path, words in (
+        ("CLAUDE.md", "### The Codex Standard in Blended"),
+        (".github/pull_request_template.md", "- [ ] The Codex Standard in `CLAUDE.md` was followed, steps 0 to 8"),
+        (".claude/rules/code.md", "steps 2 and 3 of the Codex Standard"),
+        (".claude/rules/docs.md", "(Codex Standard, step 4)"),
+        ("AGENTS.md", "Claude follows the Codex Standard in `CLAUDE.md` for every change, steps 0 to 8"),
+    ):
+        full = os.path.join(ROOT, path)
+        if not os.path.exists(full) or words not in read(full):
+            errors.append("{}: what it says about the Codex Standard is missing: {!r}".format(path, words))
     return errors
 
 

@@ -86,7 +86,12 @@
 ## Verification Checklist
 
 ### Every PR
-- [ ] The Codex Standard in `CLAUDE.md` was followed, steps 1 to 8, and a step was only skipped on purpose
+- [ ] The Codex Standard in `CLAUDE.md` was followed, steps 0 to 8, and a step was only skipped on purpose
+- [ ] Workflows, if any changed: `actionlint`, and the YAML parses (2.4, 2.5)
+- [ ] A new check was tried against a planted mistake, and run against the whole repository (3.1, 3.4)
+- [ ] The docs table in the Codex Standard was gone through row by row, `AGENTS.md` included (4)
+- [ ] The whole diff was read, every line. What was removed still stands somewhere, or Charles said yes (5)
+- [ ] The title and description match the final diff (7.1)
 - [ ] The project owner is named "Charles", not "the developer", wherever the person is meant; "developer testing" stays as a role (Codex Standard 1.4)
 - [ ] Every claim in this description is checked against its source: what changed against the diff; what ran against its output; build numbers, verified findings and dates against the CHANGELOG and `docs/runtime-audit.md`; quotes against the actual words. Anything not verified says so (Codex Standard 1.4)
 
@@ -121,7 +126,7 @@
 - [ ] What wasn't tested is said, and Charles knows
 - [ ] Docs, credit lines and Claude's memory say what is true now, and the test files, their comments and counts were looked through for old information
 - [ ] Nothing found on the way is only in the chat: every list, test and table is up to date, and what waits on the side branch is written down here or goes into the next PR
-- [ ] Codex's findings, if there were any: each one checked in the code and answered, and the fixes and everything held for this repository are on this PR
+- [ ] Codex's findings, if there were any: each one checked in the code and answered, and the fixes and everything held for this repository are on this PR. Every thread has its answer and is resolved
 - [ ] This template still lists every kind of test we do; what's new got a line
 - [ ] CI is green and Codex is clean on the newest commit
 - [ ] No box is left empty: `gh api repos/EvangAI-777/blended/pulls/<number> --jq .body | grep -E '^ *- \[ \]'` finds nothing
@@ -137,4 +142,6 @@ _Generated with [Claude Code](https://claude.ai/code)_
 - The checks on `main` are green
 - The live page opens, when it changed
 - The Windows build, if one is due: dispatched on `main`, its smoke test read in the log, and the link given to Charles
+- The PR isn't watched any more, and the branch is restarted from `main`
+- What the next session needs is in the doc it belongs to, and in Claude's memory
 - The next PR is made ready from what's held on the branch

@@ -74,5 +74,6 @@ not "the developer" (Codex Standard 1.4).
 Give Charles the full report: each finding with what he saw, the root cause and the fix
 commit; what the build verified from the previous round; anything still unknown, as a direct
 question (for example which tests they reached). Then follow the `steward` skill for the PR.
-Merging and dispatching the next build happen only when Charles asks; after a dispatch,
-schedule one check about 110 minutes out.
+Dispatching the next build happens only when Charles asks; after a dispatch, schedule one check about
+110 minutes out. Merging used to wait for him, too. Since 2026-12-30 his yes covers every PR that's
+clean from Codex, after the check audit (Codex Standard 8.1).

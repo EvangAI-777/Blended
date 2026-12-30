@@ -256,7 +256,7 @@ For every commit that touches docs, or any file with links, ordered lists, versi
 
 ### 6. Commit and push
 
-- **6.1 One logical unit per commit, pushed immediately.** Never hold unpushed commits. The one thing that waits: while Codex reads, new work goes to the side branch.
+- **6.1 One logical unit per commit, pushed immediately.** Never hold unpushed commits. The one thing that waits: while Codex reads, new work goes to the side branch, and that is pushed, too.
 - **6.2 The message** says what changed and why. Write `build 57`, never `build #57`: GitHub turns `#57` into a link to PR 57. End with the attribution lines. No model identifiers.
 - **6.3 Commit before anything risky**, so there's a clean base to return to.
 
@@ -264,7 +264,7 @@ For every commit that touches docs, or any file with links, ordered lists, versi
 
 - **7.1 Template.** Fill in the PR template. When later commits change what the PR does, rewrite the title and the description to match the final diff. Every claim in it is checked against the diff and the record before it's posted (1.4).
 - **7.2 The tests in it** cover every kind this PR needs, each with its result. "None" or "not touched" with the reason for a part that doesn't apply.
-- **7.3 Codex.** Check each finding against the code. Fix the real ones in the same PR, answer the rest with the traced reason. Reply on each thread with the commit, then resolve it. A PR is ready when Codex's latest review of the newest commit is clean, all threads are resolved, CI is green, and GitHub says it can be merged.
+- **7.3 Codex.** Check each finding against the code. Fix the real ones in the same PR, answer the rest with the traced reason. Reply on each thread with the commit, then resolve it. A PR is ready when Codex's latest review of the newest commit is clean, all threads are resolved, CI is green, and GitHub says it can be merged. Codex reads `AGENTS.md` by itself, not `CLAUDE.md`, so every repository has one, and what Codex should look for goes in there.
 
 ### 8. Merge, build and session end
 
@@ -308,7 +308,7 @@ Pull requests can always be created whenever requested — no need to ask whethe
 - Push changes to the feature branch first (`git push -u origin <branch>`), then open the PR against `main` on the fork using the GitHub MCP tool (`mcp__github__create_pull_request` with `owner: evangai-777`, `repo: blended`).
 - The `head` is the feature branch; the `base` is `main`.
 - Never target upstream `blender/blender` or any other repository.
-- **If there is already an open PR on a feature branch, keep committing to that same branch.** All commits on an open branch are included in the PR automatically — Charles reviews and merges PRs himself, so batching related work into one PR is preferred over opening multiple small ones. This also preserves continuity in the git log: one merge commit per logical unit of work rather than a fragmented trail of micro-PRs.
+- **If there is already an open PR on a feature branch, keep committing to that same branch.** All commits on an open branch are included in the PR automatically — Charles reviews and merges PRs himself (since 2026-12-30 Claude merges the clean ones, see 8.1 of the Codex Standard), so batching related work into one PR is preferred over opening multiple small ones. This also preserves continuity in the git log: one merge commit per logical unit of work rather than a fragmented trail of micro-PRs.
 - **The orphaned-commit trap:** before committing to an existing branch, `git fetch origin main` and check whether the branch already merged. If it did, restart it from `origin/main` before writing any commits. (Story: `docs/scars.md`.)
 - **Write `build 57`, never `build #57`**: GitHub links `#N` to PR N.
 - **The PR's Test Plan covers every kind of testing:** automated, build testing (written before merge; the build's full chat list goes verbatim on each merged PR it carries), developer testing, user testing where it applies (`.github/pull_request_template.md`).

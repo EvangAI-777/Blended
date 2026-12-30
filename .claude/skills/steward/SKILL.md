@@ -73,7 +73,7 @@ Step 7 of the Codex Standard, plus:
 
 ## Merge and build
 
-- **Charles merges.** Claude merges only when asked, using the full 40-character head SHA as
+- **Charles merges, or Claude with his yes.** Claude merges only when asked, using the full 40-character head SHA as
   `expectedHeadSha`.
   Since 2026-12-30 Charles has asked for that once and for all: a PR that's clean from Codex goes
   through the check audit and gets merged, unless Charles says to hold off (Codex Standard, step 0 and 8.1).
