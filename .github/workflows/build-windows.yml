@@ -2,7 +2,8 @@ name: Build Blended (Windows x64)
 
 # Two build modes:
 #
-#   tag push (v*)       → full release build → artifact + GitHub Release (separate job)
+#   tag push (v*)       → the tag is checked against the version first → full release build →
+#                         artifact + GitHub Release (separate job)
 #   workflow_dispatch   → choose build type, produces artifact only
 #
 # Every build records SHA-256 checksums in the run summary and a signed build-provenance
@@ -35,8 +36,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # ── Check the tag (tags only) ─────────────────────────────
+  # A tag that doesn't fit the version is found in seconds, before the 2-hour build.
+  # tools/blended_version.py reads BKE_blender_version.h and every place that repeats it.
+  check-tag:
+    name: Check the tag
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - name: Checkout the version and the docs
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        lfs: false
+        sparse-checkout: |
+          .claude
+          .github
+          docs
+          tools
+          source/blender/blenkernel
+
+    - name: Compare the tag with the version
+      run: python3 tools/blended_version.py --tag "$GITHUB_REF_NAME"
+
   build-windows-x64:
     name: Windows x64
+    needs: check-tag
+    # Without a tag there's nothing to check, and the skipped job must not skip the build.
+    if: ${{ !cancelled() && needs.check-tag.result != 'failure' }}
     runs-on: windows-2022
     timeout-minutes: 360
     permissions:
@@ -361,7 +389,8 @@ jobs:
   release:
     name: GitHub Release
     needs: build-windows-x64
-    if: startsWith(github.ref, 'refs/tags/v')
+    # !cancelled() and the result, because on a build without a tag the job before it is skipped.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.build-windows-x64.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -373,10 +402,30 @@ jobs:
         name: release-files
         path: dist
 
-    - name: Create GitHub Release
-      uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
-      with:
-        name: Blended ${{ needs.build-windows-x64.outputs.version }}
-        files: dist/*
-        generate_release_notes: true
-        draft: false
+    # Charles makes the release on GitHub's website, which makes the tag, too. Then it only
+    # needs the files, and his title and text stay. Without one, this makes it.
+    - name: Make the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        VERSION: ${{ needs.build-windows-x64.outputs.version }}
+      run: |
+        notes="Download \`Blended-$VERSION-windows-x64.zip\`, unzip all of it into a new folder and double-click \`Blended.exe\` in there. There is nothing to install. Windows may warn you that it doesn't know the publisher, because the file isn't signed.
+
+        The \`.sha256\` file holds the checksum of the zip. You don't need the two \"Source code\" files. GitHub adds the whole repo to every release by itself."
+        if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          # Text that is there already stays, with the instructions below it
+          body="$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)"
+          case "$body" in
+            *'Download `Blended-'*) ;;
+            *) gh release edit "$GITHUB_REF_NAME" --notes "${body:+$body
+
+        }$notes" ;;
+          esac
+          exit
+        fi
+        pre=()
+        case "$GITHUB_REF_NAME" in *-*) pre=(--prerelease) ;; esac
+        gh release create "$GITHUB_REF_NAME" dist/* --verify-tag "${pre[@]}" \
+          --title "Blended ${GITHUB_REF_NAME#v}" --notes "$notes" --generate-notes
