@@ -18,9 +18,13 @@ With a second, older Blender the files get written by that one too. What's still
 `docs/runtime-audit.md`.
 
 Usage, with a Blender from https://download.blender.org/release/:
-  python3 tests/python/blended_import_test.py path/to/blender path/to/blended [path/to/older/blender]
+  python3 tests/python/blended_import_test.py path/to/blender path/to/blended [path/to/older/blender] [--logs <folder>]
+
+It runs on Linux and on Windows. `.github/workflows/test-windows-build.yml` runs it on every Windows build. With
+`--logs`, everything Blended wrote for a row with a problem is kept in that folder.
 """
 
+import argparse
 import concurrent.futures
 import os
 import subprocess
@@ -604,13 +608,17 @@ for link in (False, True):
 '''
 
 
-def run(executable, script, home, *arguments):
+def run(executable, script, home, *arguments, timeout=300):
     os.makedirs(home, exist_ok=True)
+    # As a file, because Windows cuts a command off at 32,767 characters. The scripts write paths with "/".
+    path = os.path.join(home, "script.py")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(script)
     return subprocess.run(
-        [executable, "--background", "--factory-startup", "--python-exit-code", "1", "--python-expr", script,
-         "--", *arguments],
-        env=dict(os.environ, HOME=home, APPDATA=home, LOCALAPPDATA=home),
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", timeout=300)
+        [executable, "--background", "--factory-startup", "--python-exit-code", "1", "--python", path,
+         "--", *(argument.replace(os.sep, "/") for argument in arguments)],
+        env=dict(os.environ, HOME=home, APPDATA=home, LOCALAPPDATA=home), stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", timeout=timeout)
 
 
 def mark_as_older(source, target):
@@ -635,16 +643,21 @@ def problems_in(result):
 
 
 def main():
-    if len(sys.argv) not in (3, 4):
-        sys.exit(__doc__)
-    blended = sys.argv[2]
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("blender")
+    parser.add_argument("blended")
+    parser.add_argument("older", nargs="?")
+    parser.add_argument("--logs", help="keep what Blended wrote for the rows with a problem in this folder")
+    args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
     rows = []
-    with tempfile.TemporaryDirectory() as folder:
+    # On Windows a file can still be held for a moment after its program is gone.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         jobs = []
-        for number, blender in enumerate([sys.argv[1], *sys.argv[3:]]):
+        for number, blender in enumerate(filter(None, [args.blender, args.older])):
             files = os.path.join(folder, "files{}".format(number))
             os.makedirs(os.path.join(files, "as_older"))
-            result = run(blender, WRITE, os.path.join(folder, "blender{}".format(number)), files)
+            result = run(blender, WRITE, os.path.join(folder, "blender{}".format(number)), files, timeout=1200)
             if result.returncode:
                 sys.exit("Blender could not write the files:\n" + result.stdout[-3000:])
             prefix = "older Blender: " if number else ""
@@ -663,7 +676,11 @@ def main():
             name, script, path = job
             home = os.path.join(folder, "run", "".join(c if c.isalnum() else "_" for c in name))
             arguments = [path] if script is APPEND else [path, os.path.join(home, "saved.blended")]
-            result = run(blended, script, home, *arguments)
+            result = run(args.blended, script, home, *arguments)
+            if args.logs and problems_in(result):
+                os.makedirs(args.logs, exist_ok=True)
+                with open(os.path.join(args.logs, os.path.basename(home) + ".txt"), "w", encoding="utf-8") as fh:
+                    fh.write(result.stdout)
             listed = [line[7:] for line in result.stdout.split("\n") if line.startswith("LISTED ")]
             return name, problems_in(result), listed[0] if listed else ""
 
