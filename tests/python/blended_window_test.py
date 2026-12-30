@@ -10,7 +10,10 @@ says about itself and at the picture, and quits. A crash, an error on the consol
 quit fails the case. The pictures stay in the output folder, to be looked at by eye.
 
 Linux only, with Xvfb, openbox, xdotool and ImageMagick's `import`, and Pillow for Python:
-  python3 tests/python/blended_window_test.py <blended> [--cases open,undo] [--out <folder>]
+  python3 tests/python/blended_window_test.py <blended> [--cases open,undo] [--out <folder>] [--legacy <file.blend>]
+
+The legacy file it opens is release/datafiles/startup.blend. Without `git lfs pull` that's only a pointer, and the
+test says so and stops; `--legacy` gives it a real one from somewhere else.
 
 What it can't show: Windows, a real graphics card, and what Blended feels like in the hand.
 """
@@ -698,14 +701,21 @@ CASES = {name[5:]: function for name, function in list(globals().items()) if nam
 
 
 def main():
+    global LEGACY_BLEND
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("executable")
     parser.add_argument("--cases", default=",".join(CASES))
     parser.add_argument("--out", default="blended_window_test")
+    parser.add_argument("--legacy", default=LEGACY_BLEND, help="a legacy .blend to open, startup.blend by default")
     args = parser.parse_args()
     for tool in ("Xvfb", "openbox", "xdotool", "import"):
         if not shutil.which(tool):
             sys.exit("{} is missing".format(tool))
+    # Without this, six cases fail as if Blended couldn't open the file.
+    LEGACY_BLEND = os.path.abspath(args.legacy)
+    with open(LEGACY_BLEND, "rb") as fh:
+        if fh.read(20).startswith(b"version https://git"):
+            sys.exit("{} is only a Git LFS pointer: run `git lfs pull`, or give a real one with --legacy".format(LEGACY_BLEND))
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
     executable = os.path.abspath(args.executable)
