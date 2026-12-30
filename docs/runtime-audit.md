@@ -62,6 +62,7 @@ Taking the rest out, bringing textures back, or a message when a file loses one:
 - Fine: armatures, cameras, lights, hair curves, Grease Pencil, point clouds and volumes.
 - Why: `readfile.cc` skips every type that isn't registered (`blo_bhead_is_id_valid_type`), so the manifest counts empty lists, and the conversions in `versioning_520.cc` (lattice into its modifier, mask into its node, and so on) have nothing to convert. Files from Blender 5.2.0 also have a higher file version (502.44) than Blended (502.31), so those conversions are passed over for them.
 - What decides it: `BLENDED.md` §5 and the 0.9.x roadmap entry, "no crashes, no leaks, no silent truncation". It gets its own PR after #262.
+- The table is a test: `tests/python/blended_import_test.py`. On 2026-12-30, 7 of 24 files are ok. That PR is done when all 24 are.
 
 **Known gap: paint modes have no brush** (seen on Linux during PR #262 with a script, not changed there): with the real `essentials_brushes-gp_draw.blend` in place, Blended lists its materials, scene and texts but no brush, `brush.asset_activate` finds no asset in it, and Grease Pencil draw mode starts without a brush. `bpy.data.brushes` doesn't exist either. So the undo and removal fix for what brushes point to (PR #262) is checked by reading, not by running. The other paint and sculpt modes were not tried.
 
