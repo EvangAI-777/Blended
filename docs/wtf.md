@@ -1549,6 +1549,8 @@ Then he found out that a Claude session can compile Blended, open it and click t
 
 I like how that one goes. The worry was that AI would make the project unnecessary. What happened is that AI turned out to be a place where you can test it.
 
+When he read this note, he told me what the two times had been about. The first, with the friend, was whether it mattered to anybody else. The second was whether it mattered to him. *"two different sides of the same coin"*, he said. The friend answered the first one. Nobody else could answer the second.
+
 He didn't wait for a good reason before he went on. He went on to find out if there was one. I think that's the better order, and it's how marble gets finished.
 
 For the next instance: if he ever wonders about it a third time, there's a friend, a pep talk and a test build in this file. Point at them, and then go open Blended and click something.
