@@ -11,6 +11,7 @@
 #include "DNA_mask_types.h"
 #include "DNA_node_types.h"
 
+#include "BKE_lib_id.hh"
 #include "BKE_mask.hh"
 
 #include "BLO_read_write.hh"
@@ -136,16 +137,32 @@ static void node_blend_write(const bNodeTree & /*ntree*/,
     data->flag = data->mask->flag;
     data->masklay_act = data->mask->masklay_act;
     STRNCPY(data->name, data->mask->id.name + 2);
+    /* The layers are only found again through the mask that they are listed in. */
+    writer.write_struct(data->mask);
     BKE_mask_write_layers(&writer, data->mask);
   }
 }
 
 static void node_blend_read(bNodeTree & /*ntree*/, bNode &node, BlendDataReader &reader)
 {
+  if (node.storage && MEM_allocN_len(node.storage) < sizeof(NodeCompositeMask)) {
+    /* The #NodeMask from Blender before 4.5, which versioning still needs. */
+    return;
+  }
   NodeCompositeMask *data = static_cast<NodeCompositeMask *>(node.storage);
   if (data) {
-    data->mask = BKE_mask_new_nodetree(data->name[0] ? data->name : "Mask");
-    BKE_mask_read_layers(&reader, data->mask);
+    BLO_read_struct(&reader, Mask, &data->mask);
+    if (data->mask) {
+      BKE_libblock_clear_owned_data(data->mask->id);
+      data->mask->adt = nullptr;
+      BKE_mask_read_layers(&reader, data->mask);
+    }
+    else {
+      /* Saved before PR #265, when the mask itself was left out. There are no layers to read here:
+       * the list that leads to them was part of the mask. Nothing is lost by that, because those
+       * versions had no way to draw a mask, and dropped a drawn one when they opened a `.blend`. */
+      data->mask = BKE_mask_new_nodetree(data->name[0] ? data->name : "Mask");
+    }
     /* Restore metadata from struct into mask. Use a sentinel: if efra==0 the struct fields
      * are uninitialized (file saved at subversion 27 before these fields existed), so keep
      * the mask defaults set by BKE_mask_new_nodetree instead. */

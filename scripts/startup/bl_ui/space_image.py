@@ -11,14 +11,12 @@ from bpy.types import (
 )
 from bl_ui.properties_paint_common import (
     UnifiedPaintPanel,
-    brush_texture_settings,
     brush_basic_texpaint_settings,
     brush_settings,
     brush_settings_advanced,
     draw_color_settings,
     ClonePanel,
     BrushSelectPanel,
-    TextureMaskPanel,
     ColorPalettePanel,
     StrokePanel,
     SmoothStrokePanel,
@@ -737,8 +735,6 @@ class IMAGE_HT_tool_header(Header):
         if tool_mode == 'PAINT':
             if (tool is not None) and tool.use_brushes:
                 layout.popover("IMAGE_PT_paint_settings_advanced")
-                layout.popover("IMAGE_PT_tools_brush_texture")
-                layout.popover("IMAGE_PT_tools_mask_texture")
                 layout.popover("IMAGE_PT_paint_stroke")
                 layout.popover("IMAGE_PT_paint_curve")
                 layout.popover("IMAGE_PT_tools_brush_display")
@@ -1342,34 +1338,6 @@ class IMAGE_PT_tools_brush_display(Panel, BrushButtonsPanel, DisplayPanel):
     bl_ui_units_x = 15
 
 
-class IMAGE_PT_tools_brush_texture(BrushButtonsPanel, Panel):
-    bl_label = "Texture"
-    bl_context = ".paint_common_2d"
-    bl_parent_id = "IMAGE_PT_paint_settings"
-    bl_category = "Tool"
-    bl_options = {'DEFAULT_CLOSED'}
-
-    def draw(self, context):
-        layout = self.layout
-
-        tool_settings = context.tool_settings.image_paint
-        brush = tool_settings.brush
-        tex_slot = brush.texture_slot
-
-        col = layout.column()
-        col.template_ID_preview(tex_slot, "texture", new="texture.new", rows=3, cols=8)
-
-        brush_texture_settings(col, brush, 0)
-
-
-class IMAGE_PT_tools_mask_texture(Panel, BrushButtonsPanel, TextureMaskPanel):
-    bl_context = ".paint_common_2d"
-    bl_parent_id = "IMAGE_PT_paint_settings"
-    bl_category = "Tool"
-    bl_label = "Texture Mask"
-    bl_ui_units_x = 12
-
-
 class IMAGE_PT_paint_stroke(BrushButtonsPanel, Panel, StrokePanel):
     bl_label = "Stroke"
     bl_context = ".paint_common_2d"
@@ -1890,8 +1858,6 @@ classes = (
     IMAGE_PT_paint_swatches,
     IMAGE_PT_paint_settings_advanced,
     IMAGE_PT_paint_clone,
-    IMAGE_PT_tools_brush_texture,
-    IMAGE_PT_tools_mask_texture,
     IMAGE_PT_paint_stroke,
     IMAGE_PT_paint_stroke_smooth_stroke,
     IMAGE_PT_paint_curve,

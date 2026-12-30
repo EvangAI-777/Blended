@@ -244,10 +244,6 @@ Vector<eSpaceButtons_Context> ED_buttons_tabs_list(const SpaceProperties *sbuts,
 
   add_spacer();
 
-  add_tab(BCONTEXT_TEXTURE);
-
-  add_spacer();
-
   add_tab(BCONTEXT_STRIP);
   add_tab(BCONTEXT_STRIP_MODIFIER);
 

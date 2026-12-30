@@ -18,6 +18,7 @@
 #include "DNA_screen_types.h"
 
 #include "BKE_lattice.hh"
+#include "BKE_lib_id.hh"
 #include "BKE_lib_query.hh"
 #include "BKE_mesh.hh"
 #include "BKE_modifier.hh"
@@ -79,7 +80,7 @@ static void foreach_ID_link(ModifierData *md, Object *ob, IDWalkFunc walk, void 
 {
   LatticeModifierData *lmd = reinterpret_cast<LatticeModifierData *>(md);
   /* Walk the deprecated object pointer so the lib-link pass can resolve it before
-   * versioning 502.29 migrates the data to the embedded lattice and nulls it. */
+   * #blo_legacy_import_convert moves the data into the embedded lattice and nulls it. */
   walk(user_data, ob, reinterpret_cast<ID **>(&lmd->object), IDWALK_CB_NOP);
 }
 
@@ -160,6 +161,8 @@ static void deform_verts_EM(ModifierData *md,
 static void blend_write(BlendWriter *writer, const ID * /*ob*/, const ModifierData *md)
 {
   const LatticeModifierData *lmd = reinterpret_cast<const LatticeModifierData *>(md);
+  /* With this callback nobody else writes the modifier. */
+  writer->write_struct(lmd);
   if (lmd->lattice) {
     writer->write_struct(lmd->lattice);
     BKE_lattice_write_modifier(writer, lmd->lattice);
@@ -171,6 +174,7 @@ static void blend_read(BlendDataReader *reader, ModifierData *md)
   LatticeModifierData *lmd = reinterpret_cast<LatticeModifierData *>(md);
   BLO_read_struct(reader, Lattice, &lmd->lattice);
   if (lmd->lattice) {
+    BKE_libblock_clear_owned_data(lmd->lattice->id);
     BKE_lattice_read_modifier(reader, lmd->lattice);
   }
 }

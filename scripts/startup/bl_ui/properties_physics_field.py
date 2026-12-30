@@ -78,7 +78,7 @@ class PHYSICS_PT_field_settings(PhysicButtonsPanel, Panel):
         ob = context.object
         field = ob.field
 
-        if field.type not in {'NONE', 'GUIDE', 'TEXTURE'}:
+        if field.type not in {'NONE', 'GUIDE'}:
             layout.prop(field, "shape", text="Shape")
 
         flow = layout.grid_flow(row_major=True, columns=0, even_columns=True, even_rows=False, align=True)
@@ -112,22 +112,6 @@ class PHYSICS_PT_field_settings(PhysicButtonsPanel, Panel):
             sub.active = field.use_max_distance
             sub.prop(field, "distance_max", text="")
             row.prop_decorator(field, "distance_max")
-
-        elif field.type == 'TEXTURE':
-            col = flow.column()
-            col.prop(field, "texture_mode")
-
-            col.separator()
-
-            col.prop(field, "strength")
-
-            sub = col.column(heading="Affect")
-            sub.prop(field, "apply_to_location", text="Location")
-
-            col = flow.column()
-            col.prop(field, "texture_nabla")
-            col.prop(field, "use_object_coords")
-            col.prop(field, "use_2d_force")
 
         elif field.type == 'FLUID_FLOW':
             col = flow.column()
@@ -182,32 +166,6 @@ class PHYSICS_PT_field_settings_kink(PhysicButtonsPanel, Panel):
             col = flow.column()
             col.prop(field, "guide_kink_shape")
             col.prop(field, "guide_kink_amplitude")
-
-
-class PHYSICS_PT_field_settings_texture_select(PhysicButtonsPanel, Panel):
-    bl_label = "Texture"
-    bl_parent_id = "PHYSICS_PT_field_settings"
-    COMPAT_ENGINES = {
-        'BLENDER_RENDER',
-        'BLENDER_EEVEE',
-        'BLENDER_WORKBENCH',
-    }
-
-    @classmethod
-    def poll(cls, context):
-        if not PhysicButtonsPanel.poll_force_field(context):
-            return False
-
-        ob = context.object
-        return ((ob.field.type == 'TEXTURE') and (context.engine in cls.COMPAT_ENGINES))
-
-    def draw(self, context):
-        layout = self.layout
-
-        ob = context.object
-        field = ob.field
-
-        layout.row().template_ID(field, "texture", new="texture.new")
 
 
 class PHYSICS_PT_field_falloff(PhysicButtonsPanel, Panel):
@@ -471,7 +429,6 @@ classes = (
     PHYSICS_PT_field,
     PHYSICS_PT_field_settings,
     PHYSICS_PT_field_settings_kink,
-    PHYSICS_PT_field_settings_texture_select,
     PHYSICS_PT_field_falloff,
     PHYSICS_PT_field_falloff_angular,
     PHYSICS_PT_field_falloff_radial,

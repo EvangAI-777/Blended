@@ -31,6 +31,7 @@
 
 - [ ] Every type for every kind of issue: `tests/python/blended_id_types_test.py <blended>`, with its table (`.claude/rules/id-types.md`)
 - [ ] The new checks fail on the old build
+- [ ] If something was removed: `python3 tools/list_removed.py` was run before opening the PR, and every line on it is gone on purpose
 - [ ] Smoke test and `blended_prefs_check.py` in a local Linux build
 - [ ] That build has the same parts as the Windows one: `blended_release.cmake`, and what's switched off is named (`bpy.app.build_options`)
 - [ ] Skipped tests: which ones, why, and whether what's missing can be installed

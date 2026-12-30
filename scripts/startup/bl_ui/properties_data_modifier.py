@@ -228,8 +228,6 @@ class OBJECT_MT_modifier_add_deform(ModifierAddMenu, Menu):
         if ob_type in {'MESH', 'CURVE', 'FONT', 'SURFACE', 'LATTICE'}:
             self.operator_modifier_add(layout, 'WARP')
             self.operator_modifier_add(layout, 'WAVE')
-        if ob_type == 'VOLUME':
-            self.operator_modifier_add(layout, 'VOLUME_DISPLACE')
         if ob_type == 'GREASEPENCIL':
             self.operator_modifier_add(layout, 'GREASE_PENCIL_ARMATURE')
             self.operator_modifier_add(layout, 'GREASE_PENCIL_HOOK')

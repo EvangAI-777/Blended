@@ -1465,7 +1465,6 @@ static void rna_def_field(BlenderRNA *brna)
        ICON_FORCE_MAGNETIC,
        "Magnetic",
        "Forcefield depends on the speed of the particles"},
-      {PFIELD_TEXTURE, "TEXTURE", ICON_FORCE_TEXTURE, "Texture", "Force field based on a texture"},
       {PFIELD_TURBULENCE,
        "TURBULENCE",
        ICON_FORCE_TURBULENCE,

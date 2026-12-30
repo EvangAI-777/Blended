@@ -34,6 +34,7 @@ behavior (Categories A–D). Check it before reporting expected behavior as a bu
 | `.claude/rules/` | File-scoped rules (code and tests, C++ ID types, docs, CI) |
 | `tools/check_blended.py` | Fast source checks, run on every PR |
 | `tools/blended_version.py` | Blended's version and every place that repeats it: checks them, sets a new one everywhere, checks a release tag |
+| `tools/list_removed.py` | What a change took out of the interface although Blended still has it; run before a PR that removes something |
 | `tools/compare_with_blender.py` | Runs a real Blender and Blended next to each other and lists the differences |
 | `docs/design/` | An older version of the design art: reference, not the spec; its README lists where it differs from the repo. The art is kept unedited on purpose and the README's list is known to be incomplete, so don't file individual differences between the art and the spec as findings. Do flag the README if it's wrong about something it does say |
 

@@ -1411,6 +1411,21 @@ void BKE_libblock_runtime_ensure(ID &id)
   }
 }
 
+void BKE_libblock_clear_owned_data(ID &id)
+{
+  id.next = id.prev = nullptr;
+  id.newid = nullptr;
+  id.lib = nullptr;
+  id.asset_data = nullptr;
+  id.properties = nullptr;
+  id.system_properties = nullptr;
+  id.override_library = nullptr;
+  id.orig_id = nullptr;
+  id.py_instance = nullptr;
+  id.library_weak_reference = nullptr;
+  id.runtime = nullptr;
+}
+
 size_t BKE_libblock_get_alloc_info(short type, const char **r_name)
 {
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_idcode(type);

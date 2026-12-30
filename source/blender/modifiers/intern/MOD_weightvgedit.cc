@@ -343,14 +343,14 @@ static void falloff_panel_draw(const bContext * /*C*/, Panel *panel)
   }
 }
 
-static void influence_panel_draw(const bContext *C, Panel *panel)
+static void influence_panel_draw(const bContext * /*C*/, Panel *panel)
 {
   ui::Layout &layout = *panel->layout;
 
   PointerRNA ob_ptr;
   PointerRNA *ptr = modifier_panel_get_property_pointers(panel, &ob_ptr);
 
-  weightvg_ui_common(C, &ob_ptr, ptr, layout);
+  weightvg_ui_common(&ob_ptr, ptr, layout);
 }
 
 static void panel_register(ARegionType *region_type)

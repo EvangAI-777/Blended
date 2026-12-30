@@ -20,6 +20,8 @@ This script checks the runtime paths those crashes broke:
 - text, lattice, curve and surface objects can be added, duplicated, edited, renamed and deleted, and undo
   and redo work (all of these crashed before PR #262). The workflow also checks the log for memory
   that is not freed at quit;
+- a lattice modifier and the modifiers after it are still there after saving, and after undo (gone until
+  PR #265);
 - an SVG file imports as curves and Rigify makes a rig with a spline (both used `bpy.data.curves`,
   which Blended does not have);
 - in CI (`BLENDED_SMOKE_CI=1`): the first-run copy from a seeded Blender folder, and a saved
@@ -89,6 +91,51 @@ def check_legacy_object(label, add, object_type):
     check(bpy.ops.ed.redo() == {'FINISHED'} and object_names() == after, "redo brings the " + label + " back")
     bpy.context.view_layer.update()
     check(all(o.data is not None for o in bpy.data.objects if o.type == object_type), label + " still has its data")
+
+
+def check_lattice_modifier(output_dir):
+    """The lattice lives in the modifier. Until PR #265 it was gone after saving, with every modifier after it."""
+    bpy.ops.wm.read_homefile(app_template="")
+    bpy.ops.mesh.primitive_cube_add()
+    cube = bpy.context.object
+    for kind in ('SUBSURF', 'LATTICE', 'BEVEL'):
+        cube.modifiers.new(kind, kind)
+    path = os.path.join(output_dir, "smoke_lattice.blended")
+    bpy.ops.wm.save_as_mainfile(filepath=path)
+    bpy.ops.wm.open_mainfile(filepath=path)
+    cube = bpy.data.objects["Cube"]
+    bpy.context.evaluated_depsgraph_get()
+    kinds = [modifier.type for modifier in cube.modifiers]
+    check(kinds == ['SUBSURF', 'LATTICE', 'BEVEL'], "a lattice modifier and the ones after it are saved (got {})".format(kinds))
+    bpy.ops.ed.undo_push(message="Before")
+    cube.modifiers.remove(cube.modifiers["SUBSURF"])
+    bpy.ops.ed.undo_push(message="After")
+    bpy.ops.ed.undo()
+    kinds = [modifier.type for modifier in bpy.data.objects["Cube"].modifiers]
+    check(kinds == ['SUBSURF', 'LATTICE', 'BEVEL'], "undo keeps them, too (got {})".format(kinds))
+
+
+def check_fluid_flow_settings():
+    """They lost their place in the interface for a while, along with the textures (PR #265)."""
+    from types import SimpleNamespace
+
+    class Layout:
+        """Takes everything that a panel draws, and remembers the settings."""
+
+        def __init__(self):
+            self.drawn = set()
+
+        def prop(self, _data, name, **_options):
+            self.drawn.add(name)
+
+        def __getattr__(self, _name):
+            return lambda *_arguments, **_options: self
+
+    bpy.ops.object.effector_add(type='FLUID')
+    layout = Layout()
+    bpy.types.PHYSICS_PT_field_settings.draw(SimpleNamespace(layout=layout), bpy.context)
+    missing = {"strength", "flow", "source_object", "use_smoke_density"} - layout.drawn
+    check(not missing, "a fluid flow field has all its settings (missing {})".format(sorted(missing)))
 
 
 def check_curve_with_bevel_object():
@@ -229,6 +276,8 @@ def main():
     check_legacy_object("curve", bpy.ops.curve.primitive_bezier_curve_add, 'CURVE')
     check_legacy_object("surface", bpy.ops.surface.primitive_nurbs_surface_surface_add, 'SURFACE')
     check_curve_with_bevel_object()
+    check_lattice_modifier(output_dir)
+    check_fluid_flow_settings()
     check_svg_import(output_dir)
     check_rigify_spline()
 

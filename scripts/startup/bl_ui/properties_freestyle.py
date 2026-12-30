@@ -1212,8 +1212,8 @@ class VIEWLAYER_PT_freestyle_linestyle_geometry(ViewLayerFreestyleLineStyle, Pan
             self.draw_geometry_modifier(context, modifier)
 
 
-class VIEWLAYER_PT_freestyle_linestyle_texture(ViewLayerFreestyleLineStyle, Panel):
-    bl_label = "Freestyle Texture"
+class VIEWLAYER_PT_freestyle_linestyle_nodes(ViewLayerFreestyleLineStyle, Panel):
+    bl_label = "Freestyle Nodes"
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):
@@ -1241,13 +1241,6 @@ class VIEWLAYER_PT_freestyle_linestyle_texture(ViewLayerFreestyleLineStyle, Pane
 
         layout.prop(linestyle, "use_nodes")
         layout.prop(linestyle, "texture_spacing", text="Spacing Along Stroke")
-
-        row = layout.row()
-        if linestyle.active_texture:
-            slot = linestyle.texture_slots[linestyle.active_texture_index]
-            layout.template_ID(slot, "texture", new="texture.new")
-        else:
-            layout.template_ID(linestyle, "active_texture", new="texture.new")
 
 
 class VIEWLAYER_PT_freestyle_animation(ViewLayerFreestyleButtonsPanel, PropertiesAnimationMixin, Panel):
@@ -1331,7 +1324,7 @@ classes = (
     VIEWLAYER_PT_freestyle_linestyle_alpha,
     VIEWLAYER_PT_freestyle_linestyle_thickness,
     VIEWLAYER_PT_freestyle_linestyle_geometry,
-    VIEWLAYER_PT_freestyle_linestyle_texture,
+    VIEWLAYER_PT_freestyle_linestyle_nodes,
     VIEWLAYER_PT_freestyle_animation,
     MATERIAL_PT_freestyle_line,
 )

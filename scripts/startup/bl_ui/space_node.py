@@ -134,12 +134,6 @@ class NODE_HT_header(Header):
 
             layout.separator_spacer()
 
-            if id_from:
-                if snode.texture_type == 'BRUSH':
-                    layout.template_ID(id_from, "texture", new="texture.new")
-                else:
-                    layout.template_ID(id_from, "active_texture", new="texture.new")
-
         elif snode.tree_type == 'CompositorNodeTree':
             layout.prop(snode, "node_tree_sub_type", text="")
             NODE_MT_editor_menus.draw_collapsible(context, layout)

@@ -468,48 +468,6 @@ class ClonePanel(BrushPanel):
             col.menu("VIEW3D_MT_tools_projectpaint_clone", text=clone_text, translate=False)
 
 
-class TextureMaskPanel(BrushPanel):
-    bl_label = "Texture Mask"
-    bl_options = {'DEFAULT_CLOSED'}
-
-    def draw(self, context):
-        layout = self.layout
-        layout.use_property_split = True
-        layout.use_property_decorate = False
-
-        brush = context.tool_settings.image_paint.brush
-        mask_tex_slot = brush.mask_texture_slot
-
-        col = layout.column()
-        col.template_ID_preview(mask_tex_slot, "texture", new="texture.new", rows=3, cols=8)
-
-        # map_mode
-        layout.row().prop(mask_tex_slot, "mask_map_mode", text="Mask Mapping")
-
-        if mask_tex_slot.map_mode == 'STENCIL':
-            if brush.mask_texture and brush.mask_texture.type == 'IMAGE':
-                layout.operator("brush.stencil_fit_image_aspect").mask = True
-            layout.operator("brush.stencil_reset_transform").mask = True
-
-        col = layout.column()
-        col.prop(brush, "use_pressure_masking", text="Pressure Masking")
-        # angle and texture_angle_source
-        if mask_tex_slot.has_texture_angle:
-            col = layout.column()
-            col.prop(mask_tex_slot, "angle", text="Angle")
-            if mask_tex_slot.has_texture_angle_source:
-                col.prop(mask_tex_slot, "use_rake", text="Rake")
-
-                if brush.brush_capabilities.has_random_texture_angle and mask_tex_slot.has_random_texture_angle:
-                    col.prop(mask_tex_slot, "use_random", text="Random")
-                    if mask_tex_slot.use_random:
-                        col.prop(mask_tex_slot, "random_angle", text="Random Angle")
-
-        # scale and offset
-        col.prop(mask_tex_slot, "offset")
-        col.prop(mask_tex_slot, "scale")
-
-
 class StrokePanel(BrushPanel):
     bl_label = "Stroke"
     bl_options = {'DEFAULT_CLOSED'}
@@ -700,8 +658,6 @@ class DisplayPanel(BrushPanel):
         mode = self.get_brush_mode(context)
         settings = self.paint_settings(context)
         brush = settings.brush
-        tex_slot = brush.texture_slot
-        tex_slot_mask = brush.mask_texture_slot
 
         if self.is_popover:
             row = layout.row(align=True)
@@ -725,31 +681,6 @@ class DisplayPanel(BrushPanel):
             brush, "use_cursor_overlay", text="", toggle=True,
             icon='HIDE_OFF' if brush.use_cursor_overlay else 'HIDE_ON',
         )
-
-        # TODO: These settings are a mess. Both `has_overlay` and the following two blocks should read the
-        # appropriate texture depending on the mode, see `BKE_brush_mask_texture_get` vs `BKE_brush_color_texture_get`
-        texture_overlay_settings_active = brush.brush_capabilities.has_overlay and settings.show_brush
-        if mode in {'PAINT_2D', 'PAINT_TEXTURE', 'PAINT_VERTEX', 'SCULPT'}:
-            row = col.row(align=True)
-            row.active = texture_overlay_settings_active
-            row.prop(brush, "texture_overlay_alpha", text="Texture Opacity")
-            row.prop(brush, "use_primary_overlay_override", toggle=True, text="", icon='BRUSH_DATA')
-            if tex_slot.map_mode != 'STENCIL':
-                row.prop(
-                    brush, "use_primary_overlay", text="", toggle=True,
-                    icon='HIDE_OFF' if brush.use_primary_overlay else 'HIDE_ON',
-                )
-
-        if mode in {'PAINT_TEXTURE', 'PAINT_2D'}:
-            row = col.row(align=True)
-            row.active = texture_overlay_settings_active
-            row.prop(brush, "mask_overlay_alpha", text="Mask Texture Opacity")
-            row.prop(brush, "use_secondary_overlay_override", toggle=True, text="", icon='BRUSH_DATA')
-            if tex_slot_mask.map_mode != 'STENCIL':
-                row.prop(
-                    brush, "use_secondary_overlay", text="", toggle=True,
-                    icon='HIDE_OFF' if brush.use_secondary_overlay else 'HIDE_ON',
-                )
 
 
 class VIEW3D_MT_tools_projectpaint_clone(Menu):
@@ -1528,88 +1459,6 @@ def draw_color_settings(context, layout, brush, color_type=False):
             col.prop(brush, "gradient_stroke_mode", text="Gradient Mapping")
             if brush.gradient_stroke_mode in {'SPACING_REPEAT', 'SPACING_CLAMP'}:
                 col.prop(brush, "grad_spacing")
-
-
-# Used in both the View3D toolbar and texture properties
-def brush_texture_settings(layout, brush, sculpt):
-    tex_slot = brush.texture_slot
-
-    layout.use_property_split = True
-    layout.use_property_decorate = False
-
-    # map_mode
-    layout.prop(tex_slot, "map_mode", text="Mapping")
-
-    layout.separator()
-
-    if tex_slot.map_mode == 'STENCIL':
-        if brush.texture and brush.texture.type == 'IMAGE':
-            layout.operator("brush.stencil_fit_image_aspect").mask = False
-        layout.operator("brush.stencil_reset_transform").mask = False
-
-    # angle and texture_angle_source
-    if tex_slot.has_texture_angle:
-        col = layout.column()
-        col.prop(tex_slot, "angle", text="Angle")
-        if tex_slot.has_texture_angle_source:
-            col.prop(tex_slot, "use_rake", text="Rake")
-
-            if brush.brush_capabilities.has_random_texture_angle and tex_slot.has_random_texture_angle:
-                if sculpt:
-                    if brush.sculpt_capabilities.has_random_texture_angle:
-                        col.prop(tex_slot, "use_random", text="Random")
-                        if tex_slot.use_random:
-                            col.prop(tex_slot, "random_angle", text="Random Angle")
-                else:
-                    col.prop(tex_slot, "use_random", text="Random")
-                    if tex_slot.use_random:
-                        col.prop(tex_slot, "random_angle", text="Random Angle")
-
-    # scale and offset
-    layout.prop(tex_slot, "offset")
-    layout.prop(tex_slot, "scale")
-
-    if sculpt:
-        # texture_sample_bias
-        layout.prop(brush, "texture_sample_bias", slider=True, text="Sample Bias")
-
-        if brush.sculpt_brush_type == 'DRAW':
-            col = layout.column()
-            col.active = tex_slot.map_mode == 'AREA_PLANE'
-            col.prop(brush, "use_color_as_displacement", text="Vector Displacement")
-
-
-def brush_mask_texture_settings(layout, brush):
-    mask_tex_slot = brush.mask_texture_slot
-
-    layout.use_property_split = True
-    layout.use_property_decorate = False
-
-    # map_mode
-    layout.row().prop(mask_tex_slot, "mask_map_mode", text="Mask Mapping")
-
-    if mask_tex_slot.map_mode == 'STENCIL':
-        if brush.mask_texture and brush.mask_texture.type == 'IMAGE':
-            layout.operator("brush.stencil_fit_image_aspect").mask = True
-        layout.operator("brush.stencil_reset_transform").mask = True
-
-    col = layout.column()
-    col.prop(brush, "use_pressure_masking", text="Pressure Masking")
-    # angle and texture_angle_source
-    if mask_tex_slot.has_texture_angle:
-        col = layout.column()
-        col.prop(mask_tex_slot, "angle", text="Angle")
-        if mask_tex_slot.has_texture_angle_source:
-            col.prop(mask_tex_slot, "use_rake", text="Rake")
-
-            if brush.brush_capabilities.has_random_texture_angle and mask_tex_slot.has_random_texture_angle:
-                col.prop(mask_tex_slot, "use_random", text="Random")
-                if mask_tex_slot.use_random:
-                    col.prop(mask_tex_slot, "random_angle", text="Random Angle")
-
-    # scale and offset
-    col.prop(mask_tex_slot, "offset")
-    col.prop(mask_tex_slot, "scale")
 
 
 def brush_basic_texpaint_settings(layout, context, brush, *, compact=False):

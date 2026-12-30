@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cstdio> /* IWYU pragma: keep. Include header using off_t before poisoning it below. */
+#include <array>
 #include <optional>
 
 #ifdef WIN32
@@ -19,6 +20,7 @@
 #include "BLI_enum_flags.hh"
 #include "BLI_fileops.h"
 #include "BLI_filereader.h"
+#include "BLI_function_ref.hh"
 #include "BLI_map.hh"
 
 #include "DNA_sdna_types.h"
@@ -228,6 +230,31 @@ void blo_split_main(Main *bmain, bool do_split_packed_ids = true);
  * back into that 'main' main.
  */
 void blo_join_main(Main *bmain);
+
+/* -------------------------------------------------------------------- */
+/** \name Data-Block Types that Blended doesn't have (`readfile_legacy_import.cc`)
+ * \{ */
+
+/** Lattices, masks and light probes are read, all other types without #IDTypeInfo are left out. */
+bool blo_legacy_import_is_read(short id_code);
+/** Where these are kept while a file is read. #BKE_main_lists_get doesn't have them. */
+std::array<ListBaseT<ID> *, 3> blo_legacy_import_lists(Main &bmain);
+/** \param id_name: With the two letters of the type. */
+void blo_legacy_import_left_out(BlendFileReadReport *reports, const char *id_name, const Library *lib);
+void blo_legacy_import_animation_left_out(BlendFileReadReport *reports, const ID &id);
+/**
+ * Move what was read to where it lives in Blended, and free the rest. To be called after linking.
+ * \param forget: Called for each data-block before it's freed.
+ */
+void blo_legacy_import_convert(Main *bmain,
+                               BlendFileReadReport *reports,
+                               FunctionRef<void(const ID *id)> forget);
+/** Into the text "Blended Import Manifest", when a file is opened. */
+void blo_legacy_import_write_list(Main *bmain, BlendFileReadReport *reports);
+/** As a message, when something is linked or appended into the open project. */
+void blo_legacy_import_report(BlendFileReadReport *reports);
+
+/** \} */
 
 BlendFileData *blo_read_file_internal(FileData *fd, const char *filepath) ATTR_NONNULL(1, 2);
 

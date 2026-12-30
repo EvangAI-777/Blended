@@ -22,6 +22,7 @@ hardware (docs/runtime-audit.md, Category D). None of them needs a build:
   build 104 compile (Scar 24).
 - The Codex Standard in `CLAUDE.md`: all steps are there, with the same words as in Fun-Innovation and
   Possibility. It reads only this repository's own copy: every repository works on its own.
+- Modifiers with code of their own for saving: they have to write themselves (Scar 29).
 - The version, and every place that repeats it (`tools/blended_version.py`). In December 2026 one line in
   BLENDED.md still said 0.7.0.
 
@@ -58,11 +59,11 @@ REMOVED_DATA_LISTS = (
     "metaballs", "paint_curves", "palettes", "particles", "speakers", "textures", "workspaces",
 )
 
-# Operators that are gone with those types. `texture.new` is gone too, but the texture
-# fields still name it: docs/runtime-audit.md, known gaps.
+# Operators that are gone with those types.
 REMOVED_OPERATORS = (
     r"mball\.(?!blend\b)\w+", r"paintcurve\.\w+", r"cachefile\.\w+", r"nla\.soundclip_add", r"object\.metaball_add",
-    r"object\.speaker_add", r"object\.particle_system_(?:add|remove)", r"particle\.particle_system_remove_all",
+    r"object\.speaker_add", r"texture\.new",
+    r"object\.particle_system_(?:add|remove)", r"particle\.particle_system_remove_all",
 )
 
 SOURCE_EXTENSIONS = (".c", ".cc", ".cpp", ".h", ".hh")
@@ -155,6 +156,7 @@ def check_removed_rna_types():
 
 def check_removed_operators():
     pattern = re.compile(r"(?:bpy\.ops\.|[\"'])(" + "|".join(REMOVED_OPERATORS) + r")\b")
+    in_source = re.compile(r"\"(" + "|".join(REMOVED_OPERATORS) + r")\"")
     errors = []
     for subdir in PYTHON_DIRS + ("tests", "tools"):
         for path in walk(subdir, (".py",)):
@@ -168,6 +170,12 @@ def check_removed_operators():
             for match in pattern.finditer(text):
                 errors.append("{}:{}: {} no longer exists (removed with its ID type)".format(
                     rel(path), line_of(text, match.start()), match.group(1)))
+    # Buttons in C++ name them as text
+    for path in walk("source/blender", (".cc", ".hh")):
+        text = read(path)
+        for match in in_source.finditer(text):
+            errors.append("{}:{}: {} no longer exists (removed with its ID type)".format(
+                rel(path), line_of(text, match.start()), match.group(1)))
     return errors
 
 
@@ -207,6 +215,21 @@ def check_listbase_foreach():
 CODEX_STANDARD_FINGERPRINT = "c1e1f4bc3b26ca3b"
 
 
+def check_modifiers_write_themselves():
+    """A modifier with its own `blend_write` has to write its own struct in there, nobody else does (Scar 29)."""
+    errors = []
+    for path in walk("source/blender/modifiers/intern", (".cc",)):
+        text = read(path)
+        if "static void blend_write(" not in text:
+            continue
+        start = text.index("static void blend_write(")
+        body = text[start:text.index("\n}\n", start)]
+        if not re.search(r"write_struct(?:_at_address)?(?:<\w+>)?\(\s*\w*md\s*[,)]", body):
+            errors.append("{}:{}: blend_write doesn't write the modifier itself, so saving loses it".format(
+                rel(path), line_of(text, start)))
+    return errors
+
+
 def check_codex_standard():
     text = read(os.path.join(ROOT, "CLAUDE.md"))
     start, end = "<!-- codex-standard:start", "<!-- codex-standard:end -->"
@@ -242,6 +265,7 @@ CHECKS = (
     ("Removed operators", check_removed_operators),
     ("Removed bpy.data lists", check_removed_data_lists),
     ("LISTBASE_FOREACH outside listbase.cc", check_listbase_foreach),
+    ("Modifiers write themselves", check_modifiers_write_themselves),
     ("Codex Standard in CLAUDE.md", check_codex_standard),
     ("Versions", blended_version.check),
 )

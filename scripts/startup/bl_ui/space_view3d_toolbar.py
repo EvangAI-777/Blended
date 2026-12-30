@@ -18,14 +18,11 @@ from bl_ui.properties_paint_common import (
     UnifiedPaintPanel,
     BrushSelectPanel,
     ClonePanel,
-    TextureMaskPanel,
     ColorPalettePanel,
     StrokePanel,
     SmoothStrokePanel,
     FalloffPanel,
     DisplayPanel,
-    brush_texture_settings,
-    brush_mask_texture_settings,
     brush_settings,
     brush_settings_advanced,
     draw_color_settings,
@@ -763,64 +760,6 @@ class VIEW3D_PT_tools_brush_display(Panel, View3DPaintBrushPanel, DisplayPanel):
     bl_label = "Cursor"
     bl_options = {'DEFAULT_CLOSED'}
     bl_ui_units_x = 15
-
-
-class VIEW3D_PT_tools_brush_texture(Panel, View3DPaintPanel):
-    bl_context = ".paint_common"
-    bl_parent_id = "VIEW3D_PT_tools_brush_settings"
-    bl_label = "Texture"
-    bl_options = {'DEFAULT_CLOSED'}
-    bl_ui_units_x = 13
-
-    @classmethod
-    def poll(cls, context):
-        if (
-                (settings := cls.paint_settings(context)) and
-                (brush := settings.brush)
-        ):
-            if context.sculpt_object or context.vertex_paint_object:
-                return True
-            elif context.image_paint_object:
-                return (brush.image_brush_type == 'DRAW')
-        return False
-
-    def draw(self, context):
-        layout = self.layout
-
-        settings = self.paint_settings(context)
-        brush = settings.brush
-        tex_slot = brush.texture_slot
-
-        col = layout.column()
-        col.template_ID_preview(tex_slot, "texture", new="texture.new", rows=3, cols=8)
-
-        brush_texture_settings(col, brush, context.sculpt_object)
-
-
-class VIEW3D_PT_tools_mask_texture(Panel, View3DPaintPanel, TextureMaskPanel):
-    bl_category = "Tool"
-    bl_context = ".imagepaint"  # dot on purpose (access from topbar)
-    bl_parent_id = "VIEW3D_PT_tools_brush_settings"
-    bl_label = "Texture Mask"
-    bl_options = {'DEFAULT_CLOSED'}
-    bl_ui_units_x = 13
-
-    @classmethod
-    def poll(cls, context):
-        settings = cls.paint_settings(context)
-        return (settings and settings.brush and context.image_paint_object)
-
-    def draw(self, context):
-        layout = self.layout
-
-        brush = context.tool_settings.image_paint.brush
-
-        col = layout.column()
-        mask_tex_slot = brush.mask_texture_slot
-
-        col.template_ID_preview(mask_tex_slot, "texture", new="texture.new", rows=3, cols=8)
-
-        brush_mask_texture_settings(col, brush)
 
 
 class VIEW3D_PT_tools_brush_stroke(Panel, View3DPaintPanel, StrokePanel):
@@ -2344,8 +2283,6 @@ classes = (
     VIEW3D_PT_tools_brush_clone,
     TEXTURE_UL_texpaintslots,
     VIEW3D_MT_tools_projectpaint_uvlayer,
-    VIEW3D_PT_tools_brush_texture,
-    VIEW3D_PT_tools_mask_texture,
     VIEW3D_PT_tools_brush_stroke,
     VIEW3D_PT_tools_brush_stroke_smooth_stroke,
     VIEW3D_PT_tools_brush_falloff,

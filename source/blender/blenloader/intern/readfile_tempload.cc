@@ -23,7 +23,7 @@ TempLibraryContext *BLO_library_temp_load_id(Main *real_main,
                                              const char *idname,
                                              ReportList *reports)
 {
-  TempLibraryContext *temp_lib_ctx = MEM_new_zeroed<TempLibraryContext>(__func__);
+  TempLibraryContext *temp_lib_ctx = MEM_new<TempLibraryContext>(__func__);
   temp_lib_ctx->bmain_base = BKE_main_new();
   temp_lib_ctx->bf_reports.reports = reports;
 

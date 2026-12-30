@@ -449,6 +449,22 @@ For each hit, identify which `if(WIN32)` / `elseif(APPLE)` / `elseif(UNIX)` bloc
 
 **The rule:** it's in the Codex Standard in [`CLAUDE.md`](../CLAUDE.md#the-codex-standard), step 0, "Pausing or running low: save first". And when a mistake costs Charles something, the record says plainly what happened, without jokes, and says what he did to put it right.
 
+### Scar 29: The Import Had Never Opened a File From Blender
+
+| When | Impact | Root cause | Rule |
+|------|--------|------------|------|
+| 0.7.0 to 1.0.0-dev, found 2026-12-30 | Files from Blender with a lattice modifier crashed on opening; nothing that was left out was ever named; a lattice modifier was gone after saving, with every modifier after it, and a mask in the compositor was empty | The import and the saving compiled and passed CI, and were called finished. Nobody had opened a file that a real Blender wrote, or saved a lattice modifier and opened the project again | Something that reads or writes files is finished when a real file went through it, there and back |
+
+**What happened:** 0.9.0 delivered the `.blend` import, "CI-complete", "Third first-try on the project". Its conversions looked at the file's version, and files from Blender 5.2.0 have a higher one than Blended, so all of them were skipped. Its list of what gets left out counted data that the reader never reads, so the list was never written. With 24 files from a real Blender, 7 were right.
+
+**How it was found:** Charles asked about the "New" button of a texture field. Checking what happens to the textures of an old file meant opening a file from Blender, and the list wasn't there.
+
+**What the test found on top of that:** it compares every deformed point with Blender's, and opens the saved file again. The first run was right on opening and wrong on opening again. `MOD_lattice.cc` has its own `blend_write`, and with one of those nobody else writes the modifier. It wrote the lattice and not the modifier. That had been so since 0.7.0, when the lattice moved into the modifier.
+
+**And once more, by asking for the same kind of bug:** lattices weren't the only thing that had moved. The mask went into the compositor node in 0.7.0, too. The test only looked whether the node was there. Rendered, the mask covered 19% of the picture, as in Blender, and after saving and opening again it covered nothing: its layers were written, and the mask that lists them wasn't. The test compares the rendered masks now.
+
+**The rule:** a reader is tried with files that the other program wrote, and a writer by opening what it wrote. `tests/python/blended_import_test.py` does both for the import (198 rows), the smoke test saves and reopens a lattice modifier in every Windows build, and `tools/check_blended.py` looks at every modifier with a `blend_write` of its own.
+
 ## Working with Claude Code Efficiently
 
 ### Session Discipline: Always Run a Todo List

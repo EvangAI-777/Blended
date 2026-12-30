@@ -1084,6 +1084,11 @@ static void object_blend_read_after_liblink(BlendLibReader *reader, ID *id)
     /* NOTE: This case is not expected to happen anymore, since in when a linked ID disappears, an
      * empty placeholder is created for it by readfile code. Only some serious corruption of data
      * should be able to trigger this code nowadays. */
+    /* NOTE: In Blended it does happen, for texts, curves and everything else that a file from
+     * Blender can have and Blended doesn't. */
+    if (!BLO_read_lib_is_undo(reader)) {
+      BLO_import_object_emptied(reports, *ob, ob->type);
+    }
 
     ob->type = OB_EMPTY;
 

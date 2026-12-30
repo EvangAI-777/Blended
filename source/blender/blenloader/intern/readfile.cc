@@ -39,7 +39,10 @@
 #include "DNA_fileglobal_types.h"
 #include "DNA_genfile.h"
 #include "DNA_key_types.h"
+#include "DNA_lattice_types.h"
 #include "DNA_layer_types.h"
+#include "DNA_lightprobe_types.h"
+#include "DNA_mask_types.h"
 #include "DNA_node_types.h"
 #include "DNA_packedFile_types.h"
 #include "DNA_screen_types.h"
@@ -354,14 +357,23 @@ static void oldnewmap_free(OldNewMap *onm)
 /** \name Helper Functions
  * \{ */
 
+/** All lists that a file is read into, in the same order for every Main. */
+static Vector<ListBaseT<ID> *> readfile_main_lists_get(Main &bmain)
+{
+  Vector<ListBaseT<ID> *> lists;
+  lists.extend(Span<ListBaseT<ID> *>(BKE_main_lists_get(bmain)));
+  lists.extend(Span<ListBaseT<ID> *>(blo_legacy_import_lists(bmain)));
+  return lists;
+}
+
 static void add_main_to_main(Main *mainvar, Main *from)
 {
   if (from->is_read_invalid) {
     mainvar->is_read_invalid = true;
   }
 
-  MainListsArray lbarray = BKE_main_lists_get(*mainvar);
-  MainListsArray fromarray = BKE_main_lists_get(*from);
+  Vector<ListBaseT<ID> *> lbarray = readfile_main_lists_get(*mainvar);
+  Vector<ListBaseT<ID> *> fromarray = readfile_main_lists_get(*from);
   int a = fromarray.size();
   while (a--) {
     BLI_movelisttolist(lbarray[a], fromarray[a]);
@@ -1502,6 +1514,19 @@ static void change_link_placeholder_to_real_ID_pointer_fd(FileData *fd,
       if (newp) {
         entry.nr = GS(((ID *)newp)->name);
       }
+    }
+  }
+}
+
+/** The data-block is about to be freed. */
+static void change_ID_pointer_to_null(FileData *fd, const ID *id)
+{
+  if (fd->libmap == nullptr) {
+    return;
+  }
+  for (NewAddress &entry : fd->libmap->map.values()) {
+    if (entry.newp == id) {
+      entry.newp = nullptr;
     }
   }
 }
@@ -3565,6 +3590,97 @@ static BHead *read_libblock(FileData *fd,
   return bhead;
 }
 
+/** The type of the data-block, also for a reference to one in a library. */
+static short blo_bhead_id_code(FileData *fd, const BHead *bhead)
+{
+  if (bhead->code != ID_LINK_PLACEHOLDER) {
+    return short(bhead->code & 0xFFFF);
+  }
+  const char *id_name = blo_bhead_id_name(fd, bhead);
+  return id_name ? GS(id_name) : 0;
+}
+
+/**
+ * Read a lattice, mask or light probe. Blended has no #IDTypeInfo for them, so they can't go
+ * through #read_libblock. They only stay until #blo_legacy_import_convert.
+ */
+static BHead *read_legacy_libblock(FileData *fd,
+                                   Main *main,
+                                   BHead *bhead,
+                                   const int id_tag,
+                                   ID_Readfile_Data::Tags id_read_tags,
+                                   ID **r_id)
+{
+  const char *blockname = "Data for import";
+  ID *id = read_id_struct(fd, bhead, blockname, INDEX_ID_NULL);
+  if (id == nullptr) {
+    if (r_id) {
+      *r_id = nullptr;
+    }
+    return blo_bhead_next(fd, bhead);
+  }
+  BLI_addtail(which_libbase(main, GS(id->name)), id);
+  oldnewmap_lib_insert(fd, bhead->old, id, bhead->code);
+
+  /* None of these are kept, and what's in the file are the addresses from back then. */
+  id->newid = nullptr;
+  id->orig_id = nullptr;
+  id->py_instance = nullptr;
+  id->asset_data = nullptr;
+  id->properties = nullptr;
+  id->system_properties = nullptr;
+  id->override_library = nullptr;
+  id->library_weak_reference = nullptr;
+  id->runtime = nullptr;
+  id->lib = main->curlib;
+  id->us = 0;
+  id->icon_id = 0;
+  id->recalc = 0;
+  id->flag = 0;
+  id->tag = id_tag | ID_TAG_NEW;
+  id_read_tags.needs_linking = true;
+  BKE_libblock_runtime_ensure(*id);
+  BLO_readfile_id_runtime_tags_for_write(*id) = id_read_tags;
+
+  bhead = read_data_into_datamap(fd, bhead, blockname, INDEX_ID_NULL);
+  BlendDataReader reader = {fd};
+  reader.shared_data_by_stored_address.clear();
+  AnimData **adt = nullptr;
+  switch (int(GS(id->name))) {
+    case ID_LT:
+      adt = &id_cast<Lattice *>(id)->adt;
+      break;
+    case ID_MSK:
+      adt = &id_cast<Mask *>(id)->adt;
+      break;
+    case ID_LP:
+      adt = &id_cast<LightProbe *>(id)->adt;
+      break;
+    default:
+      BLI_assert_unreachable();
+  }
+  if (*adt) {
+    blo_legacy_import_animation_left_out(fd->reports, *id);
+    *adt = nullptr;
+  }
+  if (GS(id->name) == ID_LT) {
+    Lattice *lattice = id_cast<Lattice *>(id);
+    Key *key = lattice->key;
+    BKE_lattice_read_modifier(&reader, lattice);
+    /* Still the address in the file. It gets linked, so that the key is known as its key. */
+    lattice->key = key;
+  }
+  else if (GS(id->name) == ID_MSK) {
+    BKE_mask_read_layers(&reader, id_cast<Mask *>(id));
+  }
+  oldnewmap_clear(fd->datamap);
+
+  if (r_id) {
+    *r_id = id;
+  }
+  return bhead;
+}
+
 /** \} */
 
 /* -------------------------------------------------------------------- */
@@ -3932,6 +4048,20 @@ static void lib_link_all(FileData *fd, Main *bmain)
   }
   FOREACH_MAIN_ID_END;
 
+  for (ListBaseT<ID> *list : blo_legacy_import_lists(*bmain)) {
+    for (ID &id : *list) {
+      if (BLO_readfile_id_runtime_tags(id).needs_linking) {
+        BKE_library_foreach_ID_link(bmain,
+                                    &id,
+                                    lib_link_cb,
+                                    &reader,
+                                    IDWALK_NO_ORIG_POINTERS_ACCESS |
+                                        IDWALK_DO_DEPRECATED_POINTERS);
+        BLO_readfile_id_runtime_tags_for_write(id).needs_linking = false;
+      }
+    }
+  }
+
   /* Cleanup `ID.orig_id`, this is now reserved for depsgraph/copy-on-eval usage only. */
   FOREACH_MAIN_ID_BEGIN (bmain, id) {
     id->orig_id = nullptr;
@@ -3946,6 +4076,21 @@ static void lib_link_all(FileData *fd, Main *bmain)
   }
   FOREACH_MAIN_ID_END;
 #endif
+}
+
+/** Everything that was read is linked and in one Main: import what Blended has no type for. */
+static void import_legacy_ids(FileData *fd, Main *bmain)
+{
+  BLI_assert((fd->flags & FD_FLAGS_IS_MEMFILE) == 0);
+  blo_legacy_import_convert(bmain, fd->reports, [&](const ID *id) {
+    /* What comes later still looks up addresses from the file. */
+    change_ID_pointer_to_null(fd, id);
+    for (Library &lib : bmain->libraries) {
+      if (lib.runtime->filedata && lib.runtime->filedata != fd) {
+        change_ID_pointer_to_null(lib.runtime->filedata, id);
+      }
+    }
+  });
 }
 
 /**
@@ -4007,27 +4152,6 @@ static void after_liblink_merged_bmain_process(Main *bmain,
    * This resolves the Category C memory leak for repeated file loads. */
   BKE_palette_drain_from_bmain(bmain);
 
-  /* Drain the Scar 2 bmain->lightprobes listbase. LightProbe data now lives in Light objects
-   * with LA_PROBE_* type; the versioning pass (502.26) converts all OB_LIGHTPROBE objects to
-   * OB_LAMP before this drain runs. */
-  BKE_lightprobe_drain_from_bmain(bmain);
-
-  /* Drain the Scar 2 bmain->masks listbase. Mask data now lives in per-node storage inside
-   * CMP_NODE_MASK compositor nodes; the versioning pass (502.27) migrates all mask data and
-   * nullifies sequencer references before this drain runs. */
-  BKE_mask_drain_from_bmain(bmain);
-
-  /* Drain the Scar 2 bmain->lattices listbase only for pre-502.29 files. For those files, the
-   * versioning pass (502.29) has already converted OB_LATTICE→OB_EMPTY and deep-copied Lattice
-   * geometry into each LatticeModifierData, so ob->data is null before we free the blocks.
-   * For 502.29+ files, OB_LATTICE objects created at runtime (Add > Lattice) still hold live
-   * ob->data pointers into bmain->lattices — draining unconditionally would leave them dangling.
-   * The Scar 2 Category C leak (bmain->lattices accumulating across file loads) applies to
-   * post-502.29 files until OB_LATTICE is fully retired. */
-  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 502, 29)) {
-    BKE_lattice_drain_from_bmain(bmain);
-  }
-
   /* Drain transient brushes from the Scar 2 bmain->brushes listbase. Brushes without
    * BRUSH_PROJECT_LOCAL in flag2 are default/transient — paint modes recreate them on demand.
    * Brushes with the flag are project-local user customizations and are preserved.
@@ -4035,37 +4159,8 @@ static void after_liblink_merged_bmain_process(Main *bmain,
    * existing brushes, so no brushes are drained from those files. */
   BKE_brush_drain_transient(bmain);
 
-  /* Dropped-data manifest (0.9.0): count legacy fossil data and write a Text block so the user
-   * knows what was dropped when importing a .blend file. Only written when there is something to
-   * report. All four Scar 2 listbases (LS, PA, TE, CU) are drained by BKE_main_clear (Layer 2)
-   * after all scenes/view layers are freed — countable here, none drained here. */
-  {
-    const int ls_count = BLI_listbase_count(&bmain->linestyles);
-    const int pa_count = BLI_listbase_count(&bmain->particles);
-    const int te_count = BLI_listbase_count(&bmain->textures);
-    const int mb_count = reports ? reports->count.mball_converted : 0;
-    if (ls_count > 0 || pa_count > 0 || te_count > 0 || mb_count > 0) {
-      Text *manifest = BKE_text_add(bmain, "Blended Import Manifest");
-      char line[256];
-      if (mb_count > 0) {
-        SNPRINTF(line, "%d MetaBall object(s) converted to Empty\n", mb_count);
-        BKE_text_write(manifest, line, strlen(line));
-      }
-      if (pa_count > 0) {
-        SNPRINTF(line, "%d ParticleSettings datablock(s) dropped\n", pa_count);
-        BKE_text_write(manifest, line, strlen(line));
-      }
-      if (te_count > 0) {
-        SNPRINTF(line, "%d Texture (Blender Internal) datablock(s) dropped\n", te_count);
-        BKE_text_write(manifest, line, strlen(line));
-      }
-      if (ls_count > 0) {
-        SNPRINTF(line, "%d FreestyleLineStyle datablock(s) dropped\n", ls_count);
-        BKE_text_write(manifest, line, strlen(line));
-      }
-    }
-  }
-
+  /* The list of what Blended left out, kept elsewhere or changed. */
+  blo_legacy_import_write_list(bmain, reports);
 }
 
 /** \} */
@@ -4364,6 +4459,15 @@ BlendFileData *blo_read_file_internal(FileData *fd, const char *filepath)
          * definition. So we can use the entry at the end of `fd->bmain->split_mains`, typically
          * the one last added in #direct_link_library. */
         bmain_to_read_into = (*fd->bmain->split_mains)[fd->bmain->split_mains->size() - 1];
+        if (const short id_code = blo_bhead_id_code(fd, bhead);
+            !is_undo && !BKE_idtype_idcode_is_valid(id_code) && !blo_legacy_import_is_read(id_code))
+        {
+          blo_legacy_import_left_out(
+              fd->reports, blo_bhead_id_name(fd, bhead), bmain_to_read_into->curlib);
+          bmain_to_read_into = nullptr;
+          bhead = blo_bhead_next(fd, bhead);
+          break;
+        }
         placeholder_set_indirect_extern = true;
         break;
       case ID_LI:
@@ -4381,7 +4485,19 @@ BlendFileData *blo_read_file_internal(FileData *fd, const char *filepath)
         bhead = blo_bhead_next(fd, bhead);
         break;
       default: {
-        if ((fd->skip_flags & BLO_READ_SKIP_DATA) != 0 || !blo_bhead_is_id_valid_type(bhead)) {
+        if ((fd->skip_flags & BLO_READ_SKIP_DATA) != 0) {
+          bhead = blo_bhead_next(fd, bhead);
+          break;
+        }
+        if (!blo_bhead_is_id_valid_type(bhead)) {
+          if (!is_undo && blo_bhead_is_id(bhead)) {
+            Main *main = (*fd->bmain->split_mains)[fd->bmain->split_mains->size() - 1];
+            if (blo_legacy_import_is_read(bhead->code)) {
+              bhead = read_legacy_libblock(fd, main, bhead, 0, {}, nullptr);
+              break;
+            }
+            blo_legacy_import_left_out(fd->reports, blo_bhead_id_name(fd, bhead), main->curlib);
+          }
           bhead = blo_bhead_next(fd, bhead);
           break;
         }
@@ -4508,6 +4624,9 @@ BlendFileData *blo_read_file_internal(FileData *fd, const char *filepath)
     blo_join_main(bfd->main);
 
     lib_link_all(fd, bfd->main);
+    if (!is_undo) {
+      import_legacy_ids(fd, bfd->main);
+    }
     after_liblink_merged_bmain_process(bfd->main, fd->reports, is_undo, false);
 
     if (is_undo) {
@@ -5063,6 +5182,17 @@ static void read_id_in_lib(FileData *fd,
   }
 }
 
+/** What was read of a type that isn't in #Main.id_map, see #read_legacy_libblock. */
+static ID *find_legacy_id(Main &bmain, const char *id_name)
+{
+  for (ID &id : *which_libbase(&bmain, GS(id_name))) {
+    if (id.runtime && id.runtime->readfile_data && STREQ(id.name, id_name)) {
+      return &id;
+    }
+  }
+  return nullptr;
+}
+
 static void expand_doit_library(void *fdhandle,
                                 std::queue<ID *> &ids_to_expand,
                                 Main *mainvar,
@@ -5082,7 +5212,12 @@ static void expand_doit_library(void *fdhandle,
   if (bhead->code == ID_SCRN || bhead->code == ID_SCR_LEGACY) {
     return;
   }
-  if (!blo_bhead_is_id_valid_type(bhead)) {
+  const short id_code = blo_bhead_id_code(fd, bhead);
+  const bool is_legacy = !BKE_idtype_idcode_is_valid(id_code) && blo_legacy_import_is_read(id_code);
+  if (!BKE_idtype_idcode_is_valid(id_code) && !is_legacy) {
+    if (blo_bhead_is_id(bhead)) {
+      blo_legacy_import_left_out(fd->reports, blo_bhead_id_name(fd, bhead), mainvar->curlib);
+    }
     return;
   }
   const char *id_name = blo_bhead_id_name(fd, bhead);
@@ -5127,7 +5262,13 @@ static void expand_doit_library(void *fdhandle,
 
     /* Placeholders never need expanding, as they are a mere reference to ID from another
      * library/blendfile. */
-    read_id_in_lib(fd, ids_to_expand, libmain, mainvar->curlib, bhead, nullptr, {});
+    read_id_in_lib(fd,
+                   ids_to_expand,
+                   libmain,
+                   mainvar->curlib,
+                   bhead,
+                   is_legacy ? find_legacy_id(*libmain, id_name) : nullptr,
+                   {});
   }
   else if (is_packed_id) {
     /* Packed data-block from another library. */
@@ -5174,6 +5315,20 @@ static void expand_doit_library(void *fdhandle,
     /* Data-block in same library. */
     ID_Readfile_Data::Tags id_read_tags{};
     id_read_tags.needs_expanding = true;
+    if (is_legacy) {
+      ID *id = find_legacy_id(*mainvar, id_name);
+      if (id) {
+        oldnewmap_lib_insert(fd, bhead->old, id, bhead->code);
+      }
+      else {
+        read_legacy_libblock(
+            fd, mainvar, bhead, fd->id_tag_extra | ID_TAG_INDIRECT, id_read_tags, &id);
+        if (id) {
+          ids_to_expand.push(id);
+        }
+      }
+      return;
+    }
     read_id_in_lib(fd, ids_to_expand, mainvar, nullptr, bhead, nullptr, id_read_tags);
   }
 }
@@ -5433,8 +5588,8 @@ static void split_main_newid(Main *mainptr, Main *main_newid)
   main_newid->curlib = mainptr->curlib;
   main_newid->colorspace = mainptr->colorspace;
 
-  MainListsArray lbarray = BKE_main_lists_get(*mainptr);
-  MainListsArray lbarray_newid = BKE_main_lists_get(*main_newid);
+  Vector<ListBaseT<ID> *> lbarray = readfile_main_lists_get(*mainptr);
+  Vector<ListBaseT<ID> *> lbarray_newid = readfile_main_lists_get(*main_newid);
   int i = lbarray.size();
   while (i--) {
     BLI_listbase_clear(lbarray_newid[i]);
@@ -5485,6 +5640,8 @@ static void library_link_end(Main *mainl, FileData **fd, const int flag, ReportL
   }
 
   lib_link_all(*fd, mainvar);
+  import_legacy_ids(*fd, mainvar);
+  blo_legacy_import_report((*fd)->reports);
   if ((flag & BLO_LIBLINK_COLLECTION_NO_HIERARCHY_REBUILD) == 0) {
     after_liblink_merged_bmain_process(mainvar, (*fd)->reports, false, true);
   }
@@ -5611,7 +5768,7 @@ void *BLO_library_read_struct(FileData *fd, BHead *bh, const char *blockname)
 
 static int has_linked_ids_to_read(Main *mainvar)
 {
-  MainListsArray lbarray = BKE_main_lists_get(*mainvar);
+  Vector<ListBaseT<ID> *> lbarray = readfile_main_lists_get(*mainvar);
   int a = lbarray.size();
   while (a--) {
     for (ID &id : *lbarray[a]) {
@@ -5681,11 +5838,31 @@ static void read_library_linked_id(
   }
 }
 
+/** The same as #read_library_linked_id, for a type that Blended only reads to import it. */
+static void read_legacy_linked_id(
+    FileData *basefd, FileData *fd, Main *mainvar, ID *id, ID **r_id)
+{
+  BLO_readfile_id_runtime_tags_for_write(*id).is_link_placeholder = false;
+  /* These types aren't in the map that #find_bhead_from_idname uses. */
+  for (BHead *bhead = fd ? blo_bhead_first(fd) : nullptr; bhead; bhead = blo_bhead_next(fd, bhead)) {
+    if (bhead->code == GS(id->name)) {
+      const char *name = blo_bhead_id_name(fd, bhead);
+      if (name && STREQ(name, id->name)) {
+        ID_Readfile_Data::Tags id_read_tags{};
+        id_read_tags.needs_expanding = true;
+        read_legacy_libblock(fd, mainvar, bhead, id->tag, id_read_tags, r_id);
+        return;
+      }
+    }
+  }
+  blo_legacy_import_left_out(basefd->reports, id->name, mainvar->curlib);
+}
+
 static void read_library_linked_ids(FileData *basefd, FileData *fd, Main *mainvar)
 {
   Map<std::string, ID *> loaded_ids;
 
-  MainListsArray lbarray = BKE_main_lists_get(*mainvar);
+  Vector<ListBaseT<ID> *> lbarray = readfile_main_lists_get(*mainvar);
   int a = lbarray.size();
   while (a--) {
     ID *id = static_cast<ID *>(lbarray[a]->first);
@@ -5696,7 +5873,8 @@ static void read_library_linked_ids(FileData *basefd, FileData *fd, Main *mainva
           !(id->flag & ID_FLAG_INDIRECT_WEAK_LINK))
       {
         BLI_remlink(lbarray[a], id);
-        if (mainvar->id_map != nullptr) {
+        const bool is_legacy = blo_legacy_import_is_read(GS(id->name));
+        if (mainvar->id_map != nullptr && !is_legacy) {
           BKE_main_idmap_remove_id(mainvar->id_map, id);
         }
 
@@ -5706,7 +5884,12 @@ static void read_library_linked_ids(FileData *basefd, FileData *fd, Main *mainva
          * we go back to a single linked data when loading the file. */
         ID *realid = loaded_ids.lookup_default(id->name, nullptr);
         if (!realid) {
-          read_library_linked_id(basefd, fd, mainvar, id, &realid);
+          if (is_legacy) {
+            read_legacy_linked_id(basefd, fd, mainvar, id, &realid);
+          }
+          else {
+            read_library_linked_id(basefd, fd, mainvar, id, &realid);
+          }
           loaded_ids.add_overwrite(id->name, realid);
         }
 
@@ -5754,7 +5937,7 @@ static void read_library_clear_weak_links(FileData *basefd, Main *mainvar)
 {
   /* Any remaining weak links at this point have been lost, silently drop
    * those by setting them to nullptr pointers. */
-  MainListsArray lbarray = BKE_main_lists_get(*mainvar);
+  Vector<ListBaseT<ID> *> lbarray = readfile_main_lists_get(*mainvar);
   int a = lbarray.size();
   while (a--) {
     ID *id = static_cast<ID *>(lbarray[a]->first);

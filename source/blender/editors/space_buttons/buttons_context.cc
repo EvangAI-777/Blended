@@ -426,76 +426,6 @@ static bool buttons_context_path_particle(ButsContextPath *path)
   return false;
 }
 
-static bool buttons_context_path_brush(const bContext *C, ButsContextPath *path)
-{
-  PointerRNA *ptr = &path->ptr[path->len - 1];
-
-  /* if we already have a (pinned) brush, we're done */
-  if (RNA_struct_is_a(ptr->type, RNA_Brush)) {
-    return true;
-  }
-  /* If we have a scene, use the tool-settings brushes. */
-  if (buttons_context_path_scene(path)) {
-    Scene *scene = static_cast<Scene *>(path->ptr[path->len - 1].data);
-
-    Brush *br = nullptr;
-    if (scene) {
-      const Main *bmain = CTX_data_main(C);
-      wmWindow *window = CTX_wm_window(C);
-      ViewLayer *view_layer = WM_window_get_active_view_layer(window);
-      br = BKE_paint_brush(BKE_paint_get_active(*bmain, scene, view_layer));
-    }
-
-    if (br) {
-      path->ptr[path->len] = RNA_id_pointer_create(reinterpret_cast<ID *>(br));
-      path->len++;
-
-      return true;
-    }
-  }
-
-  /* no path to a brush possible */
-  return false;
-}
-
-static bool buttons_context_path_texture(const bContext *C,
-                                         ButsContextPath *path,
-                                         ButsContextTexture *ct)
-{
-  PointerRNA *ptr = &path->ptr[path->len - 1];
-
-  if (!ct) {
-    return false;
-  }
-
-  /* if we already have a (pinned) texture, we're done */
-  if (RNA_struct_is_a(ptr->type, RNA_Texture)) {
-    return true;
-  }
-
-  if (!ct->user) {
-    return false;
-  }
-
-  ID *id = ct->user->id;
-
-  if (id) {
-    if (GS(id->name) == ID_BR) {
-      buttons_context_path_brush(C, path);
-    }
-    else if (GS(id->name) == ID_OB) {
-      buttons_context_path_object(path);
-    }
-  }
-
-  if (ct->texture) {
-    path->ptr[path->len] = RNA_id_pointer_create(&ct->texture->id);
-    path->len++;
-  }
-
-  return true;
-}
-
 static bool buttons_context_path_strip(ButsContextPath *path)
 {
   PointerRNA *ptr = &path->ptr[path->len - 1];
@@ -627,8 +557,8 @@ static bool buttons_context_path(
       found = buttons_context_path_material(path);
       break;
     case BCONTEXT_TEXTURE:
-      found = buttons_context_path_texture(
-          C, path, static_cast<ButsContextTexture *>(sbuts->texuser));
+      /* Blended has no textures. A layout from Blender can still have this tab open. */
+      found = false;
       break;
     case BCONTEXT_BONE:
       found = buttons_context_path_bone(path);

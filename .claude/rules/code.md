@@ -29,6 +29,8 @@ Run what applies. State in the PR what could not be checked in this container.
 - **2.5 YAML:** `python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" <file>`.
 - **2.6 The code questions.** Answer each that applies, yes or no:
   - Did I over-delete? A file with ID-system glue and runtime logic loses only the glue (Scar 1).
+    `python3 tools/list_removed.py` lists what left the interface and is still in Blended: run it
+    before the PR, and read every line. PR #265 took two settings of fluid flow fields along with the textures.
   - Does every deregistered ID type still avoid the generic ID APIs, and does `which_libbase`
     still route its listbase (Scars 2, 10; `.claude/rules/id-types.md`)?
   - For every new or rewritten `.cc`: is there an `#include` for each API I call

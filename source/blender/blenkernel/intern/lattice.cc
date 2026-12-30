@@ -753,7 +753,11 @@ Lattice *BKE_lattice_new_modifier(const char *name)
 
 Lattice *BKE_lattice_copy_modifier(const Lattice *lt_src)
 {
+  if (lt_src == nullptr) {
+    return nullptr;
+  }
   Lattice *lt_dst = MEM_dupalloc(lt_src);
+  BKE_libblock_clear_owned_data(lt_dst->id);
   lt_dst->def = static_cast<BPoint *>(MEM_dupalloc(lt_src->def));
   BKE_defgroup_copy_list(&lt_dst->vertex_group_names, &lt_src->vertex_group_names);
   if (lt_src->dvert) {

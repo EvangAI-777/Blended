@@ -168,21 +168,6 @@ static void node_buts_normal(ui::Layout &layout, bContext * /*C*/, PointerRNA *p
   layout.prop(&sockptr, "default_value", DEFAULT_FLAGS, "", ICON_NONE);
 }
 
-static void node_buts_texture(ui::Layout &layout, bContext *C, PointerRNA *ptr)
-{
-  bNode *node = static_cast<bNode *>(ptr->data);
-
-  short multi = (node->id && (id_cast<Tex *>(node->id))->use_nodes &&
-                 (node->type_legacy != TEX_NODE_TEXTURE));
-
-  template_id(&layout, C, ptr, "texture", "texture.new", nullptr, nullptr);
-
-  if (multi) {
-    /* Number Drawing not optimal here, better have a list. */
-    layout.prop(ptr, "node_output", DEFAULT_FLAGS, "", ICON_NONE);
-  }
-}
-
 static void node_buts_math(ui::Layout &layout, bContext * /*C*/, PointerRNA *ptr)
 {
   layout.prop(ptr, "operation", DEFAULT_FLAGS, "", ICON_NONE);
@@ -829,10 +814,6 @@ static void node_texture_set_butfunc(bke::bNodeType *ntype)
         ntype->draw_buttons = node_buts_time;
         break;
 
-      case TEX_NODE_TEXTURE:
-        ntype->draw_buttons = node_buts_texture;
-        break;
-
       case TEX_NODE_BRICKS:
         ntype->draw_buttons = node_texture_buts_bricks;
         break;
@@ -1430,15 +1411,8 @@ static void std_node_socket_draw(
       break;
     }
     case SOCK_TEXTURE: {
-      if (optional_label) {
-        template_id(layout, C, ptr, "default_value", "texture.new", nullptr, nullptr);
-      }
-      else {
-        /* 0.3 split ratio is inconsistent, but use it here because the "New" button is large. */
-        ui::Layout *row = &layout->split(0.3f, false);
-        row->label(label, ICON_NONE);
-        template_id(row, C, ptr, "default_value", "texture.new", nullptr, nullptr);
-      }
+      /* Blended has no textures, so there is nothing to choose. */
+      draw_node_socket_without_value(layout, sock, label_or_empty);
 
       break;
     }

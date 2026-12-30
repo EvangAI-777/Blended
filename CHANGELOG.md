@@ -321,6 +321,22 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Claude AI contributor (2026-12-30 — PR #264):** opened the Linux build and looked at the top bar, the About dialog, the splash and the title bar for the list. Scar 26 got a second round (icons), and `docs/wtf.md` a new note, `list.md`.
 
+**Opening files from Blender, and the rest of the textures (PR #265):** on 2026-12-30. It started with Charles's question about the "New" button of a texture field.
+
+- **Files from a real Blender open.** Lattices, masks and light probes come along into the modifier, the compositor node and a light, from a library too. A mesh with a lattice has every point where Blender has it. The new file is `readfile_legacy_import.cc`; it replaces the conversions 502.23, 24, 26, 27, 29 and 31, which followed addresses too early and were skipped for files from Blender itself
+- **Everything that's left out is named** in the text "Blended Import Manifest", with the objects that are Empties now and what's in another place. Until now that text was never written
+- **A lattice modifier is saved.** Since 0.7.0 it was gone after saving, and so was every modifier after it (Scar 29)
+- **A mask in the compositor is saved.** Since 0.7.0 it was empty after opening the project again, for the same kind of reason
+- **A scene from before Blender 4.5 with a mask node** isn't called corrupt any more, and the weights of a lattice with a vertex group are freed (that one is in Blender, too)
+- **The rest of the texture interface is gone:** the Texture tab, the texture parts of seven modifiers, brushes, particles, line styles, force fields and Dynamic Paint, and the Texture Node Editor. The settings of a fluid flow field went with it by mistake, and Codex noticed; they are back, with a check in the smoke test. So are two settings for the nodes of a Freestyle line style, which this build doesn't show
+- **`tools/list_removed.py`** is new: it lists what a change took out of the interface although Blended still has it. It's in the PR template and in the rules for code, to be run before the PR
+- **Appending and linking** only change what comes from the file, and leave the open project alone (also from Codex)
+- **Tests:** `blended_import_test.py` went from 24 files to 198 rows, with files from Blender 5.2.0 and 4.5.18, and compares, saves and opens them again. The smoke test has 93 checks (90 before), and `check_blended.py` has a new check for modifiers that forget to write themselves
+
+**Claude AI contributor (2026-12-30 — PR #265):** wrote the import and the test, took the texture interface out, and looked at the result in the open window on Linux. The build from before has 26 of the 198 rows right and crashes in 49. Not tried: Windows, files from before Blender 4.5, and big projects.
+
+**Codex AI contributor (2026-12-30 — PR #265):** three findings. The fluid flow settings and the append rule above were right. The third was about masks in older `.blended` files, and there can't be any: a Blended from before this PR dropped a drawn mask when it opened the file, and had no way to draw one.
+
 ---
 
 ## 0.9.0 — 2026-06-01 — CI-complete (build 101, commit `c8e87078`)
