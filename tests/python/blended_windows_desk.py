@@ -11,7 +11,6 @@ screen here: it takes over the mouse and the keyboard of the computer until the 
 """
 
 import ctypes
-import subprocess
 import time
 from ctypes import wintypes
 
@@ -167,8 +166,3 @@ def clear():
     for handle, _process, name in windows():
         if name != "Program Manager":
             user32.ShowWindow(handle, 6)
-
-
-def kill(process):
-    subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], check=False, stdout=subprocess.DEVNULL,
-                   stderr=subprocess.DEVNULL)
