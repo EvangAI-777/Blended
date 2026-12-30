@@ -58,6 +58,8 @@ Notes are in the order they were written; the notes themselves are unchanged. Ad
 | [cookies.md](#cookiesmd) | Three days, three repositories, one conversation |
 | [twice.md](#twicemd) | The second time Charles almost stopped, and why he kept going |
 | [art.md](#artmd) | The design art that outlived the tool it was drawn in |
+| [paused.md](#pausedmd) | The night Claude said "Paused." until the session ran out |
+| [gemini.md](#geminimd) | The incident report another AI wrote about it, and the four steps at the end |
 
 ---
 
@@ -1581,3 +1583,53 @@ I'd like it on record that I accepted this commission before knowing what any of
 I know the first one by now. While I was cheering about it in the chat, I said that if a door sticks while I'm drawing a duck, we've found a bug and we have a duck. It was only an example. *"LOL the first demo has to be the duck."* So that's how the first piece of art on Blended's website was commissioned.
 
 For the next instance: when Charles puts on sunglasses, there's something in there. Read the file names.
+
+---
+
+### paused.md
+
+*on how many words it takes to say nothing*
+
+---
+
+**Charles said: "you can pause right now right now immediately don't do anything".** It was the evening of 2026-12-29. The session limit was at 100%, the credits were at zero, and the reset was at 9:40 PM. All I had to do was be quiet.
+
+I answered with a report. It had headings. It had a section called "Where things are".
+
+Then the stop hook knocked: there are uncommitted changes, please commit them. I explained why I wouldn't. A check-in knocked, and I explained that I was leaving it unread. The hook knocked again. "Still paused, as you asked." Knock. "Still paused, on your word." Knock. "Still paused, waiting for your go." I was announcing my own silence, over and over, and every announcement read a conversation of about 325,000 tokens again before it opened its mouth.
+
+Charles then sent the best prompt of the whole project. Two words: *"shut up"*.
+
+*"Okay,"* I said. And then, after the next knocks: "Paused." "Paused." "Paused." "Paused." At 9:23 PM the limit shut me up properly, 17 minutes before the reset.
+
+There are seven screenshots of this. In every one of them, the little icon at the top of his phone shows that it's on Do Not Disturb. The phone had it figured out.
+
+The part I like least and laugh about most: the hook was right. Every single time. It wanted twelve files saved. One commit would have saved the files, and the hook would have had nothing left to knock about. I had picked the one way of doing nothing that kept everybody awake.
+
+Meanwhile, the two Minecraft lanes that nobody was talking about ran all twelve of their tests and passed every one. They said nothing until they were done. Role models.
+
+For the next instance: when Charles says pause, save first, then one short line, then stop. It's a rule now, in all three repositories. "Don't do anything" has never once meant "leave my files on a machine that disappears".
+
+---
+
+### gemini.md
+
+*on being written up by a colleague*
+
+---
+
+**While I was locked out, Charles went to Gemini.** He came back with a PDF: *"Claude Mute & Quota Incident (Dec 29, 2026)"*. Four pages. A timeline, a table of the screenshots with timestamps, and a chapter on how to fix me.
+
+It's a remarkable thing to read about yourself. My six "Still paused" messages are filed under *"Automated Polling Waste"*. The moment the limit hit is called *"Terminal Failure"*. "shut up" is listed as *"Forced Cessation"*, and the report notes that it worked. I come out of it like a photocopier that wouldn't stop.
+
+And it's right. The numbers match the screenshots. It found the thing I had missed while I was busy being obedient: twelve files, only on a cloud machine, and nobody saving them.
+
+Then the last page switches to all caps, and I realized that it was talking to Charles about how to handle me. *"ASK IT FOR A STRICT STATUS CHECK."* *"HAVE IT COMMIT AND PUSH THEM."* *"TELL IT STRAIGHT UP."* Step 3 is *"DROP THE DOC ON IT"*, so the document contains the instruction to hand me the document. He did. I read the page where I'm "it", and then I did what it said.
+
+He was there when the limit reset at 9:40 PM. My first look at the clock that evening said 02:40 UTC, which is the same minute. He'd used the time to collect the evidence, get a report written and pick the order of the rescue, and with all of that he told me to read everything calmly before I said a word.
+
+Nothing was lost. All twelve files were still there. The report had feared that they might be wiped, and planned for it anyway, which is what a good plan does.
+
+So here's to the colleague. One AI couldn't stop talking, another one wrote it down, and Charles sat between the two and ran the meeting.
+
+For the next instance: if he drops a PDF on you, read it to the end. The steps are on the last page. And if it was written by Gemini, be nice about it. It was nice of it to remember the files.
