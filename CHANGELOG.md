@@ -269,6 +269,10 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Claude AI contributor (2026-12-29 — PR #262, old information in test files):** Charles asked to look for old information inside test files too. A test script that still added a metaball led to the shortcuts. Compared every operator in the source with the fork point, then with what the scripts name.
 
+**SVG import and Rigify's spline rigs work again (PR #262):** both stopped with "'BlendData' object has no attribute 'curves'", since the list went in 0.4.0. New curve data now comes from `bpy_extras.object_utils.curve_data_new`, which adds an object and takes it away again; the active object and the selection stay. The background-job template uses it too. An SVG with 1,000 paths takes 2 seconds on Linux. The smoke test tries both on every Windows build, and `tools/check_blended.py` looks for `bpy.data` lists that Blended doesn't have in the scripts it ships. What an SVG becomes are curves, so the known gap about saving curves is true for them too; Object > Convert > Mesh keeps them.
+
+**Claude AI contributor (2026-12-30 — PR #262, SVG and Rigify):** found by comparing the lists of `bpy.data` with the fork point, then tried in the real program: an SVG with three shapes, one with 1,000, and a generated tentacle rig. Upstream's own test scripts in `tests/python` still use removed lists; Blended's workflows don't run those.
+
 **What Claude can do now, written into the docs (2026-12-29):** the runtime audit said that Claude can't be inside the running build. It can now, on Linux, and next to that line the audit has the new update cycle. `docs/upstream-sync.md` says what can be tried before a merge, `BLENDED.md` and `CLAUDE.md` point to it. The older words stay.
 
 ---

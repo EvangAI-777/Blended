@@ -954,7 +954,7 @@ def dump_template_messages(msgs, reports, settings):
         template = os.path.dirname(bfile)
         template = os.path.basename(template)
         bpy.ops.wm.read_homefile(use_factory_startup=True, app_template=template)
-        for ws in bpy.data.workspaces:
+        for ws in getattr(bpy.data, "workspaces", ()):  # not in Blended, its templates carry none
             names = workspace_names.setdefault(ws.name, [])
             names.append(template or "General")
 

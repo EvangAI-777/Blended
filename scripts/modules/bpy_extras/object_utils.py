@@ -7,6 +7,7 @@ from __future__ import annotations
 __all__ = (
     "add_object_align_init",
     "object_data_add",
+    "curve_data_new",
     "AddObjectHelper",
     "object_add_grid_scale",
     "object_add_grid_scale_apply_operator",
@@ -21,6 +22,34 @@ from bpy.props import (
     FloatVectorProperty,
     EnumProperty,
 )
+
+
+def curve_data_new(name, obj_type='CURVE'):
+    """
+    Return new curve data, for ``bpy.data.objects.new``.
+
+    Blended has no ``bpy.data.curves`` (the ID type was removed), so the data comes from an object that is
+    added and taken away again. The active object and the selection stay as they were. Needs object mode.
+
+    :param name: The name of the data.
+    :type name: str
+    :param obj_type: One of 'CURVE', 'SURFACE' and 'FONT'.
+    :type obj_type: str
+    :return: the new data.
+    :rtype: :class:`bpy.types.Curve`
+    """
+    objects = bpy.context.view_layer.objects
+    active = objects.active
+    selected = objects.selected[:]
+    bpy.ops.object.add(type=obj_type)
+    obj = objects.active
+    data = obj.data
+    bpy.data.objects.remove(obj)
+    data.name = name
+    for obj in selected:
+        obj.select_set(True)
+    objects.active = active
+    return data
 
 
 def add_object_align_init(context, operator):

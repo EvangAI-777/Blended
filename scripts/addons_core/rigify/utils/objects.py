@@ -6,6 +6,7 @@ import bpy
 
 from typing import TYPE_CHECKING
 from bpy.types import LayerCollection, Collection, Object
+from bpy_extras.object_utils import curve_data_new
 
 from .misc import ArmatureObject
 from .naming import strip_org
@@ -24,7 +25,7 @@ def create_object_data(obj_type, name):
     if obj_type == 'MESH':
         return bpy.data.meshes.new(name)
     if obj_type in ('CURVE', 'SURFACE', 'FONT'):
-        return bpy.data.curves.new(name, obj_type)
+        return curve_data_new(name, obj_type)
     if obj_type == 'CURVES':
         return bpy.data.hair_curves.new(name)
     if obj_type == 'POINTCLOUD':

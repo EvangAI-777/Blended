@@ -20,6 +20,8 @@ This script checks the runtime paths those crashes broke:
 - text, lattice and curve objects can be added, duplicated, edited, renamed and deleted, and undo
   and redo work (all of these crashed before PR #262). The workflow also checks the log for memory
   that is not freed at quit;
+- an SVG file imports as curves and Rigify makes a rig with a spline (both used `bpy.data.curves`,
+  which Blended does not have);
 - in CI (`BLENDED_SMOKE_CI=1`): the first-run copy from a seeded Blender folder, and a saved
   preference that `blended_prefs_check.py` reads back in a second run (build 111).
 
@@ -108,6 +110,46 @@ def check_curve_with_bevel_object():
     bpy.context.view_layer.update()
 
 
+def check_svg_import(output_dir):
+    path = os.path.join(output_dir, "smoke.svg")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">'
+                 '<rect x="10" y="10" width="50" height="30" fill="#ff0000"/>'
+                 '<circle cx="60" cy="60" r="20"/><path d="M10 80 L 50 80 L 70 90 Z"/></svg>')
+    active = bpy.context.object
+    before = object_names()
+    check(bpy.ops.import_curve.svg(filepath=path) == {'FINISHED'}, "imported an SVG file")
+    made = [ob for ob in bpy.data.objects if ob.name not in before]
+    check([(ob.type, len(ob.data.splines)) for ob in made] == [('CURVE', 1)] * 3, "SVG: three shapes, one spline each")
+    check(all(ob.dimensions.x > 0.0 and ob.dimensions.y > 0.0 for ob in made), "SVG: the shapes have a size")
+    check(bpy.context.object == active, "SVG: the active object stays")
+
+
+def check_rigify_spline():
+    import addon_utils
+    check(addon_utils.enable("rigify", default_set=True) is not None, "Rigify add-on is loaded")
+    bpy.ops.object.armature_add()
+    armature = bpy.context.object
+    bpy.ops.object.mode_set(mode='EDIT')
+    bones = armature.data.edit_bones
+    parent = bones[0]
+    for i in range(3):
+        bone = bones.new("Tentacle")
+        bone.head, bone.tail = parent.tail, (0.0, 0.0, 2.0 + i)
+        bone.parent, bone.use_connect = parent, True
+        parent = bone
+    bpy.ops.object.mode_set(mode='OBJECT')
+    collection = armature.data.collections_all[0]
+    collection.rigify_ui_row = 1
+    for bone in armature.data.bones:
+        collection.assign(bone)
+    bpy.ops.object.mode_set(mode='POSE')
+    armature.pose.bones[0].rigify_type = "limbs.spline_tentacle"
+    check(bpy.ops.pose.rigify_generate() == {'FINISHED'}, "Rigify generated a rig")
+    check(any(ob.type == 'CURVE' and ob.name.startswith("RIG-") for ob in bpy.data.objects), "the rig has its spline")
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if len(argv) != 2:
@@ -184,6 +226,8 @@ def main():
     check_legacy_object("text", bpy.ops.object.text_add, 'FONT')
     check_legacy_object("lattice", lambda: bpy.ops.object.add(type='LATTICE'), 'LATTICE')
     check_curve_with_bevel_object()
+    check_svg_import(output_dir)
+    check_rigify_spline()
 
     # File > New > General passes an empty template name.
     check(bpy.ops.wm.read_homefile(app_template="") == {'FINISHED'}, "File > New > General")

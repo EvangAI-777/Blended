@@ -16,12 +16,15 @@ hardware (docs/runtime-audit.md, Category D). None of them needs a build:
   Cycles from registering in build 110.
 - Operators that went with their ID type, still named in a shortcut, a menu or a script. The metaball
   and paint-curve shortcuts stayed in both keymaps until December 2026, and warned at every start.
+- Lists that `bpy.data` no longer has, still used by a script that Blended ships. SVG import and Rigify's
+  spline rigs stopped at `bpy.data.curves` until December 2026.
 - `LISTBASE_FOREACH` outside `listbase.cc`, where it is a file-local macro. It broke the
   build 104 compile (Scar 24).
 
 Usage: python3 tools/check_blended.py   (from the repository root; exit code 1 on any failure)
 """
 
+import ast
 import os
 import re
 import sys
@@ -41,6 +44,12 @@ NON_ID_CODES = {
 
 # RNA types removed together with their ID type (BLENDED.md §10).
 REMOVED_RNA_TYPES = ("MetaBall", "Speaker", "PaintCurve", "CacheFile")
+
+# Lists that `bpy.data` lost with the ID types of 0.2.0-0.5.0
+REMOVED_DATA_LISTS = (
+    "annotations", "brushes", "cache_files", "curves", "fonts", "lattices", "lightprobes", "linestyles", "masks",
+    "metaballs", "paint_curves", "palettes", "particles", "speakers", "textures", "workspaces",
+)
 
 # Operators that are gone with those types. `texture.new` is gone too, but the "New" buttons of the texture
 # fields still name it: docs/runtime-audit.md, known gaps.
@@ -152,6 +161,24 @@ def check_removed_operators():
     return errors
 
 
+def check_removed_data_lists():
+    errors = []
+    for path in walk("scripts", (".py",)):
+        try:
+            tree = ast.parse(read(path))
+        except SyntaxError:
+            continue  # `check_python_syntax` reports it
+        for node in ast.walk(tree):
+            if (
+                    isinstance(node, ast.Attribute) and node.attr in REMOVED_DATA_LISTS and
+                    isinstance(node.value, ast.Attribute) and node.value.attr == "data" and
+                    isinstance(node.value.value, ast.Name) and node.value.value.id == "bpy"
+            ):
+                errors.append("{}:{}: bpy.data.{} does not exist in Blended; for curves, surfaces and text use "
+                              "bpy_extras.object_utils.curve_data_new".format(rel(path), node.lineno, node.attr))
+    return errors
+
+
 def check_listbase_foreach():
     allowed = "source/blender/blenlib/intern/listbase.cc"
     pattern = re.compile(r"\bLISTBASE_FOREACH\w*\s*\(")
@@ -171,6 +198,7 @@ CHECKS = (
     ("Deregistered ID allocation", check_deregistered_allocation),
     ("Removed RNA types", check_removed_rna_types),
     ("Removed operators", check_removed_operators),
+    ("Removed bpy.data lists", check_removed_data_lists),
     ("LISTBASE_FOREACH outside listbase.cc", check_listbase_foreach),
 )
 

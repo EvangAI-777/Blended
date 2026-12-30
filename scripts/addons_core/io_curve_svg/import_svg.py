@@ -10,6 +10,7 @@ from math import cos, sin, tan, atan2, pi, ceil
 import bpy
 from mathutils import Vector, Matrix
 from bpy.app.translations import pgettext_tip as tip_
+from bpy_extras.object_utils import curve_data_new
 
 from . import svg_colors
 from .svg_util import (units,
@@ -29,7 +30,11 @@ def SVGCreateCurve(context):
     Create new curve object to hold splines in
     """
 
-    cu = bpy.data.curves.new("Curve", 'CURVE')
+    # Making the data takes a while (see `curve_data_new`), so that happens once per file
+    if context.get('blank_curve') is None:
+        context['blank_curve'] = curve_data_new("Curve")
+    cu = context['blank_curve'].copy()
+    cu.name = "Curve"
     obj = bpy.data.objects.new("Curve", cu)
 
     context['collection'].objects.link(obj)
