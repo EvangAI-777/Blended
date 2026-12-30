@@ -7,6 +7,8 @@ description: Bump the Blended version (BLENDED_VERSION_MAJOR/MINOR/PATCH) and up
 
 Moved verbatim from CLAUDE.md "Version Management" in PR #253. A version bump is one row of the update matrix in `.claude/rules/docs.md` (Codex Standard, step 4); the rest of that process (consistency, commit, PR) applies as for any change.
 
+**Since 2026-12-30 a script does the numbers:** `python3 tools/blended_version.py 1.0.1-dev` sets the header and every place that repeats the version, and lists what a person has to write, such as a missing roadmap row. A release is the same without `-dev`. The words around the numbers (what's in progress, the build, the CHANGELOG note) are still written by hand, with the procedure below. `python3 tools/check_blended.py` goes red when a place is behind.
+
 
 **The single source of truth:** `source/blender/blenkernel/BKE_blender_version.h` — three defines:
 ```c

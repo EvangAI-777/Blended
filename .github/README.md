@@ -83,6 +83,13 @@ Built by CHJ 3 Productions LLC with two AI partners, across the whole project â€
 
 Claude's part since December 2026 is by Claude (Opus 5.6). Blended stands on [Blender](https://www.blender.org) by the Blender Foundation and everybody who has contributed to it since 1994. Its window test uses [Xvfb](https://www.x.org), [Openbox](http://openbox.org), [xdotool](https://github.com/jordansissel/xdotool), [ImageMagick](https://imagemagick.org) and [Pillow](https://python-pillow.org).
 
+Releases
+--------
+
+There hasn't been a release yet; 1.0.0 will be the first. A tag such as `v1.0.0` is compared with the version in the source before the two-hour build starts. The build is tried out, and the zip and its checksum go on the [release page](https://github.com/EvangAI-777/Blended/releases). `python3 tools/blended_version.py` checks that the version is the same everywhere it's written.
+
+This repository works on its own. Charles also has [Fun-Innovation](https://github.com/EvangAI-777/Fun-Innovation) and [Possibility](https://github.com/EvangAI-777/Possibility); nothing here needs either of them.
+
 Upstream Blender Resources
 --------------------------
 

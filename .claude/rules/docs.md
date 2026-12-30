@@ -56,8 +56,10 @@ changes match more than one.
 | **Behavior, workflow, process or structure** (code that changes what the program does, a CI change, a new rule, a new procedure) | All four mandatory docs: `CLAUDE.md` (the current-version line or roadmap row if status changed; a rule line if it's an always-true rule), `CHANGELOG.md`, `BLENDED.md` (the Status line, and the section the change belongs to, e.g. §4 for methodology), `.github/README.md` (the status sentence, or a line in the section it belongs to). |
 | **A build result or hardware finding** | `docs/runtime-audit.md` (verified list, findings, open checks, Categories A–D) and the status lines in CLAUDE.md, BLENDED.md and the README. |
 | **A design decision, or one under discussion** | `BLENDED.md`, in the section it belongs to; an undecided one is marked "under discussion", and the code doesn't change until it's decided. |
-| **A version bump** | The `version-bump` skill: the header plus all four docs in one commit. |
-| **The Codex Standard's shared part** | CLAUDE.md in Fun-Innovation, Blended and Possibility, in the same words, and the fingerprint in the check of each (`tools/check_blended.py` here). |
+| **A version bump** | The `version-bump` skill: the header plus all four docs in one commit. `python3 tools/blended_version.py <version>` sets the number everywhere. |
+| **A new place that names the version** | The list in `tools/blended_version.py`, in the same commit. |
+| **How a release goes** | CLAUDE.md "Version Management", `.claude/rules/workflows.md`, and `build-windows.yml`. |
+| **The Codex Standard's shared part** | CLAUDE.md in Fun-Innovation, Blended and Possibility, in the same words, and the fingerprint in the check of each (`tools/check_blended.py` here). It's done in each repository by itself; the check reads only its own copy. |
 | **A review rule Codex should apply** | `AGENTS.md`, kept consistent with CLAUDE.md. |
 | **The PR loop, the template or how testing is recorded** | The `steward` skill, `.github/pull_request_template.md`, CONTRIBUTING.md. |
 | **The build hand-off or triage** | The `runtime-audit` skill. |
@@ -83,6 +85,8 @@ version maps or decisions.*
   it contradicts them.
 - **5.4 Versions** match the version map in CHANGELOG.md. **Build numbers, PR numbers, commits
   and dates** match across every file that names them; dates come from the CHANGELOG headings.
+  `python3 tools/blended_version.py` checks the version, Blender's version underneath, and the build and
+  commit of every finished layer.
 - **5.5 Stale references:** grep all four mandatory docs for the version, milestone, build or
   wording being changed (`grep -n "0\.X" CHANGELOG.md`), not just the headline status lines.
   Roadmap tables, planning blocks and subsection headers hide them.
