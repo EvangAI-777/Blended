@@ -32,7 +32,7 @@ What's Different
 - **`.blended` project format** — magic bytes `"BLENDED"`, `.blended` extension, `FILE_TYPE_BLENDED` flag, platform integration (Windows registry, Linux MIME, macOS UTI). Import from `.blend` is one-way: lattices, masks and light probes move to their place in Blended, and a text in the project names everything that was left out.
 - **Pre-5.0 rig compatibility** — `blended_rig_compat.py` restores `action.fcurves` for pre-Blender-5.0 Rigify rigs.
 - **Update notifications** — Background GitHub Releases check at startup with top-bar notification when an update is available.
-- **CI** — Windows x64 portable builds via GitHub Actions, on manual dispatch and `v*` tags (tags also publish a GitHub Release). Each build is smoke-tested headless: startup, opening a `.blend`, saving and reopening a `.blended`. Since December 2026 every removed ID type also runs through every step there, and Claude uses a Linux build in a real window with mouse and keyboard before the Windows build (`tests/python/blended_window_test.py`).
+- **CI** — Windows x64 portable builds via GitHub Actions, on manual dispatch and `v*` tags (tags also publish a GitHub Release). Each build is smoke-tested headless: startup, opening a `.blend`, saving and reopening a `.blended`. Since December 2026 every removed ID type also runs through every step there, and Claude uses a Linux build in a real window with mouse and keyboard before the Windows build (`tests/python/blended_window_test.py`). The same test, and one with files from a real Blender, then run on the finished Windows build (`.github/workflows/test-windows-build.yml`).
 
 Foundation Layers
 -----------------
@@ -81,7 +81,7 @@ This repo is about work ethic and quality, not personal judgments: contributions
 
 Built by CHJ 3 Productions LLC with two AI partners, across the whole project — every version, every phase, from the first fork commit to the release tag and after: [Claude](https://anthropic.com) (Anthropic) writes and fixes the code, the CI and the documentation, and triages each hardware build; [Codex](https://openai.com) (OpenAI) reviews every pull request before it merges. Two competitors from rival labs, collaborating on one project, with every catch on the record. Charles runs the project and makes the calls; it is collaboration, not control, and a working relationship rather than a procedure (`BLENDED.md` §4). Per-release detail in [`CHANGELOG.md`](../CHANGELOG.md).
 
-Claude's part since December 2026 is by Claude (Opus 5.6). Blended stands on [Blender](https://www.blender.org) by the Blender Foundation and everybody who has contributed to it since 1994. Its window test uses [Xvfb](https://www.x.org), [Openbox](http://openbox.org), [xdotool](https://github.com/jordansissel/xdotool), [ImageMagick](https://imagemagick.org) and [Pillow](https://python-pillow.org).
+Claude's part since December 2026 is by Claude (Opus 5.6). Blended stands on [Blender](https://www.blender.org) by the Blender Foundation and everybody who has contributed to it since 1994. Its window test uses [Xvfb](https://www.x.org), [Openbox](http://openbox.org), [xdotool](https://github.com/jordansissel/xdotool), [ImageMagick](https://imagemagick.org) and [Pillow](https://python-pillow.org), and on Windows [Mesa](https://www.mesa3d.org) as built by [mesa-dist-win](https://github.com/pal1000/mesa-dist-win).
 
 Releases
 --------

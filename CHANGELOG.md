@@ -339,6 +339,16 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Codex AI contributor (2026-12-30 — PR #265):** three findings. The fluid flow settings and the append rule above were right. The third was about masks in older `.blended` files, and there can't be any: a Blended from before this PR dropped a drawn mask when it opened the file, and had no way to draw one.
 
+**Blended is tried on Windows by itself, and the Sequencer shows an opened timeline (PR #266):** on 2026-12-30. Charles asked whether the hands-on list could become a step in CI.
+
+- **A finished Windows build is used, not only built.** The new workflow `test-windows-build.yml` takes one and runs two tests on it: the window test, with mouse, keyboard and pictures, and the import test, with files that a real Blender 5.2.0 and 4.5.18 write there. It runs after every build of main, on any build by hand, and when the tests change. It's apart from the build, so a problem of a test costs no build
+- **The window test works on Windows:** `blended_windows_desk.py` is its mouse, keyboard and camera there. Places follow the size of the interface, and Open is where Windows has it. On Linux it waits for the window manager now, because one start in between lost its first key
+- **GitHub's machines have no graphics card.** Mesa draws with the processor there, next to the programs under test and never in a build. Without it, Blender 5.2.0 itself crashed while rendering
+- **Build 115 passed both** (CI run 52826939128): 11 of 11 window cases and 198 of 198 files
+- **Fixed: a project with a timeline opened with an empty Sequencer**, until somebody picked the scene. The test was green, and only its picture showed it. It checks the strips now, and fails on the build without the fix
+
+**Claude AI contributor (2026-12-30 — PR #266):** wrote the workflow, the Windows part of the test and the fix, and looked at the pictures from both systems. The fix is tried on Linux only; the first Windows build with it is the one after 115. Not tried: a real graphics card.
+
 ---
 
 ## 0.9.0 — 2026-06-01 — CI-complete (build 101, commit `c8e87078`)

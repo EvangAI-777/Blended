@@ -37,6 +37,7 @@
 - [ ] Skipped tests: which ones, why, and whether what's missing can be installed
 - [ ] With a window: tried with mouse and keyboard on a virtual screen
 - [ ] `tests/python/blended_window_test.py`: every case passes, and the pictures were looked at by eye
+- [ ] On Windows, if the tests or their workflow changed: the run of `test-windows-build.yml`, its result, and its pictures looked at by eye
 - [ ] Undo and redo, two windows, New Main Window, quit: no crash, no "Not freed memory blocks"
 - [ ] Files: a legacy `.blend` opens, a `.blended` survives save and reopen
 - [ ] Files from a real Blender, one per type: `tests/python/blended_import_test.py`. What's still a known gap is in `docs/runtime-audit.md`
