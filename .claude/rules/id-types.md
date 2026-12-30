@@ -44,6 +44,7 @@ The types stay chiseled out of the registry. What the program still uses of them
 | Visit ID pointers | `library_foreach_ID_link` (`lib_query.cc`) |
 | Remap | `libblock_remap_data` (`lib_remap.cc`); `IDRemapper` counts every deregistered type as "any type" (`lib_id_remapper.cc`) |
 | Delete several, purge | `id_delete`, `BKE_id_multi_tagged_delete` (`lib_id_delete.cc`), the unused-ID code in `lib_query.cc` |
+| Editors that hold one | `WM_main_remap_editor_id_reference` (`wm_event_system.cc`) goes through every area of every screen, hidden editors too. Screens aren't in `BKE_main_lists_all_get`, so remap and delete reach them only this way: `BKE_libblock_remap_multiple_locked` (`lib_remap.cc`) calls it, `id_delete` as well |
 | User counts after undo and loading | `BKE_main_id_refcount_recompute` (`lib_id.cc`), then `kept_ui_refcount_add` (`blendfile.cc`) for what only an editor uses |
 | Unique names (all deregistered types) | `unique_name_ensure_unmapped` (`main_namemap.cc`) |
 | Undo (all deregistered types) | `read_undo_reuse_noundo_local_ids` (`readfile.cc`) keeps their lists; `kept_ui_move_for_undo` (`blendfile.cc`) keeps the windows and screens |

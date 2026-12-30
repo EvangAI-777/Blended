@@ -266,6 +266,33 @@ def step_pointers(kind, data):
         check(data.materials[-1] is None, "material is empty when it's gone")
 
 
+def step_editors(kind, data):
+    """Every editor that can hold the data has to follow a remap and be empty after a removal, hidden ones as well."""
+    holders = [('PROPERTIES', 'pin_id')]
+    if kind == 'mask':
+        holders += [('IMAGE_EDITOR', 'mask'), ('CLIP_EDITOR', 'mask')]
+    elif kind in {'annotation', 'annotation_image'}:
+        holders += [('IMAGE_EDITOR', 'annotation'), ('SEQUENCE_EDITOR', 'annotation')]
+    area = bpy.context.window_manager.windows[0].screen.areas[0]
+
+    def held():
+        spaces = {space.type: space for space in area.spaces}
+        return {ui_type + "." + name: getattr(spaces[ui_type], name) for ui_type, name in holders}
+
+    for visible in (*(ui_type for ui_type, _name in holders), 'INFO'):
+        first, second = data.copy(), data.copy()
+        for ui_type, name in holders:
+            area.ui_type = ui_type
+            setattr(area.spaces[0], name, first)
+        area.ui_type = visible
+        check(all(value == first for value in held().values()), "set in all editors, visible: " + visible)
+        first.user_remap(second)
+        check(all(value == second for value in held().values()), "all of them follow a remap, visible: " + visible)
+        bpy.data.batch_remove([first, second])
+        check(not any(held().values()), "all of them are empty when it's gone, visible: " + visible)
+        update()
+
+
 def step_remove(kind, data):
     uid = data.session_uid
     bpy.data.batch_remove([data])
