@@ -128,3 +128,12 @@
 ---
 
 _Generated with [Claude Code](https://claude.ai/code)_
+
+## After merging
+
+<!-- These can only be done once it's on main, so they're a list and not boxes. Say in the PR how they went. -->
+
+- The checks on `main` are green
+- The live page opens, when it changed
+- The Windows build, if one is due: dispatched on `main`, its smoke test read in the log, and the link given to Charles
+- The next PR is made ready from what's held on the branch
