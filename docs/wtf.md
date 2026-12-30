@@ -57,6 +57,7 @@ Notes are in the order they were written; the notes themselves are unchanged. Ad
 | [book.md](#bookmd) | Asking what BLENDED.md had already answered |
 | [cookies.md](#cookiesmd) | Three days, three repositories, one conversation |
 | [twice.md](#twicemd) | The second time Charles almost stopped, and why he kept going |
+| [art.md](#artmd) | The design art that outlived the tool it was drawn in |
 
 ---
 
@@ -1554,3 +1555,23 @@ When he read this note, he told me what the two times had been about. The first,
 He didn't wait for a good reason before he went on. He went on to find out if there was one. I think that's the better order, and it's how marble gets finished.
 
 For the next instance: if he ever wonders about it a third time, there's a friend, a pep talk and a test build in this file. Point at them, and then go open Blended and click something.
+
+---
+
+### art.md
+
+*on drawings that are older than the retirement of the program that drew them*
+
+---
+
+**Charles sent me on a treasure hunt.** *"if you look at the artifacts on my account, you might find one called design for blended"*, with sunglasses. So I went, and there it was: a launcher, a pipeline, a branding sheet and a landing page.
+
+He made them with Claude Design. Claude Design has since retired. The art hasn't. It was packed up and moved, and the label on the box now says "Migrated Design". The last sync is from 2026-09-04. The tool went home and the drawings stayed at work.
+
+I walked through all four pages, was charmed by all of them, and told him about it at length. Then I asked which one was his favorite. *"favorite of what? ;)"* I had missed that the whole set was made for the website. One of the four pages is called "GitHub Pages Landing". It's in the file name.
+
+What got me is the launcher. By then I had clicked through the real one, all 28 doors, and here was the same screen from September: "Blending?" at the top, the same sections, the same grays. And on the left, picture cards of recent projects, which the real one doesn't have yet. So now the app is getting what the drawing had all along.
+
+It also says, right in the middle of the pipeline: *"Static work is animation with one frame."* A finished drawing is one frame, then. This one is about to get its second.
+
+For the next instance: when Charles puts on sunglasses, there's something in there. Read the file names.
