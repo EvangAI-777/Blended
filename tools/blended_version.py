@@ -70,6 +70,8 @@ HISTORY = (
     (".github/workflows/test-windows-build.yml", "key: blender-win-x64-5.2.0-4.5.18"),
     (".github/workflows/test-windows-build.yml", "fetch 5.2 5.2.0 "),
     (".github/workflows/test-windows-build.yml", "blender/blender-5.2.0-windows-x64/blender.exe"),
+    (".github/workflows/test-windows-build.yml", "          blender/blender-5.2.0-windows-x64\n"),
+    (".github/workflows/test-windows-build.yml", "Without one, Blender 5.2.0 itself crashes"),
     # A step of the Codex Standard, and not a version.
     ("CLAUDE.md", "- **5.2 Ordered lists:**"), (".claude/rules/docs.md", "- **5.2 Ordered lists:**"),
     # It quotes the design art, which is kept as it was exported.
