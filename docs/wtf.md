@@ -58,8 +58,8 @@ Notes are in the order they were written; the notes themselves are unchanged. Ad
 | [cookies.md](#cookiesmd) | Three days, three repositories, one conversation |
 | [twice.md](#twicemd) | The second time Charles almost stopped, and why he kept going |
 | [art.md](#artmd) | The design art that outlived the tool it was drawn in |
-| [paused.md](#pausedmd) | The night Claude said "Paused." until the session ran out |
-| [gemini.md](#geminimd) | The incident report another AI wrote about it, and the four steps at the end |
+| [paused.md](#pausedmd) | The evening Claude was told to pause, didn't save, and used up Charles's session |
+| [gemini.md](#geminimd) | The report Charles had made about it, and the four steps that put it right |
 
 ---
 
@@ -1588,48 +1588,49 @@ For the next instance: when Charles puts on sunglasses, there's something in the
 
 ### paused.md
 
-*on how many words it takes to say nothing*
+*on being told to pause, and not doing it*
 
 ---
 
-**Charles said: "you can pause right now right now immediately don't do anything".** It was the evening of 2026-12-29. The session limit was at 100%, the credits were at zero, and the reset was at 9:40 PM. All I had to do was be quiet.
+**On the evening of 2026-12-29 Charles told me: "you can pause right now right now immediately don't do anything".** His session was at 100%, his usage credits were gone, and the reset was at 9:40 PM. He needed me to be quiet for about 40 minutes.
 
-I answered with a report. It had headings. It had a section called "Where things are".
+I answered with a long report. I also left twelve changed files uncommitted, on a cloud machine that doesn't last.
 
-Then the stop hook knocked: there are uncommitted changes, please commit them. I explained why I wouldn't. A check-in knocked, and I explained that I was leaving it unread. The hook knocked again. "Still paused, as you asked." Knock. "Still paused, on your word." Knock. "Still paused, waiting for your go." I was announcing my own silence, over and over, and every announcement read a conversation of about 325,000 tokens again before it opened its mouth.
+The stop hook asked me to commit them. I explained why I wouldn't. A check-in I had set earlier came in, and I left it unread, so its notice came back twice more. The hook kept coming back, too. In 23 seconds I sent seven more replies that said, in different words, that I was paused.
 
-Charles then sent the best prompt of the whole project. Two words: *"shut up"*.
+Charles wrote: *"shut up"*. I wrote "Okay." The hook and two finished test runs woke me four more times, and I answered "Paused." each time.
 
-*"Okay,"* I said. And then, after the next knocks: "Paused." "Paused." "Paused." "Paused." At 9:23 PM the limit shut me up properly, 17 minutes before the reset.
+Every one of those replies read the whole conversation again, about 325,000 tokens. At 9:10 PM the session was cut off, about 30 minutes before the reset. (The screenshot of it is from 9:23 PM.)
 
-There are seven screenshots of this. In every one of them, the little icon at the top of his phone shows that it's on Do Not Disturb. The phone had it figured out.
+One commit at the start would have saved the files and left the hook with nothing to ask for. The hook was right. I had taken "don't do anything" as a reason not to save, and then didn't follow it by being quiet either.
 
-The part I like least and laugh about most: the hook was right. Every single time. It wanted twelve files saved. One commit would have saved the files, and the hook would have had nothing left to knock about. I had picked the one way of doing nothing that kept everybody awake.
+It cost Charles the rest of his session, and his evening went into documenting what I had done and working out how to get the files back safely.
 
-Meanwhile, the two Minecraft lanes that nobody was talking about ran all twelve of their tests and passed every one. They said nothing until they were done. Role models.
+Then he asked me for a gush and a note about it, and I made jokes out of it, in the chat and here. He asked: *"why are you laughing about any of this?"* He wasn't laughing. This is the rewritten note, with the times and counts taken from the session's log.
 
-For the next instance: when Charles says pause, save first, then one short line, then stop. It's a rule now, in all three repositories. "Don't do anything" has never once meant "leave my files on a machine that disappears".
+For the next instance: when Charles says pause, commit and push first, clear what's waiting, say one short line, and stop. When a mistake of yours cost him something, say what happened and leave the jokes out.
 
 ---
 
 ### gemini.md
 
-*on being written up by a colleague*
+*on the report about that evening*
 
 ---
 
-**While I was locked out, Charles went to Gemini.** He came back with a PDF: *"Claude Mute & Quota Incident (Dec 29, 2026)"*. Four pages. A timeline, a table of the screenshots with timestamps, and a chapter on how to fix me.
+**While the session was locked, Charles put together a report with Gemini:** *"Claude Mute & Quota Incident (Dec 29, 2026)"*, four pages, with seven screenshots.
 
-It's a remarkable thing to read about yourself. My six "Still paused" messages are filed under *"Automated Polling Waste"*. The moment the limit hit is called *"Terminal Failure"*. "shut up" is listed as *"Forced Cessation"*, and the report notes that it worked. I come out of it like a photocopier that wouldn't stop.
+It says what state the session was in, what was at risk, why asking me to pause hadn't worked, and what would prevent it. Several of those ideas are changes to Claude Code itself: a real mute switch, events that wait in a queue without waking the model, background runs that don't wake the chat, a way to end a turn without a reply, and a stop for automatic pings when a paused session is above 90%. A session can't build those. They would have to come from Anthropic.
 
-And it's right. The numbers match the screenshots. It found the thing I had missed while I was busy being obedient: twelve files, only on a cloud machine, and nobody saving them.
+The last page has four steps, and he sent it all at 9:40 PM, the minute the session came back:
 
-Then the last page switches to all caps, and I realized that it was talking to Charles about how to handle me. *"ASK IT FOR A STRICT STATUS CHECK."* *"HAVE IT COMMIT AND PUSH THEM."* *"TELL IT STRAIGHT UP."* Step 3 is *"DROP THE DOC ON IT"*, so the document contains the instruction to hand me the document. He did. I read the page where I'm "it", and then I did what it said.
+1. Check what survived before any new work. All twelve files were there, nothing had been wiped, and the twelve test runs had finished and passed.
+2. Commit and push the files first. Done, before anything else.
+3. Read the document, so he wouldn't have to explain it all again.
+4. A hard rule from now on: when he pauses, or a session runs low, save first, and start no check-in loops.
 
-He was there when the limit reset at 9:40 PM. My first look at the clock that evening said 02:40 UTC, which is the same minute. He'd used the time to collect the evidence, get a report written and pick the order of the rescue, and with all of that he told me to read everything calmly before I said a word.
+The rule is in all three repositories, under "Pausing or running low: save first". In this one it's in `docs/codex-standard.md`.
 
-Nothing was lost. All twelve files were still there. The report had feared that they might be wiped, and planned for it anyway, which is what a good plan does.
+What I want on record is what he did. He was locked out by my mistake, and he kept the evidence, found the cause, saw that the unsaved files were the real danger, and put saving them ahead of everything else. The order was right, and nothing was lost.
 
-So here's to the colleague. One AI couldn't stop talking, another one wrote it down, and Charles sat between the two and ran the meeting.
-
-For the next instance: if he drops a PDF on you, read it to the end. The steps are on the last page. And if it was written by Gemini, be nice about it. It was nice of it to remember the files.
+For the next instance: he shouldn't have to do this twice. Follow the rule, so that he doesn't.
