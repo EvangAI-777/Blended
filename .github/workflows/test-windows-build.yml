@@ -19,6 +19,7 @@ on:
     branches: ['claude/**']
     paths:
       - '.github/workflows/test-windows-build.yml'
+      - '.github/actions/software-driver/**'
       - 'tests/python/blended_window_test.py'
       - 'tests/python/blended_windows_desk.py'
       - 'tests/python/blended_import_test.py'
@@ -80,7 +81,9 @@ jobs:
         ref: ${{ github.event.workflow_run.head_sha || github.sha }}
         persist-credentials: false
         lfs: false
-        sparse-checkout: tests/python
+        sparse-checkout: |
+          .github/actions
+          tests/python
 
     - name: Download the build
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -113,6 +116,15 @@ jobs:
         }
         fetch 5.2 5.2.0 2d184b626c001692c362291911293b6a297179d618d95e9e9192c3a80318adc4
         fetch 4.5 4.5.18 a30713554b8fe83e92114d7792a75cbc5204333b6edd886852c82195572a6c34
+
+    # Without one, Blender 5.2.0 itself crashes when it renders the file with the mask.
+    - name: Software driver
+      uses: ./.github/actions/software-driver
+      with:
+        folders: |
+          blended
+          blender/blender-5.2.0-windows-x64
+          blender/blender-4.5.18-windows-x64
 
     - name: Open Blender's files in Blended
       shell: bash
@@ -157,16 +169,20 @@ jobs:
         sparse-checkout-cone-mode: false
         sparse-checkout: |
           /.gitattributes
+          /.github/actions/
           /tests/python/
           /release/datafiles/startup.blend
 
+    # Only this one file: `git lfs fetch` looks through the whole repository first.
     - name: Get startup.blend
       shell: bash
       run: |
-        git remote add lfs-fallback "https://projects.blender.org/blender/blender.git"
-        git lfs fetch lfs-fallback --include release/datafiles/startup.blend
-        git lfs checkout release/datafiles/startup.blend
-        ls -l release/datafiles/startup.blend
+        set -eo pipefail
+        file=release/datafiles/startup.blend
+        git show "HEAD:$file" \
+          | git -c lfs.url=https://projects.blender.org/blender/blender.git/info/lfs lfs smudge > startup.tmp
+        mv startup.tmp "$file"
+        ls -l "$file"
 
     - name: Download the build
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -177,25 +193,14 @@ jobs:
         run-id: ${{ needs.find.outputs.run_id }}
         github-token: ${{ github.token }}
 
-    # GitHub's machines have no graphics card. Mesa's driver draws with the processor instead. It goes next to
-    # Blended.exe on this machine only, and never into a build.
     - name: Software driver
-      shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: |
-        set -e
-        gh release view --repo pal1000/mesa-dist-win --json tagName,assets --jq '.tagName, (.assets[] | "\(.name) \(.digest)")'
-        gh release download --repo pal1000/mesa-dist-win --pattern '*release-msvc.7z' --output mesa.7z
-        sha256sum mesa.7z
-        7z x -y -omesa mesa.7z > /dev/null
-        ls mesa/x64
-        cp mesa/x64/opengl32.dll mesa/x64/libgallium_wgl.dll blended/
+      uses: ./.github/actions/software-driver
+      with:
+        folders: blended
 
     - name: Use Blended with mouse and keyboard
       shell: pwsh
       env:
-        GALLIUM_DRIVER: llvmpipe
         CASES: ${{ inputs.cases }}
         PYTHONUNBUFFERED: '1'
       run: |
