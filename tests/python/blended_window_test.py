@@ -45,6 +45,13 @@ LEGACY_BLEND = os.path.join(ROOT, "release", "datafiles", "startup.blend")
 def watch(path):
     import bpy
 
+    def timeline(scene):
+        """What the Sequencer shows: its scene and the strips in it."""
+        if scene is None:
+            return None
+        editor = scene.sequence_editor
+        return [scene.name, sorted(strip.name for strip in editor.strips) if editor else []]
+
     def state():
         windows = []
         # The one thing done here: no button gives a screen a custom property, and files don't keep them.
@@ -64,6 +71,7 @@ def watch(path):
                 "active": win.view_layer.objects.active.name if win.view_layer.objects.active else None,
                 "mode": win.view_layer.objects.active.mode if win.view_layer.objects.active else None,
                 "main": win.parent is None, "note": win.screen.get("note"),
+                "timeline": timeline(win.workspace.sequencer_scene),
             })
         return {
             "select_with": getattr(bpy.context.window_manager.keyconfigs.active.preferences, "select_mouse", None),
@@ -298,6 +306,13 @@ scene = bpy.context.scene
 scene.sequence_editor_create().strips.new_effect("Color", 'COLOR', 1, 1, length=50)
 bpy.ops.wm.save_as_mainfile(filepath=folder + "/timeline.blended")
 
+# An object in the first scene, and the timeline in another one.
+bpy.ops.wm.read_homefile(app_template="")
+bpy.ops.mesh.primitive_cube_add()
+cut = bpy.data.scenes.new("Cut")
+cut.sequence_editor_create().strips.new_effect("Credits", 'COLOR', 1, 1, length=50)
+bpy.ops.wm.save_as_mainfile(filepath=folder + "/cut.blended")
+
 bpy.ops.wm.read_homefile(app_template="")
 bpy.ops.mesh.primitive_monkey_add()
 bpy.ops.wm.save_as_mainfile(filepath=folder + "/monkey.blended")
@@ -472,11 +487,19 @@ def case_open(app, files):
 
 
 def case_timeline(app, files):
-    """A project with only a timeline opens in the sequencer."""
+    """A project with only a timeline opens in the sequencer, and the sequencer shows the scene that has strips."""
     app.move(640, 400)
     app.open_file(os.path.join(files, "timeline.blended"))
     app.wait(on('SEQUENCE_EDITOR'), "it goes to the sequencer")
+    app.wait(lambda s: s["windows"][0]["timeline"] == ["Scene", ["Color"]], "with its strip")
     app.picture("timeline")
+    app.open_file(os.path.join(files, "cut.blended"))
+    app.wait(on('SEQUENCE_EDITOR'), "the next file opens in the sequencer that's already there")
+    app.wait(lambda s: s["windows"][0]["timeline"] == ["Cut", ["Credits"]], "with the strip of its second scene")
+    app.picture("another-timeline")
+    app.open_file(os.path.join(files, "monkey.blended"))
+    app.wait(lambda s: s["windows"][0]["timeline"] in (None, ["Scene", []]), "and one without strips shows none")
+    app.picture("no-timeline")
     app.quit()
 
 
@@ -784,8 +807,8 @@ def main():
             app = Blended(executable, out, name, factory=getattr(CASES[name], "factory", True))
             CASES[name](app, files)
             print("PASSED " + name, flush=True)
-        except (Failed, OSError) as ex:
-            print("FAILED {}: {}".format(name, ex), flush=True)
+        except (Failed, OSError, LookupError) as ex:
+            print("FAILED {}: {}".format(name, ex if isinstance(ex, Failed) else repr(ex)), flush=True)
             failed.append(name)
         finally:
             if app:
