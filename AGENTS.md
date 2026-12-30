@@ -75,7 +75,8 @@ Check these first. Each comes from a real failure, most of them bugs that shippe
    `CHANGELOG.md`, `BLENDED.md` and `.github/README.md` in the same PR. Within a PR, ordered lists,
    version numbers, dates, build numbers and commit hashes must agree across files. Dates come from
    the CHANGELOG version headings; the project began in spring 2026. A new place with the version is in the
-   list in `tools/blended_version.py`, and a version is set with that script, not by hand.
+   list in `tools/blended_version.py`, and a version is set with that script, not by hand. It opens every
+   document to look for more.
 7. **Accuracy.** A claim in a doc, comment, commit message or PR description that the record
    contradicts (the diff, the CHANGELOG, `docs/runtime-audit.md`, a quoted source) is a finding,
    even with no code change (Codex Standard 1.4, in `CLAUDE.md`).

@@ -13,6 +13,9 @@ Blended's version, and every place that repeats it.
 The number lives in `BKE_blender_version.h`. While a version is in the making, the docs say `-dev` behind it; a release
 has none. The check fails when a place is behind, when a version stands somewhere that isn't listed here, when the
 CHANGELOG or a roadmap table doesn't know the version, and when two docs name different builds or commits for a layer.
+It opens every document and every script of Blended's own, and asks about each mention of the version in the making, so
+a new place is noticed on the day it's written. A lower number without a word such as "Blended" or "Currently at" in
+front is about a finished layer ("removed in 0.4.0") and stays.
 The version of Blender underneath is checked the same way.
 """
 
@@ -51,12 +54,31 @@ ROADMAPS = ("CLAUDE.md", "CHANGELOG.md", ".github/README.md")
 HISTORY = (
     ("docs/runtime-audit.md", "# Runtime Audit — Blended 1.0.0-dev"),
     ("docs/runtime-audit.md", "the status bar shows \"Blended 1.0.0\""),
+    (".claude/skills/version-bump/SKILL.md", "tools/blended_version.py 1.0.1-dev"),
+    (".claude/skills/version-bump/SKILL.md", "(1.0.1, 1.0.2, …)"),
+    # What a build did with its folders then, and where the fork left Blender.
+    ("docs/runtime-audit.md", "Blender Foundation\\Blender\\5.2"), ("docs/runtime-audit.md", "with any Blender 5.2 on the same"),
+    ("docs/runtime-audit.md", "%\\Blended\\5.2"), ("docs/runtime-audit.md", ".config/blended/5.2"),
+    ("docs/runtime-audit.md", "Application Support/Blended/5.2"),
+    ("docs/upstream-sync.md", "upstream blender-v5.2-release"), ("docs/upstream-sync.md", "upstream/blender-v5.2-release"),
+    ("docs/upstream-sync.md", "(2026-04-23, Blender 5.2 alpha)"), ("docs/upstream-sync.md", "`blender-v5.2-release`"),
+    ("CLAUDE.md", "upstream 5.2 LTS fixes"),
 )
+# Lines about 1.0.0 as a goal, or about what happened in its builds. They stay as well, in every document.
+MILESTONE = re.compile(
+    r"Phase [12] of 1\.0\.0|1\.0\.0-dev(?:`?\)?)? (?:[Rr]untime [Aa]udit|session|builds|\(PR #|\(`)|1\.0\.0 (?:Phase 1|release tag|Release Plan)|"
+    r"1\.0\.0 ships when|1\.0\.0 will be the first|[Pp](?:re|ost)-1\.0\.0|[Ff]rom 1\.0\.0 on|before 1\.0\.0|unknowns at 1\.0\.0|"
+    r"since 1\.0\.0|reverses at 1\.0\.0-dev|LOCKED 1\.0\.0-dev|\| 1\.0\.0-dev \||^\| 1\.0\.0 \||[Aa] tag such as `v1\.0\.0", re.MULTILINE)
 # Records of what happened, where every version stays as written.
 RECORDS = {"CHANGELOG.md", "docs/scars.md", "docs/wtf.md"}
 
+# Blended's own scripts outside those folders.
+SCRIPTS = ("tools/check_blended.py", "tools/compare_with_blender.py", "scripts/startup/blended_update_check.py") + tuple(
+    "tests/python/blended_{}.py".format(name) for name in ("id_types_test", "import_test", "prefs_check", "smoke_test", "window_test"))
+
 NUMBER = r"\d+\.\d+\.\d+"
-MENTION = re.compile(r"(?:\bBlended|\bVersion|\bStatus:|\bCurrently at|\bCurrent build:) (" + NUMBER + r")")
+COMPLETE = re.compile(r"CI-complete:?\*{0,2} (?:milestone )?\(?(?:[^)\n;.]*\b)?build (\d+)(?:, commit `(\w+)`)?")
+MENTION = re.compile(r"(?:\bBlended|\bVersion|\bStatus:|\b[Cc]urrently(?: at)?|\bCurrent (?:build|version):|\b[Nn]ow at) v?(" + NUMBER + r")")
 
 
 def read(path):
@@ -106,12 +128,14 @@ def expected():
 
 
 def doc_files():
-    for folder in (".", ".claude", ".github", "docs"):
+    for path in SCRIPTS:
+        yield path
+    for folder in (".", ".claude", ".github", "docs", "release/text"):
         for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, folder)):
             if folder == ".":
                 dirnames[:] = []
             for name in sorted(filenames):
-                if name.endswith((".md", ".html", ".yml")):
+                if name.endswith((".md", ".html", ".yml", ".txt")):
                     yield os.path.relpath(os.path.join(dirpath, name), ROOT).replace(os.sep, "/")
 
 
@@ -132,10 +156,16 @@ def check_new_places():
         if path in RECORDS:
             continue
         text = read(path)
-        spans = [match.span() for name, place in PLACES if name == path for match in pattern(place).finditer(text)]
+        spans = [match.span() for name, place in PLACES + BLENDER_PLACES if name == path for match in pattern(place).finditer(text)]
         spans += [match.span() for name, words in HISTORY if name == path
                   for match in re.finditer(re.escape(words), text)]
-        for match in MENTION.finditer(text):
+        spans += [match.span() for match in MILESTONE.finditer(text)]
+        mentions = {match.start(1): match for match in MENTION.finditer(text)}
+        for match in re.finditer(r"(?<![\w.])v?(" + re.escape(current()[0]) + r")(?![\w.]*\d)", text):
+            mentions.setdefault(match.start(1), match)
+        for match in re.finditer(r"(?i)(?:blender|blended|upstream)[-\s\\/`*]*v?(" + re.escape(blender_version()) + r")(?!\.?\d)", text):
+            mentions.setdefault(match.start(1), match)
+        for _, match in sorted(mentions.items()):
             if not any(start <= match.start(1) and match.end(1) <= end for start, end in spans):
                 errors.append("{}:{}: {!r} isn't in tools/blended_version.py. Is it a place to keep current, or "
                               "history?".format(path, text.count("\n", 0, match.start()) + 1, match.group(0)))
@@ -146,16 +176,26 @@ def check_roadmaps():
     """Every table has a row for the version, and all docs name the same build and commit for a finished one."""
     minor = current()[0].rsplit(".", 1)[0]
     errors, builds = [], {}
-    for path in ROADMAPS + ("BLENDED.md",):
-        text = read(path)
-        if path in ROADMAPS and not re.search(r"^\| " + re.escape(minor) + r"\.[x\d]+\+? \|", text, re.MULTILINE):
+    for path in ROADMAPS:
+        if not re.search(r"^\| " + re.escape(minor) + r"\.[x\d]+\+? \|", read(path), re.MULTILINE):
             errors.append("{}: the roadmap table has no row for {}".format(path, minor))
-        for row in re.finditer(
-                r"^(?:\| (\d+\.\d+)\.[x\d]+\+? \||## (\d+\.\d+)\.\d+ — )[^\n]*?CI-complete \(([^)\n]*)\)|"
-                r"(\d+\.\d+)\.\d+ (?:base: )?CI-complete \(([^)\n]*)\)", text, re.MULTILINE):
-            version, details = row.group(1) or row.group(2) or row.group(4), row.group(3) or row.group(5)
-            for kind, value in re.findall(r"(build|commit) `?(\w+)", details):
-                builds.setdefault((version, kind), {}).setdefault(value, set()).add(path)
+    for path in doc_files():
+        text = read(path)
+        if path in RECORDS - set(ROADMAPS):
+            continue
+        for match in COMPLETE.finditer(text):
+            # The layer stands right in front (0.9.0 base: CI-complete), on the same line (0.9.x), or in the last heading with a version.
+            line = text[text.rfind("\n", 0, match.start()) + 1:match.start()]
+            heading = re.findall(r"^#{2,4} \d+\.\d+\.\d+ — ", text[:match.start()], re.MULTILINE)[-1:]
+            layer = (re.search(r"(\d+\.\d+)\.\d+(?: base:)? $", line) or re.search(r".*\b(\d+\.\d+)\.x\b", line)
+                     or re.match(r"#+ (\d+\.\d+)\.\d+ — ", "".join(heading)))
+            if not layer:
+                errors.append("{}:{}: {!r} doesn't say for which layer".format(
+                    path, text.count("\n", 0, match.start()) + 1, match.group(0)))
+                continue
+            for kind, value in (("build", match.group(1)), ("commit", match.group(2))):
+                if value:
+                    builds.setdefault((layer.group(1), kind), {}).setdefault(value, set()).add(path)
     for (version, kind), values in sorted(builds.items()):
         if len(values) > 1:
             errors.append("{}.x has more than one {}: {}".format(version, kind, "; ".join(
@@ -170,7 +210,7 @@ def check():
 def check_tag(tag):
     """v1.0.0 needs docs without -dev. Something like v1.0.0-rc1 is a pre-release, and fits while it's in the making."""
     number, full = current()
-    match = re.fullmatch(r"v(" + NUMBER + r")(-[0-9A-Za-z.-]+)?", tag)
+    match = re.fullmatch(r"v(" + NUMBER + r")(-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", tag)
     if not match:
         return ["The tag {!r} isn't v<version>, such as v{}".format(tag, number)]
     if match.group(1) != number:
