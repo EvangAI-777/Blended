@@ -479,7 +479,7 @@ ID *BKE_lib_override_library_create_from_id(Main *bmain,
     }
 
     ID *other_id;
-    FOREACH_MAIN_ID_BEGIN (bmain, other_id) {
+    FOREACH_MAIN_ID_ALL_BEGIN (bmain, other_id) {
       if ((other_id->tag & ID_TAG_DOIT) != 0 && !ID_IS_LINKED(other_id)) {
         /* Note that using ID_REMAP_SKIP_INDIRECT_USAGE below is superfluous, as we only remap
          * local IDs usages anyway. */
@@ -670,7 +670,7 @@ bool BKE_lib_override_library_create_from_tag(Main *bmain,
     /* Still checking the whole Main, that way we can tag other local IDs as needing to be
      * remapped to use newly created overriding IDs, if needed. */
     ID *id;
-    FOREACH_MAIN_ID_BEGIN (bmain, id) {
+    FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
       ID *other_id;
       /* In case we created new overrides as 'no main', they are not accessible directly in this
        * loop, but we can get to them through their reference's `newid` pointer. */

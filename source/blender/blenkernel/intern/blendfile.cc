@@ -920,6 +920,10 @@ static void kept_ui_screens_move(Main *old_bmain, Main *new_bmain)
    * over a deregistered type. */
   BLI_assert(BLI_listbase_is_empty(&new_bmain->screens));
   std::swap(new_bmain->screens, old_bmain->screens);
+}
+
+static void kept_ui_screens_session_uid_renew(Main *new_bmain)
+{
   for (bScreen &screen : new_bmain->screens) {
     /* Necessary as all `session_uid` are renewed on blendfile loading. */
     BKE_lib_libblock_session_uid_renew(&screen.id);
@@ -1100,7 +1104,74 @@ static void kept_ui_remap_apply(ReuseOldBMainData *reuse_data,
       IDWALK_NOP);
 }
 
+/**
+ * Undo reads into a new #Main as well, but keeps IDs and their session UID's. Move the window
+ * manager and the screens over, and update their pointers to IDs that got a new address, or are
+ * gone in this undo step. The undo code of the reader (#read_undo_reuse_noundo_local_ids and
+ * #read_undo_remap_noundo_data) does the same for the registered types that ignore undo.
+ */
+static void kept_ui_move_for_undo(Main *old_bmain, Main *new_bmain)
+{
+  BLI_assert(BLI_listbase_is_empty(&new_bmain->wm));
+  std::swap(new_bmain->wm, old_bmain->wm);
+  kept_ui_screens_move(old_bmain, new_bmain);
+
+  wmWindowManager *wm = static_cast<wmWindowManager *>(new_bmain->wm.first);
+  if (wm == nullptr) {
+    return;
+  }
+
+  IDNameLib_Map *id_map = BKE_main_idmap_create(
+      new_bmain, false, nullptr, MAIN_IDMAP_TYPE_UID);
+  kept_ui_foreach_id(
+      new_bmain,
+      wm,
+      [&](LibraryIDLinkCallbackData *cb_data) {
+        if (cb_data->cb_flag & (IDWALK_CB_EMBEDDED | IDWALK_CB_EMBEDDED_NOT_OWNING)) {
+          return int(IDWALK_RET_NOP);
+        }
+        ID **id_p = cb_data->id_pointer;
+        /* The old #Main still exists, so removed IDs can be accessed here. Deregistered IDs are
+         * kept on undo (or are the UI itself), pointers to them stay valid. */
+        if (*id_p != nullptr && BKE_idtype_get_info_from_id(*id_p) != nullptr) {
+          *id_p = BKE_main_idmap_lookup_uid(id_map, (*id_p)->session_uid);
+        }
+        return int(IDWALK_RET_NOP);
+      },
+      nullptr,
+      IDWALK_NOP);
+  BKE_main_idmap_destroy(id_map);
+}
+
 /** \} */
+
+/**
+ * Count what the kept UI uses. #BKE_main_id_refcount_recompute starts from zero, and doesn't get
+ * to the window manager and the screens (see #kept_ui_foreach_id).
+ */
+static void kept_ui_refcount_add(Main *bmain)
+{
+  wmWindowManager *wm = static_cast<wmWindowManager *>(bmain->wm.first);
+  if (wm == nullptr) {
+    return;
+  }
+  kept_ui_foreach_id(
+      bmain,
+      wm,
+      [](LibraryIDLinkCallbackData *cb_data) {
+        if (ID *id = *cb_data->id_pointer) {
+          if (cb_data->cb_flag & IDWALK_CB_USER) {
+            id_us_plus_no_lib(id);
+          }
+          if (cb_data->cb_flag & IDWALK_CB_USER_ONE) {
+            id_us_ensure_real(id);
+          }
+        }
+        return int(IDWALK_RET_NOP);
+      },
+      nullptr,
+      IDWALK_READONLY);
+}
 
 static void wm_data_consistency_ensure(wmWindowManager *curwm,
                                        Scene *cur_scene,
@@ -1222,6 +1293,7 @@ static void setup_app_data(bContext *C,
     {
       kept_wm = wm_setup_data->old_wm;
       kept_ui_screens_move(reuse_data.old_bmain, reuse_data.new_bmain);
+      kept_ui_screens_session_uid_renew(reuse_data.new_bmain);
     }
 
     /* Needs to happen after all data from `old_bmain` has been moved into new one. */
@@ -1261,6 +1333,10 @@ static void setup_app_data(bContext *C,
         }
       }
     }
+  }
+
+  if (mode == LOAD_UNDO) {
+    kept_ui_move_for_undo(reuse_data.old_bmain, reuse_data.new_bmain);
   }
 
   /* Logic for 'track_undo_scene' is to keep using the scene which the active screen has, as long
@@ -1484,6 +1560,7 @@ static void setup_app_data(bContext *C,
   /* Both undo and regular file loading can perform some fairly complex ID manipulation, simpler
    * and safer to fully redo reference-counting. This is a relatively cheap process anyway. */
   BKE_main_id_refcount_recompute(bmain, false);
+  kept_ui_refcount_add(bmain);
 
   BLI_assert(BKE_main_namemap_validate(*bmain));
 
@@ -1671,6 +1748,13 @@ void BKE_blendfile_read_make_empty(bContext *C)
     FOREACH_MAIN_LISTBASE_ID_END;
   }
   FOREACH_MAIN_LISTBASE_END;
+
+  for (const short id_code : DEREGISTERED_ID_CODES) {
+    lb = which_libbase(bmain, id_code);
+    while ((id = static_cast<ID *>(lb->first))) {
+      BKE_id_delete(bmain, id);
+    }
+  }
 }
 
 /** \} */
@@ -2419,7 +2503,7 @@ void PartialWriteContext::remove_unused(const bool clear_extra_user)
 
   if (clear_extra_user) {
     ID *id_iter;
-    FOREACH_MAIN_ID_BEGIN (&this->bmain, id_iter) {
+    FOREACH_MAIN_ID_ALL_BEGIN (&this->bmain, id_iter) {
       id_us_clear_real(id_iter);
     }
     FOREACH_MAIN_ID_END;
@@ -2430,7 +2514,7 @@ void PartialWriteContext::remove_unused(const bool clear_extra_user)
              "Removing %d unused IDs from current partial write context",
              parameters.num_total[INDEX_ID_NULL]);
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (&this->bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (&this->bmain, id_iter) {
     if ((id_iter->tag & ID_TAG_DOIT) != 0) {
       BKE_main_idmap_remove_id(matching_uid_map_, id_iter);
     }
@@ -2454,7 +2538,7 @@ bool PartialWriteContext::is_valid()
   ID *id_iter;
 
   /* Fill `ids_in_context`, check uniqueness of session_uid's. */
-  FOREACH_MAIN_ID_BEGIN (&this->bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (&this->bmain, id_iter) {
     ids_in_context.add(id_iter);
     if (session_uids_in_context.contains(id_iter->session_uid)) {
       CLOG_ERROR(&LOG_PARTIALWRITE, "ID %s does not have a unique session_uid", id_iter->name);
@@ -2498,7 +2582,7 @@ bool PartialWriteContext::is_valid()
     }
     return IDWALK_RET_NOP;
   };
-  FOREACH_MAIN_ID_BEGIN (&this->bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (&this->bmain, id_iter) {
     BKE_library_foreach_ID_link(
         &this->bmain, id_iter, id_validate_dependencies_cb, nullptr, IDWALK_READONLY);
   }

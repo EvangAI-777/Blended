@@ -138,6 +138,20 @@ static void greasepencil_foreach_id(ID *id, LibraryForeachIDData *data)
   }
 }
 
+const DeregisteredIDType DeregisteredIDType_ID_GD_LEGACY = {
+    .id_code = ID_GD_LEGACY,
+    .name = "Annotation",
+    .name_plural = "annotations",
+    .ui_name_plural = N_("Annotations"),
+    .struct_size = sizeof(bGPdata),
+    .struct_new = []() { return &MEM_new<bGPdata>("bGPdata")->id; },
+    .copy_data = greasepencil_copy_data,
+    .free_data = greasepencil_free_data,
+    .foreach_id = greasepencil_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = nullptr,
+};
+
 static void greasepencil_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   bGPdata *gpd = id_cast<bGPdata *>(id);
@@ -1194,7 +1208,6 @@ void BKE_gpencil_palette_ensure(Main *bmain, Scene *scene)
   if (palette == nullptr) {
     /* Fall back to creating a palette. */
     palette = BKE_palette_add(bmain, palette_id);
-    id_us_min(&palette->id);
 
     /* Create Colors. */
     for (int i = 0; i < ARRAY_SIZE(hexcol); i++) {

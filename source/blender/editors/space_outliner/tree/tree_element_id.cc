@@ -73,6 +73,10 @@ std::unique_ptr<TreeElementID> TreeElementID::create_from_id(TreeElement &legacy
     case ID_TXT:
     case ID_SO:
     case ID_PAL:
+    case ID_PA:
+    case ID_TE:
+    case ID_LS:
+    case ID_GD_LEGACY:
       return std::make_unique<TreeElementID>(legacy_te, id);
   }
 

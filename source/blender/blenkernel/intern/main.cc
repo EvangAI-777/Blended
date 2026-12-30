@@ -29,6 +29,10 @@
 #include "BKE_bpath.hh"
 #include "BKE_global.hh"
 #include "BKE_idtype.hh"
+#include "BKE_brush.hh"
+#include "BKE_lattice.hh"
+#include "BKE_lightprobe.h"
+#include "BKE_mask.hh"
 #include "BKE_lib_id.hh"
 #include "BKE_lib_query.hh"
 #include "BKE_lib_remap.hh"
@@ -36,7 +40,9 @@
 #include "BKE_main.hh"
 #include "BKE_main_idmap.hh"
 #include "BKE_main_namemap.hh"
+#include "BKE_paint.hh"
 #include "BKE_report.hh"
+#include "BKE_vfont.hh"
 
 #include "IMB_colormanagement.hh"
 #include "IMB_imbuf.hh"
@@ -162,7 +168,7 @@ void BKE_main_clear(Main &bmain)
     BLI_listbase_clear(lb);
   }
 
-  /* Drain the four non-indexed Scar 2 listbases that are NOT in BKE_main_lists_get.
+  /* Drain the non-indexed Scar 2 listbases that are NOT in BKE_main_lists_get.
    * These must be freed here (after all Objects are freed by the indexed loop above) because
    * live Object fields hold pointers into these listbases during the session:
    *   bmain.particles  — ParticleSystem::part (live ParticleSettings *)
@@ -182,7 +188,20 @@ void BKE_main_clear(Main &bmain)
     drain_scar2_lb(bmain.textures);
     drain_scar2_lb(bmain.curves);
     drain_scar2_lb(bmain.linestyles);
+    /* Annotations: scenes, node trees, movie clips and editors point to them. */
+    drain_scar2_lb(bmain.gpencils);
   }
+  /* Palettes have a drain of their own, which also runs after reading a file. It is needed here
+   * too, because #BKE_gpencil_palette_ensure and operators add palettes later. No data-block
+   * points to them: brushes embed their palette. */
+  BKE_palette_drain_from_bmain(&bmain);
+  /* Lattices made after reading the file, and fonts, which text loads when it needs them. After
+   * the objects and curves, which point to them. */
+  BKE_lattice_drain_from_bmain(&bmain);
+  BKE_vfont_drain_from_bmain(&bmain);
+  BKE_mask_drain_from_bmain(&bmain);
+  BKE_lightprobe_drain_from_bmain(&bmain);
+  BKE_brush_drain_from_bmain(&bmain);
 
   if (bmain.relations) {
     BKE_main_relations_free(&bmain);
@@ -561,7 +580,7 @@ bool BKE_main_is_empty(Main *bmain)
 {
   bool result = true;
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_iter) {
     result = false;
     break;
   }
@@ -656,7 +675,7 @@ void BKE_main_relations_create(Main *bmain, const short flag)
   bmain->relations->flag = flag;
 
   ID *id;
-  FOREACH_MAIN_ID_BEGIN (bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
     const LibraryForeachIDFlag idwalk_flag = IDWALK_READONLY |
                                              ((flag & MAINIDRELATIONS_INCLUDE_UI) != 0 ?
                                                   IDWALK_INCLUDE_UI :
@@ -713,7 +732,7 @@ Set<const ID *> *BKE_main_set_create(Main *bmain, Set<const ID *> *set)
   }
 
   ID *id;
-  FOREACH_MAIN_ID_BEGIN (bmain, id) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id) {
     set->add(id);
   }
   FOREACH_MAIN_ID_END;
@@ -1063,6 +1082,20 @@ ListBaseT<ID> *which_libbase(Main *bmain, short type)
   return nullptr;
 }
 
+MainListsAllArray BKE_main_lists_all_get(Main &bmain)
+{
+  MainListsAllArray lists;
+  int i = 0;
+  for (ListBaseT<ID> *lb : BKE_main_lists_get(bmain)) {
+    lists[i++] = lb;
+  }
+  for (const short id_code : DEREGISTERED_ID_CODES) {
+    lists[i++] = which_libbase(&bmain, id_code);
+  }
+  BLI_assert(i == lists.size());
+  return lists;
+}
+
 MainListsArray BKE_main_lists_get(Main &bmain)
 {
   MainListsArray lb{};
@@ -1106,9 +1139,9 @@ MainListsArray BKE_main_lists_get(Main &bmain)
   /* Intentionally excluded — Blended 0.5.0 Bucket 3 fold-downs (Scar 2):
    * bmain.lattices, bmain.palettes, and bmain.masks are kept as non-indexed runtime listbases
    * so that which_libbase() routing and blenloader versioning paths remain intact.
-   * They are NOT registered ID types (INIT_TYPE removed) and are NOT freed by
-   * BKE_main_free — this is the known Category C deferred memory leak, accepted
-   * until a post-read drain pass is added in a future version. */
+   * They are NOT registered ID types (INIT_TYPE removed), so the loop over this array doesn't
+   * free them. BKE_main_clear drains every such listbase after that loop, and readfile.cc drains
+   * some of them after reading a file. */
 
   return lb;
 }

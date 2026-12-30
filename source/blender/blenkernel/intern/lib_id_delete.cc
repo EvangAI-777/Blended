@@ -23,9 +23,12 @@
 
 #include "BKE_anim_data.hh"
 #include "BKE_asset.hh"
+#include "BKE_curve.hh"
+#include "BKE_gpencil_legacy.h"
 #include "BKE_idprop.hh"
 #include "BKE_idtype.hh"
 #include "BKE_key.hh"
+#include "BKE_lattice.hh"
 #include "BKE_layer.hh"
 #include "BKE_lib_id.hh"
 #include "BKE_lib_override.hh"
@@ -87,6 +90,13 @@ void BKE_libblock_free_datablock(ID *id, const int /*flag*/)
   if (idtype_info != nullptr) {
     if (idtype_info->free_data != nullptr) {
       idtype_info->free_data(id);
+    }
+    return;
+  }
+
+  if (const DeregisteredIDType *type = BKE_idtype_deregistered_get(GS(id->name))) {
+    if (type->free_data != nullptr) {
+      type->free_data(id);
     }
     return;
   }
@@ -316,7 +326,7 @@ static size_t id_delete(Main *bmain, Set<ID *> &ids_to_delete, const BKEIDDelete
   const int remapping_flags = (ID_REMAP_STORE_NEVER_NULL_USAGE | ID_REMAP_FORCE_NEVER_NULL_USAGE |
                                ID_REMAP_FORCE_INTERNAL_RUNTIME_POINTERS | extra_remapping_flags);
 
-  MainListsArray lbarray = BKE_main_lists_get(*bmain);
+  MainListsAllArray lbarray = BKE_main_lists_all_get(*bmain);
   const int base_count = lbarray.size();
 
   BKE_main_lock(bmain);
@@ -458,7 +468,7 @@ size_t BKE_id_multi_tagged_delete(Main *bmain, const BKEIDDeleteOptions &options
 {
   Set<ID *> ids_to_delete;
   ID *id_iter;
-  FOREACH_MAIN_ID_BEGIN (bmain, id_iter) {
+  FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_iter) {
     if (id_iter->tag & ID_TAG_DOIT) {
       ids_to_delete.add(id_iter);
     }

@@ -51,6 +51,13 @@ void wm_exit_schedule_delayed(const bContext *C);
 extern void wm_close_and_free(bContext *C, wmWindowManager *);
 
 /**
+ * Free the runtime UI of \a bmain on exit: window managers (with their windows, key-maps and undo
+ * stack), the workspaces shown in the windows and all screens. Their ID types are deregistered,
+ * so #BKE_main_free doesn't reach them.
+ */
+void wm_runtime_ui_free_on_exit(Main *bmain);
+
+/**
  * On startup, it adds all data, for matching.
  */
 extern void wm_add_default(Main *bmain, bContext *C);

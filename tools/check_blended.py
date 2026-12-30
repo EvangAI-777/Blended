@@ -14,12 +14,20 @@ hardware (docs/runtime-audit.md, Category D). None of them needs a build:
   `IDTypeInfo` the allocation returns null and the caller dereferences it (Scar 10).
 - `bpy.types` references to RNA types removed with their ID type. `bpy.types.MetaBall` stopped
   Cycles from registering in build 110.
+- Operators that went with their ID type, still named in a shortcut, a menu or a script. The metaball
+  and paint-curve shortcuts stayed in both keymaps until December 2026, and warned at every start.
+- Lists that `bpy.data` no longer has, still used by a script that Blended ships. SVG import and Rigify's
+  spline rigs stopped at `bpy.data.curves` until December 2026.
 - `LISTBASE_FOREACH` outside `listbase.cc`, where it is a file-local macro. It broke the
   build 104 compile (Scar 24).
+- The Codex Standard in `CLAUDE.md`: all steps are there, with the same words as in Fun-Innovation and
+  Possibility.
 
 Usage: python3 tools/check_blended.py   (from the repository root; exit code 1 on any failure)
 """
 
+import ast
+import hashlib
 import os
 import re
 import sys
@@ -39,6 +47,19 @@ NON_ID_CODES = {
 
 # RNA types removed together with their ID type (BLENDED.md §10).
 REMOVED_RNA_TYPES = ("MetaBall", "Speaker", "PaintCurve", "CacheFile")
+
+# Lists that `bpy.data` lost with the ID types of 0.2.0-0.5.0
+REMOVED_DATA_LISTS = (
+    "annotations", "brushes", "cache_files", "curves", "fonts", "lattices", "lightprobes", "linestyles", "masks",
+    "metaballs", "paint_curves", "palettes", "particles", "speakers", "textures", "workspaces",
+)
+
+# Operators that are gone with those types. `texture.new` is gone too, but the texture
+# fields still name it: docs/runtime-audit.md, known gaps.
+REMOVED_OPERATORS = (
+    r"mball\.(?!blend\b)\w+", r"paintcurve\.\w+", r"cachefile\.\w+", r"nla\.soundclip_add", r"object\.metaball_add",
+    r"object\.speaker_add", r"object\.particle_system_(?:add|remove)", r"particle\.particle_system_remove_all",
+)
 
 SOURCE_EXTENSIONS = (".c", ".cc", ".cpp", ".h", ".hh")
 
@@ -128,6 +149,42 @@ def check_removed_rna_types():
     return errors
 
 
+def check_removed_operators():
+    pattern = re.compile(r"(?:bpy\.ops\.|[\"'])(" + "|".join(REMOVED_OPERATORS) + r")\b")
+    errors = []
+    for subdir in PYTHON_DIRS + ("tests", "tools"):
+        for path in walk(subdir, (".py",)):
+            # Its own list, the generated map of links into Blender's manual, and the test whose files are
+            # written by a real Blender, with Blender's operators
+            if rel(path) in {
+                    "tools/check_blended.py", "scripts/modules/_rna_manual_reference.py",
+                    "tests/python/blended_import_test.py"}:
+                continue
+            text = read(path)
+            for match in pattern.finditer(text):
+                errors.append("{}:{}: {} no longer exists (removed with its ID type)".format(
+                    rel(path), line_of(text, match.start()), match.group(1)))
+    return errors
+
+
+def check_removed_data_lists():
+    errors = []
+    for path in walk("scripts", (".py",)):
+        try:
+            tree = ast.parse(read(path))
+        except SyntaxError:
+            continue  # `check_python_syntax` reports it
+        for node in ast.walk(tree):
+            if (
+                    isinstance(node, ast.Attribute) and node.attr in REMOVED_DATA_LISTS and
+                    isinstance(node.value, ast.Attribute) and node.value.attr == "data" and
+                    isinstance(node.value.value, ast.Name) and node.value.value.id == "bpy"
+            ):
+                errors.append("{}:{}: bpy.data.{} does not exist in Blended; for curves, surfaces and text use "
+                              "bpy_extras.object_utils.curve_data_new".format(rel(path), node.lineno, node.attr))
+    return errors
+
+
 def check_listbase_foreach():
     allowed = "source/blender/blenlib/intern/listbase.cc"
     pattern = re.compile(r"\bLISTBASE_FOREACH\w*\s*\(")
@@ -142,11 +199,46 @@ def check_listbase_foreach():
     return errors
 
 
+# The same in all three repositories. When the standard changes, change it in all three, and this too.
+CODEX_STANDARD_FINGERPRINT = "974940099ad80b9f"
+
+
+def check_codex_standard():
+    text = read(os.path.join(ROOT, "CLAUDE.md"))
+    start, end = "<!-- codex-standard:start", "<!-- codex-standard:end -->"
+    if text.count(start) != 1 or text.count(end) != 1:
+        return ["CLAUDE.md: the start or the end of the Codex Standard is missing"]
+    standard = text[text.index(start):text.index(end)]
+    errors = ["CLAUDE.md: step {} of the Codex Standard is missing".format(step)
+              for step in range(9) if "\n### {}. ".format(step) not in standard]
+    # The other two write Charlie where Blended writes Charles.
+    words = " ".join(standard.replace("Charles", "Charlie").split())
+    found = hashlib.sha256(words.encode("utf-8")).hexdigest()[:16]
+    if found != CODEX_STANDARD_FINGERPRINT:
+        errors.append("CLAUDE.md: the Codex Standard changed here. Change Fun-Innovation and Possibility, too, "
+                      "and put {} into the check of each".format(found))
+    # What belongs to it: Blended's part, the box in the template, and what Codex reads by itself.
+    for path, words in (
+        ("CLAUDE.md", "### The Codex Standard in Blended"),
+        (".github/pull_request_template.md", "- [ ] The Codex Standard in `CLAUDE.md` was followed, steps 0 to 8"),
+        (".claude/rules/code.md", "steps 2 and 3 of the Codex Standard"),
+        (".claude/rules/docs.md", "(Codex Standard, step 4)"),
+        ("AGENTS.md", "Claude follows the Codex Standard in `CLAUDE.md` for every change, steps 0 to 8"),
+    ):
+        full = os.path.join(ROOT, path)
+        if not os.path.exists(full) or words not in read(full):
+            errors.append("{}: what it says about the Codex Standard is missing: {!r}".format(path, words))
+    return errors
+
+
 CHECKS = (
     ("Python syntax", check_python_syntax),
     ("Deregistered ID allocation", check_deregistered_allocation),
     ("Removed RNA types", check_removed_rna_types),
+    ("Removed operators", check_removed_operators),
+    ("Removed bpy.data lists", check_removed_data_lists),
     ("LISTBASE_FOREACH outside listbase.cc", check_listbase_foreach),
+    ("Codex Standard in CLAUDE.md", check_codex_standard),
 )
 
 

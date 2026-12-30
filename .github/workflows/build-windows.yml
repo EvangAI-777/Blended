@@ -266,12 +266,13 @@ jobs:
     # File > Open of a legacy .blend, Save As .blended and reopen, launcher keymap, Cycles,
     # File > New, a small Cycles render, the first-run copy from a seeded Blender folder and a
     # second start that must
-    # load the saved preferences. Any Python Traceback or SyntaxError in either log fails it.
+    # load the saved preferences. Then the table of deregistered ID types against every kind of
+    # issue (blended_id_types_test.py). Any Python Traceback or SyntaxError in either log fails it.
     # Runs after the upload so a failing build is still downloadable for debugging; a failure
     # blocks the GitHub Release.
     - name: Smoke test (headless)
       shell: pwsh
-      timeout-minutes: 15
+      timeout-minutes: 30
       run: |
         $exe   = Join-Path $env:PACKAGE_DIR 'Blended.exe'
         $out   = Join-Path $env:RUNNER_TEMP 'blended-smoke'
@@ -293,6 +294,11 @@ jobs:
           $text = (Get-Content $stdout, $stderr -Raw -ErrorAction SilentlyContinue) -join "`n"
           if ($text -match 'Traceback|SyntaxError') {
             Write-Host "::error::Smoke test log contains a Python Traceback or SyntaxError"
+            exit 1
+          }
+          # Blended prints this at quit when something it allocated was not freed.
+          if ($text -match 'Not freed memory blocks') {
+            Write-Host "::error::Blended quit without freeing all its memory"
             exit 1
           }
         }
@@ -329,6 +335,13 @@ jobs:
           exit 1
         }
         Assert-CleanLog "$out\stdout2.txt" "$out\stderr2.txt"
+
+        # Every deregistered ID type against every kind of issue, one short start per cell.
+        python "$env:SRC_DIR\tests\python\blended_id_types_test.py" $exe --logs "$out\id_types"
+        if ($LASTEXITCODE -ne 0) {
+          Write-Host "::error::Some deregistered ID types failed (see the table above)"
+          exit 1
+        }
 
     # ── Release files (tags only) ─────────────────────────────
     # The release itself is published by the `release` job, which is the only job with write

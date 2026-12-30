@@ -18,6 +18,7 @@
 
 #include "MEM_guardedalloc.h"
 
+#include "DNA_boid_types.h"
 #include "DNA_cloth_types.h"
 #include "DNA_collection_types.h"
 #include "DNA_curve_types.h"
@@ -3771,6 +3772,129 @@ void object_remove_particle_system(Main *bmain,
   DEG_id_tag_update(&ob->id, ID_RECALC_SYNC_TO_EVAL);
 }
 
+static void particle_settings_free_data(ID *id)
+{
+  ParticleSettings &part = *id_cast<ParticleSettings *>(id);
+  for (MTex *&mtex : part.mtex) {
+    MEM_SAFE_DELETE(mtex);
+  }
+
+  for (CurveMapping **curve : {&part.clumpcurve, &part.roughcurve, &part.twistcurve}) {
+    if (*curve) {
+      BKE_curvemapping_free(*curve);
+      *curve = nullptr;
+    }
+  }
+
+  BKE_partdeflect_free(part.pd);
+  BKE_partdeflect_free(part.pd2);
+  part.pd = part.pd2 = nullptr;
+  MEM_SAFE_DELETE(part.effector_weights);
+
+  BLI_freelistN(&part.instance_weights);
+
+  boid_free_settings(part.boids);
+  part.boids = nullptr;
+  MEM_SAFE_DELETE(part.fluid);
+}
+
+static void particle_settings_copy_data(Main * /*bmain*/,
+                                        std::optional<Library *> /*owner_library*/,
+                                        ID *id_dst,
+                                        const ID *id_src,
+                                        const int /*flag*/)
+{
+  ParticleSettings *part_dst = id_cast<ParticleSettings *>(id_dst);
+  const ParticleSettings *part_src = id_cast<const ParticleSettings *>(id_src);
+
+  for (int i = 0; i < MAX_MTEX; i++) {
+    if (part_src->mtex[i]) {
+      part_dst->mtex[i] = MEM_dupalloc(part_src->mtex[i]);
+    }
+  }
+  if (part_src->clumpcurve) {
+    part_dst->clumpcurve = BKE_curvemapping_copy(part_src->clumpcurve);
+  }
+  if (part_src->roughcurve) {
+    part_dst->roughcurve = BKE_curvemapping_copy(part_src->roughcurve);
+  }
+  if (part_src->twistcurve) {
+    part_dst->twistcurve = BKE_curvemapping_copy(part_src->twistcurve);
+  }
+
+  part_dst->pd = BKE_partdeflect_copy(part_src->pd);
+  part_dst->pd2 = BKE_partdeflect_copy(part_src->pd2);
+  if (part_src->effector_weights) {
+    part_dst->effector_weights = MEM_dupalloc(part_src->effector_weights);
+  }
+
+  BLI_duplicatelist(&part_dst->instance_weights, &part_src->instance_weights);
+
+  part_dst->boids = boid_copy_settings(part_src->boids);
+  if (part_src->fluid) {
+    part_dst->fluid = MEM_dupalloc(part_src->fluid);
+  }
+}
+
+static void particle_settings_foreach_id(ID *id, LibraryForeachIDData *data)
+{
+  ParticleSettings *part = id_cast<ParticleSettings *>(id);
+
+  BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, part->instance_collection, IDWALK_CB_USER);
+  BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, part->instance_object, IDWALK_CB_NOP);
+  BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, part->bb_ob, IDWALK_CB_NOP);
+  BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, part->collision_group, IDWALK_CB_NOP);
+
+  for (MTex *mtex : part->mtex) {
+    if (mtex) {
+      BKE_LIB_FOREACHID_PROCESS_FUNCTION_CALL(data, BKE_texture_mtex_foreach_id(data, mtex));
+    }
+  }
+
+  if (part->effector_weights) {
+    BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, part->effector_weights->group, IDWALK_CB_USER);
+  }
+  for (PartDeflect *pd : {part->pd, part->pd2}) {
+    if (pd) {
+      BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, pd->tex, IDWALK_CB_USER);
+      BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, pd->f_source, IDWALK_CB_NOP);
+    }
+  }
+
+  if (part->boids) {
+    for (BoidState &state : part->boids->states) {
+      for (BoidRule &rule : state.rules) {
+        if (rule.type == eBoidRuleType_Avoid) {
+          BoidRuleGoalAvoid *avoid = reinterpret_cast<BoidRuleGoalAvoid *>(&rule);
+          BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, avoid->ob, IDWALK_CB_NOP);
+        }
+        else if (rule.type == eBoidRuleType_FollowLeader) {
+          BoidRuleFollowLeader *leader = reinterpret_cast<BoidRuleFollowLeader *>(&rule);
+          BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, leader->ob, IDWALK_CB_NOP);
+        }
+      }
+    }
+  }
+
+  for (ParticleDupliWeight &weight : part->instance_weights) {
+    BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, weight.ob, IDWALK_CB_NOP);
+  }
+}
+
+const DeregisteredIDType DeregisteredIDType_ID_PA = {
+    .id_code = ID_PA,
+    .name = "ParticleSettings",
+    .name_plural = "particles",
+    .ui_name_plural = N_("Particles"),
+    .struct_size = sizeof(ParticleSettings),
+    .struct_new = []() { return &MEM_new<ParticleSettings>("ParticleSettings")->id; },
+    .copy_data = particle_settings_copy_data,
+    .free_data = particle_settings_free_data,
+    .foreach_id = particle_settings_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = nullptr,
+};
+
 ParticleSettings *BKE_particlesettings_add(Main *bmain, const char *name)
 {
   /* ID_PA is removed from the IDType registry (no INIT_TYPE, no INDEX_ID_PA), so
@@ -3806,6 +3930,9 @@ ParticleSettings *BKE_particlesettings_add(Main *bmain, const char *name)
   bmain->is_memfile_undo_written = false;
   BKE_main_unlock(bmain);
   BKE_lib_libblock_session_uid_ensure(&part->id);
+  /* What the type's own init function did. The physics code and the dependency graph read these
+   * without checking. */
+  part->effector_weights = BKE_effector_add_weights(nullptr);
   return part;
 }
 
@@ -5408,8 +5535,9 @@ void BKE_particle_system_blend_read_after_liblink(BlendLibReader * /*reader*/,
       BKE_modifier_remove_from_list(ob, reinterpret_cast<ModifierData *>(psmd));
       BKE_modifier_free(reinterpret_cast<ModifierData *>(psmd));
 
+      /* Everything read with it goes too, the settings it belonged to are not written to files. */
       BLI_remlink(particles, &psys);
-      MEM_delete(&psys);
+      psys_free(ob, &psys);
     }
   }
 }

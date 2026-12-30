@@ -33,6 +33,7 @@
 #include "BLI_utility_mixins.hh"
 #include "BLI_vector_set.hh"
 
+#include "BKE_idtype.hh"    /* For DEREGISTERED_ID_CODES. */
 #include "BKE_lib_query.hh" /* For LibraryForeachIDCallbackFlag. */
 struct MainLock;
 namespace blender {
@@ -659,6 +660,21 @@ void BKE_main_library_weak_reference_add(ID *local_id,
   } \
   ((void)0)
 
+/** Same as #FOREACH_MAIN_LISTBASE_BEGIN, for #BKE_main_lists_all_get. */
+#define FOREACH_MAIN_LISTBASE_ALL_BEGIN(_bmain, _lb) \
+  { \
+    MainListsAllArray _lbarray = BKE_main_lists_all_get(*(_bmain)); \
+    size_t _i = _lbarray.size(); \
+    while (_i--) { \
+      (_lb) = _lbarray[_i];
+
+/** Same as #FOREACH_MAIN_ID_BEGIN, for #BKE_main_lists_all_get. Ends with #FOREACH_MAIN_ID_END. */
+#define FOREACH_MAIN_ID_ALL_BEGIN(_bmain, _id) \
+  { \
+    ListBaseT<ID> *_lb; \
+    FOREACH_MAIN_LISTBASE_ALL_BEGIN ((_bmain), _lb) { \
+      FOREACH_MAIN_LISTBASE_ID_BEGIN (_lb, (_id))
+
 /**
  * Top level `foreach`-like macro allowing to loop over all IDs in a given #Main data-base.
  *
@@ -747,6 +763,19 @@ using MainListsArray = std::array<ListBaseT<ID> *, INDEX_ID_MAX - 1>;
  * enum definitions in `DNA_ID.h`. See also the #FOREACH_MAIN_ID_BEGIN macro in `BKE_main.hh`
  */
 MainListsArray BKE_main_lists_get(Main &bmain);
+
+/** The lists of #BKE_main_lists_get, followed by those of #DEREGISTERED_ID_CODES. */
+using MainListsAllArray =
+    std::array<ListBaseT<ID> *, INDEX_ID_MAX - 1 + DEREGISTERED_ID_TYPES_NUM>;
+
+/**
+ * Same as #BKE_main_lists_get, plus the lists of deregistered types that are still in use.
+ *
+ * Use this for everything that has to reach every ID in memory: user counts, relations, tags,
+ * remapping, deleting. Use #BKE_main_lists_get where only registered types can take part: reading,
+ * writing, linking and library overrides.
+ */
+MainListsAllArray BKE_main_lists_all_get(Main &bmain);
 
 /**
  * An iterator over all IDs in the given Main.

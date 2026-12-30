@@ -126,6 +126,20 @@ static void palette_foreach_working_space_color(ID *id,
   }
 }
 
+const DeregisteredIDType DeregisteredIDType_ID_PAL = {
+    .id_code = ID_PAL,
+    .name = "Palette",
+    .name_plural = "palettes",
+    .ui_name_plural = N_("Palettes"),
+    .struct_size = sizeof(Palette),
+    .struct_new = []() { return &MEM_new<Palette>("Palette")->id; },
+    .copy_data = palette_copy_data,
+    .free_data = palette_free_data,
+    .foreach_id = nullptr,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = palette_foreach_working_space_color,
+};
+
 static void palette_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   Palette *palette = id_cast<Palette *>(id);
@@ -1233,7 +1247,9 @@ Palette *BKE_palette_add(Main *bmain, const char *name)
   Palette *palette = MEM_new<Palette>("Palette");
   BKE_libblock_runtime_ensure(palette->id);
   *(reinterpret_cast<short *>(palette->id.name)) = ID_PAL;
-  palette->id.us = 1;
+  /* No user yet: nothing takes over the one new data-blocks start with, the fake user below is what
+   * keeps the palette. */
+  palette->id.us = 0;
   {
     ListBaseT<ID> *lb = which_libbase(bmain, ID_PAL);
     BKE_main_lock(bmain);

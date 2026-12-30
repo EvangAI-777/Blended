@@ -1429,6 +1429,10 @@ static Scene *rna_3DViewShading_scene(PointerRNA *ptr)
   if (GS(id->name) == ID_SCE) {
     return id_cast<Scene *>(id);
   }
+  else if (GS(id->name) == ID_WM_LEGACY) {
+    /* For XR shading settings. */
+    return nullptr;
+  }
   else {
     bScreen *screen = id_cast<bScreen *>(ptr->owner_id);
     return WM_windows_scene_get_from_screen(static_cast<wmWindowManager *>(G_MAIN->wm.first),
@@ -1441,6 +1445,10 @@ static ViewLayer *rna_3DViewShading_view_layer(PointerRNA *ptr)
   /* Get scene, depends if using 3D view or OpenGL render settings. */
   ID *id = ptr->owner_id;
   if (GS(id->name) == ID_SCE) {
+    return nullptr;
+  }
+  else if (GS(id->name) == ID_WM_LEGACY) {
+    /* For XR shading settings. */
     return nullptr;
   }
   else {

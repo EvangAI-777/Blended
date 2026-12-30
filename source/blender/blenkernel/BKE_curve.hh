@@ -30,6 +30,8 @@ struct Curve;
 struct Depsgraph;
 struct DispList;
 struct GHash;
+struct ID;
+struct LibraryForeachIDData;
 struct Main;
 struct MDeformVert;
 struct Nurb;
@@ -179,7 +181,7 @@ const ListBaseT<Nurb> *BKE_curve_editNurbs_get_for_read(const Curve *cu);
 
 void BKE_curve_bevelList_free(ListBaseT<BevList> *bev);
 void BKE_curve_bevelList_make(Object *ob, const ListBaseT<Nurb> *nurbs, bool for_render);
-ListBaseT<DispList> BKE_curve_bevel_make(const Curve *curve);
+ListBaseT<DispList> BKE_curve_bevel_make(const Depsgraph *depsgraph, const Curve *curve);
 
 /**
  * Forward differencing method for bezier curve.

@@ -17,7 +17,8 @@ are locked: don't propose restoring something it removed.
 Built with Claude (Anthropic) as implementation partner and Codex (OpenAI) as reviewer of every pull request, across the whole project, not a version range (`BLENDED.md` §4, "Built with Claude and Codex").
 
 Status: 1.0.0-dev, Phase 1 runtime audit. Charles runs each Windows CI build on hardware
-and reports; fixes go in through pull requests. `docs/runtime-audit.md` lists known runtime
+and reports; fixes go in through pull requests. Claude tries each build's
+hands-on list on Linux first, in a real window (`tests/python/blended_window_test.py`). `docs/runtime-audit.md` lists known runtime
 behavior (Categories A–D). Check it before reporting expected behavior as a bug.
 
 ## Map
@@ -25,13 +26,14 @@ behavior (Categories A–D). Check it before reporting expected behavior as a bu
 | Path | What it is |
 |------|------------|
 | `BLENDED.md` | Design authority and locked decisions |
-| `CLAUDE.md` | Operational rules for AI sessions (conventions, CI, PR loop) |
+| `CLAUDE.md` | Operational rules for AI sessions (conventions, CI, PR loop), and the Codex Standard |
 | `CHANGELOG.md` | Release record and per-session detail |
 | `docs/runtime-audit.md` | Runtime audit protocol, known behavior, build findings |
 | `docs/scars.md` | Past failures and the rules they produced |
 | `docs/upstream-sync.md` | Merging upstream Blender; the divergence register |
-| `.claude/rules/` | File-scoped rules (C++ ID types, docs, CI) |
+| `.claude/rules/` | File-scoped rules (code and tests, C++ ID types, docs, CI) |
 | `tools/check_blended.py` | Fast source checks, run on every PR |
+| `tools/compare_with_blender.py` | Runs a real Blender and Blended next to each other and lists the differences |
 | `docs/design/` | An older version of the design art: reference, not the spec; its README lists where it differs from the repo. The art is kept unedited on purpose and the README's list is known to be incomplete, so don't file individual differences between the art and the spec as findings. Do flag the README if it's wrong about something it does say |
 
 ## Conventions
@@ -53,7 +55,10 @@ Check these first. Each comes from a real failure, most of them bugs that shippe
    generic ID API that goes through the type info fails or crashes for them: `BKE_libblock_alloc`,
    `BKE_id_new`, `BKE_id_new_nomain`, `BKE_id_new_name_validate` (namemap index -1),
    `BKE_id_copy`, `BKE_id_free` (except screens), `IDRemapper::add`. Flag any such call reachable
-   with one of these types.
+   with one of these types. Since PR #262 some of these handle them on purpose: names, copy, free and
+   remap work for the eleven types with a `DeregisteredIDType` (`BKE_idtype.hh`). Allocation still
+   doesn't. The table in `.claude/rules/id-types.md` says where each step is handled; a step or a type
+   missing from it is a finding, and so is a loop without `ALL` where every type has to be reached.
 2. **`Main` listbases of removed types stay.** `bmain->screens`, `bmain->wm`, `bmain->curves` and
    the other non-indexed listbases are kept and routed by `which_libbase`. Removing one, or adding
    it to `BKE_main_lists_get`, is a regression.
@@ -71,11 +76,25 @@ Check these first. Each comes from a real failure, most of them bugs that shippe
    the CHANGELOG version headings; the project began in spring 2026.
 7. **Accuracy.** A claim in a doc, comment, commit message or PR description that the record
    contradicts (the diff, the CHANGELOG, `docs/runtime-audit.md`, a quoted source) is a finding,
-   even with no code change (`docs/codex-standard.md` 1.4).
+   even with no code change (Codex Standard 1.4, in `CLAUDE.md`).
 8. **Workflows** (`.github/workflows/`). Actions pinned to full commit SHAs; no `${{ }}`
    expressions inside `run:` scripts (pass them through `env:`); least-privilege `permissions`.
+9. **Every type for every kind of issue.** When a finding holds for one ID type, editor or file kind,
+   name the others it holds for, too. `tests/python/blended_id_types_test.py` is the table for the ID types.
+10. **Cuts and renames.** A file with ID-system glue and runtime logic loses only the glue. After a
+   rename or a removal nothing still names the old thing: scripts, menus, shortcuts, tests and docs. A
+   new or rewritten `.cc` includes what it calls (`MEM_guardedalloc.h` for `MEM_new`).
+11. **Taken over from upstream.** The change is in `docs/upstream-sync.md` (the divergence register and
+   the last commit taken over), and nothing comes back that `BLENDED.md` removed.
+12. **Tests.** A new check fails on the old code. None is skipped or weakened to get green.
 
-Claude follows the update process in `docs/codex-standard.md` for every change; a PR that skips one of its steps (for example a doc the step 4 update matrix requires) is a finding.
+Claude follows the Codex Standard in `CLAUDE.md` for every change, steps 0 to 8, with Blended's details in `.claude/rules/code.md` and `.claude/rules/docs.md`; a PR that skips one of its steps (for example a doc the step 4 update matrix requires) is a finding. Its shared part has the same words in Fun-Innovation, Blended and Possibility; changing it in only one is a finding, too.
+
+The check of the Codex Standard only reads this repository's own `CLAUDE.md`. Every repository works on its
+own, and nothing here depends on another one.
+
+Not a finding: the known gaps in `docs/runtime-audit.md`, decisions in `BLENDED.md`, plans marked as such,
+and historical records that say what was true then.
 
 A finding should name the input or call path that reaches the failure. Plans written into
 `CLAUDE.md` or `docs/` at implementation detail are reviewed as if they were code.

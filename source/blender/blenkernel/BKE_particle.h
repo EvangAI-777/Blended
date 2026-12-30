@@ -380,6 +380,7 @@ void object_remove_particle_system(struct Main *bmain,
                                    struct Object *ob,
                                    struct ParticleSystem *psys);
 struct ParticleSettings *BKE_particlesettings_add(struct Main *bmain, const char *name);
+
 void psys_reset(struct ParticleSystem *psys, int mode);
 
 void psys_find_parents(struct ParticleSimulationData *sim, bool use_render_params);

@@ -21,9 +21,12 @@ struct BezTriple;
 struct Depsgraph;
 struct Image;
 struct ImageUser;
+struct LibraryForeachIDData;
+struct ID;
 struct Main;
 struct MovieClip;
 struct MovieClipUser;
+
 
 /* `mask_ops.cc` */
 

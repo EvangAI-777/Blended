@@ -40,7 +40,7 @@ ListBaseT<TreeElement> TreeDisplayIDOrphans::build_tree(const TreeSourceData &so
     lbarray.append(which_libbase(source_data.bmain, filter_id_type));
   }
   else {
-    lbarray.extend(BKE_main_lists_get(*source_data.bmain));
+    lbarray.extend(BKE_main_lists_all_get(*source_data.bmain));
   }
 
   for (int a = 0; a < lbarray.size(); a++) {
@@ -77,7 +77,7 @@ bool TreeDisplayIDOrphans::datablock_has_orphans(ListBaseT<ID> &lb) const
     return false;
   }
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_id(static_cast<ID *>(lb.first));
-  if (id_type->flags & IDTYPE_FLAGS_NEVER_UNUSED) {
+  if (id_type != nullptr && (id_type->flags & IDTYPE_FLAGS_NEVER_UNUSED)) {
     /* These ID types are never unused. */
     return false;
   }

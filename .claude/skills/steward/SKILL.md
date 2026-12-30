@@ -36,31 +36,32 @@ context; this file covers only the PR loop.
 
 ## Before every push
 
-Follow the update process, [`docs/codex-standard.md`](../../../docs/codex-standard.md), steps 1–6:
-the local checks that work in this container are step 2, where new checks go is step 3, which
-docs the change updates is step 4 (the update matrix; behavior or process changes update all four
-mandatory docs in the same PR), and the consistency check is step 5. State plainly in the PR what
-could not be checked locally.
+Follow the Codex Standard in CLAUDE.md, steps 1–6. The local checks that work in this container and
+where new checks go are in `.claude/rules/code.md` (steps 2 and 3); which docs the change updates
+and the consistency check are in `.claude/rules/docs.md` (steps 4 and 5; behavior or process changes
+update all four mandatory docs in the same PR). State plainly in the PR what could not be checked
+locally.
 
 ## PR description
 
-Step 7 of `docs/codex-standard.md`, plus:
+Step 7 of the Codex Standard, plus:
 
-- Follow `.github/pull_request_template.md`.
-- **The Test Plan covers every kind of testing the PR needs:** automated (what ran), build testing,
+- Follow `.github/pull_request_template.md`. When later commits change what the PR does, the commit table is rewritten, too.
+- **The Test Plan has four parts** (BLENDED.md §4 "Test plans") **and covers every kind of testing the PR needs:** automated (what ran), build testing,
   developer testing (hands-on checks and calls beyond the build list) and user testing when it
   applies. Write "None" with the reason for a part that doesn't apply.
 - **Build testing is written before merge**, in the form of the chat list: the hardware tests
   this change needs on the next Windows build. The build runs only after merge (it never runs on
   a PR), so when it is handed to Charles the full chat list is posted **verbatim** as a
   comment on each merged PR the build carries (`runtime-audit` skill). A list given in chat while
-  a PR is still open goes into its Test Plan verbatim.
+  a PR is still open goes into its Test Plan verbatim. Before that Claude runs what it can of the list on Linux
+  (`tests/python/blended_window_test.py`) and writes the result into the Test Plan.
 - When later commits change what the PR does (a Codex fix, a new commit), **rewrite the
   description** so it matches the final diff before handing the PR to Charles.
 - **Write "Charles", not "the developer"**, in the description, commit messages, thread replies
-  and comments (`docs/codex-standard.md` 1.4). "Developer testing" stays, because it names a role.
+  and comments (Codex Standard 1.4). "Developer testing" stays, because it names a role.
 - **Say only accurate things** in the description, thread replies and comments: check each claim
-  against the diff, the output and the record before posting (`docs/codex-standard.md` 1.4).
+  against the diff, the output and the record before posting (Codex Standard 1.4).
 - Write `build 110`, never `build #110`.
 
 ## Branch
@@ -72,8 +73,10 @@ Step 7 of `docs/codex-standard.md`, plus:
 
 ## Merge and build
 
-- **Charles merges.** Claude merges only when asked, using the full 40-character head SHA as
+- **Charles merges, or Claude with his yes.** Claude merges only when asked, using the full 40-character head SHA as
   `expectedHeadSha`.
+  Since 2026-12-30 Charles has asked for that once and for all: a PR that's clean from Codex goes
+  through the check audit and gets merged, unless Charles says to hold off (Codex Standard, step 0 and 8.1).
 - After a merge Claude did on request: unsubscribe from the PR and cancel its check-in. If Charles asked for a build, dispatch `build-windows.yml` on `main` with
   `inputs: {"build_type": "Release"}` and schedule one check on the result about 110 minutes out.
   A build takes 1.5–2 hours.

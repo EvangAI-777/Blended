@@ -632,7 +632,9 @@ struct PreviewImage {
  */
 #define ID_REFCOUNTING_USERS(id) (ID_REAL_USERS(id) - ID_EXTRA_REAL_USERS(id))
 
-#define ID_CHECK_UNDO(id) (!ELEM(GS((id)->name), ID_BR))
+/* Interface data is not in undo steps, so changing it must not add one. */
+#define ID_CHECK_UNDO(id) \
+  (!ELEM(GS((id)->name), ID_SCR_LEGACY, ID_WM_LEGACY, ID_WS_LEGACY, ID_BR))
 
 #define ID_BLEND_PATH(_bmain, _id) \
   ((_id)->lib ? BKE_main_blendfile_path_from_library(*(_id)->lib) : \
@@ -692,7 +694,15 @@ struct PreviewImage {
 
 /* Check whether datablock type is covered by copy-on-evaluation. */
 #define ID_TYPE_USE_COPY_ON_EVAL(_id_type) \
-  (!ELEM(_id_type, ID_LI, ID_VF, ID_BR, ID_PAL, ID_IM))
+  (!ELEM(_id_type, \
+         ID_LI, \
+         ID_SCR_LEGACY, \
+         ID_VF, \
+         ID_BR, \
+         ID_WM_LEGACY, \
+         ID_PAL, \
+         ID_WS_LEGACY, \
+         ID_IM))
 
 /* Check whether data-block type requires copy-on-evaluation from #ID_RECALC_PARAMETERS.
  * Keep in sync with #BKE_id_eval_properties_copy. */

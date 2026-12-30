@@ -1,7 +1,7 @@
 # BLENDED — Identity & Design Agreements
 
 **Developer/Publisher:** CHJ 3 Productions LLC (Indiana).
-**Status:** Living document. Working agreements from the rebuild conversation. Chiseling stage: sculpting inside (§4, "Chiseling"). Current build: 1.0.0-dev — 0.9.0 CI-complete (Windows x64, build 101, commit `c8e87078`). Third first-try on the project. 0.9.0 delivered: `.blend` import ✓ — OB_MBALL versioning pass (502.31), BKE_main_clear Scar 2 drain (PA/TE/CU/LS), BKE_screen_blend_read_data deletion, dropped-data manifest Text block. Layer 3 post-read LS drain removed — Codex catch PR #229. 1.0.x: foundation complete — Phase 1 runtime audit in progress (build 103/104/106 crashes diagnosed and fixed, build 107 empty crash log fixed (PR #242) and verified on hardware in build 108 — first real backtrace of the startup crash; root cause identified (`wm_add_default` workspace/screen bootstrap), launcher-bootstrap fix (PR #244) verified on hardware in build 109 — Blended reaches the launcher for the first time; build 109 findings (bl_ui syntax error → navigate-gizmo crash, window manager refining to plain `ID` in RNA) fixed and verified on hardware in build 110; build 110 findings (File > Open / temporary-window close crash, upstream splash over the launcher, Cycles `MetaBall` registration, empty launcher keymap, spurious "loading empty scene" warning) fixed; build 111, the first session with no crash, verified findings 1, 2 and 4 on hardware (Cycles and the status-bar warning weren't reported); build 111 findings (scene behind the launcher, faint project-state cue, upstream branding) fixed, build 112 CI-green, awaiting hardware verification (test list on PRs #250–#254; the open multi-window check is two windows in one running Blended, not a second instance, PR #256); build 113 compiled and packaged, and its smoke test passed every check but ended with exit code 1, left over from a render the test cancels on purpose (fixed in the test, PR #261; the program is unchanged since build 112); Category D updated; CI now smoke-tests each packaged build headless, and every PR runs fast source checks (`tools/check_blended.py`, PR #252); AI-facing docs restructured (PR #253: CLAUDE.md core, path-scoped rules, skills, `docs/`, `AGENTS.md`)). Phase 2 GitHub Pages launch pending Phase 1 completion.
+**Status:** Living document. Working agreements from the rebuild conversation. Chiseling stage: sculpting inside (§4, "Chiseling"). Current build: 1.0.0-dev — 0.9.0 CI-complete (Windows x64, build 101, commit `c8e87078`). Third first-try on the project. 0.9.0 delivered: `.blend` import ✓ — OB_MBALL versioning pass (502.31), BKE_main_clear Scar 2 drain (PA/TE/CU/LS), BKE_screen_blend_read_data deletion, dropped-data manifest Text block. Layer 3 post-read LS drain removed — Codex catch PR #229. 1.0.x: foundation complete — Phase 1 runtime audit in progress (build 103/104/106 crashes diagnosed and fixed, build 107 empty crash log fixed (PR #242) and verified on hardware in build 108 — first real backtrace of the startup crash; root cause identified (`wm_add_default` workspace/screen bootstrap), launcher-bootstrap fix (PR #244) verified on hardware in build 109 — Blended reaches the launcher for the first time; build 109 findings (bl_ui syntax error → navigate-gizmo crash, window manager refining to plain `ID` in RNA) fixed and verified on hardware in build 110; build 110 findings (File > Open / temporary-window close crash, upstream splash over the launcher, Cycles `MetaBall` registration, empty launcher keymap, spurious "loading empty scene" warning) fixed; build 111, the first session with no crash, verified findings 1, 2 and 4 on hardware (Cycles and the status-bar warning weren't reported); build 111 findings (scene behind the launcher, faint project-state cue, upstream branding) fixed, build 112 CI-green, awaiting hardware verification (test list on PRs #250–#254; the open multi-window check is two windows in one running Blended, not a second instance, PR #256); build 113 compiled and packaged, and its smoke test passed every check but ended with exit code 1, left over from a render the test cancels on purpose (fixed in the test, PR #261; the program is unchanged between builds 112 and 113); what build 113's smoke test left in memory at quit is freed now, and undo, text, curve and lattice objects and New Main Window no longer crash (PR #262, checked on Linux; build 114 is their first Windows build); Category D updated; CI now smoke-tests each packaged build headless, and every PR runs fast source checks (`tools/check_blended.py`, PR #252); AI-facing docs restructured (PR #253: CLAUDE.md core, path-scoped rules, skills, `docs/`, `AGENTS.md`)). Phase 2 GitHub Pages launch pending Phase 1 completion.
 **Purpose:** So any future session, contributor, or Claude instance can pick up without re-litigating what's already been decided. Read this first before proposing changes to scope, identity, or architecture.
 
 ---
@@ -114,14 +114,14 @@ The work happens in two stages, in version order. The "Foundation-first order" b
 1. **Roughing out: cutting away the raw material.** The pieces that don't belong come off whole: the datablock audit (0.2.x–0.5.x, 39 → ~19 ID types) and the evaluation seam (0.6.x). Subtraction is the tool, and the compile errors after each cut show where the block was still holding on.
 2. **Sculpting inside: shaping what's left.** With the bulk gone, the work moves into the form itself: the launcher and mode lenses (0.7.x), `.blended` as the project file (0.8.x), `.blend` import (0.9.x), and the runtime audit (1.0.0 Phase 1), which finds the cracks earlier cuts left and closes them. Sculpting still removes more than it adds. When it adds, as with the launcher, it's carving the shape the plan calls for, not attaching a new block.
 
-**Blended is in the sculpting stage now.**
+**Blended is in the sculpting stage now.** The two aren't strictly one after the other, though: the work switches between chiseling and sculpting as the project demands, by where it is on the roadmap (Charles, 2026-12-29: "we are Michelangelo chiseling and sculpting as the project demands"). The old ID types show both: they stay chiseled out of the registry, and the ones the program still uses get sculpted until they work properly (`.claude/rules/id-types.md`).
 
 The rest of the process fits the same frame:
 - **The chiseler** decides where each cut goes and what the figure is: Charles, holding the whole project in mind since April.
 - **The hands on the chisel** make the cuts: Claude, implementing.
 - **Codex** inspects every cut before it stays.
 - **A scar** (`docs/scars.md`) is where the chisel slipped, written down so it doesn't slip there again.
-- **The hardware run** is stepping back to look at the figure in real light.
+- **The hardware run** is stepping back to look at the figure in real light. Since 2026-12-29 Claude takes that step back first, in a real window on Linux (`docs/runtime-audit.md`).
 - **Phase 2**, the GitHub Pages launch, is showing the sculpture.
 - **Upstream keeps changing its own marble**, so fixes come over in small, verified pieces (cherry-picks), never as a fresh block (`docs/upstream-sync.md`).
 
@@ -149,7 +149,7 @@ The release structure follows from this. Phase 1, the runtime audit, is the priv
 
 This repo is about work ethic and quality, not personal judgments. A contribution is judged by what it does: does it fix the thing, does it hold on hardware, is the record accurate? It is never judged by who sent it or how it makes anyone feel. The reference point is a pull request Charles once sent to another open-source project. A maintainer closed it with the reply "are you proud of yourself". That is the armor this project refuses: guarding the project from contributors instead of weighing what they bring.
 
-Accuracy holds everywhere the project writes: chat, commits, pull requests, review replies and docs. Each claim is checked against its source before it's written, quotes are verbatim, nothing is rounded up or embellished, and what isn't verified says so (`docs/codex-standard.md` 1.4).
+Accuracy holds everywhere the project writes: chat, commits, pull requests, review replies and docs. Each claim is checked against its source before it's written, quotes are verbatim, nothing is rounded up or embellished, and what isn't verified says so (Codex Standard 1.4).
 
 In practice: a review finding is a claim about the code, checked against the code and then fixed or answered. A mistake gets corrected and written down, not defended and not punished. The scars in `docs/scars.md` and the notes in `docs/wtf.md` record failures openly, so nobody has to protect their pride to protect the project. The same standard holds for every reviewer, human, Claude or Codex, and for Charles's own work.
 
@@ -157,7 +157,7 @@ In practice: a review finding is a claim about the code, checked against the cod
 
 Blended is built by CHJ 3 Productions LLC with two AI partners, for the whole project: every version, every phase, and everything after the release tag. Claude (Anthropic) is the implementation partner: design docs, code, CI, build triage and documentation. Codex (OpenAI) reviews every pull request before it merges. Neither role is tied to a version range, and the docs should never describe one as if it were.
 
-**Two competitors, one project.** Claude and Codex come from rival labs, Anthropic and OpenAI, and on Blended they work on the same codebase: one writes it, the other reviews every line of it. The rivalry is why the review is worth having. Claude works to the standard that Codex shouldn't find what Claude missed (the Codex Standard, `docs/codex-standard.md`), and Codex keeps finding things anyway; both sides are on the record in the PRs, the CHANGELOG and `docs/scars.md`. Competitors and collaborators at once: that is the story Blended tells about how it was built. Telling it is the project's own account. It names the tools and doesn't claim endorsement by either company.
+**Two competitors, one project.** Claude and Codex come from rival labs, Anthropic and OpenAI, and on Blended they work on the same codebase: one writes it, the other reviews every line of it. The rivalry is why the review is worth having. Claude works to the standard that Codex shouldn't find what Claude missed (the Codex Standard, in `CLAUDE.md`), and Codex keeps finding things anyway; both sides are on the record in the PRs, the CHANGELOG and `docs/scars.md`. Competitors and collaborators at once: that is the story Blended tells about how it was built. Telling it is the project's own account. It names the tools and doesn't claim endorsement by either company.
 
 ### Collaboration, not control
 
@@ -165,11 +165,11 @@ Charles runs the project; Claude implements and Codex reviews. Caution belongs o
 
 ### The update process
 
-Every change, of any size, follows one indexed process: `docs/codex-standard.md` (the Codex Standard). Start, code checks, tests, docs (an update matrix that says which docs each kind of change touches), consistency, commit and push, pull request, then merge, build and session end. It replaced checklists that had drifted apart across several files, so the docs fell behind the work; with one process, updates happen in the commit that makes the change, every time.
+Every change, of any size, follows one indexed process: the Codex Standard, in `CLAUDE.md`. Since 2026-12-30 it's the standard of all three of Charles's repositories, in the same words in each. Start, code checks, tests, docs (an update matrix that says which docs each kind of change touches), consistency, commit and push, pull request, then merge, build and session end. It replaced checklists that had drifted apart across several files, so the docs fell behind the work; with one process, updates happen in the commit that makes the change, every time.
 
 ### Test plans
 
-Every pull request's Test Plan covers each kind of testing the change needs, in one place: automated checks (`tools/check_blended.py`, the smoke test), build testing (the hardware tests for the next Windows build, written before merge), developer testing (hands-on checks and design calls), and user testing where it applies. The Windows build runs only after merge, so the full test list Claude gives Charles for each build is posted verbatim on every merged PR the build carries. The template is `.github/pull_request_template.md`.
+Every pull request's Test Plan covers each kind of testing the change needs, in one place: automated checks (`tools/check_blended.py`, the smoke test), build testing (the hardware tests for the next Windows build, written before merge), developer testing (hands-on checks and design calls), and user testing where it applies. The Windows build runs only after merge, so the full test list Claude gives Charles for each build is posted verbatim on every merged PR the build carries. The template is `.github/pull_request_template.md`. Since 2026-12-29 what these lists asked of Charles is done by Claude first, in a real Linux build (`tests/python/blended_window_test.py`); on Windows, a real graphics card and the feel of it stay with Charles.
 
 ### Codex pre-audit
 
@@ -177,11 +177,11 @@ Implementation plans written into the docs at implementation resolution (CLAUDE.
 
 ### Runtime smoke test
 
-A green compile is not proof that Blended runs. Most builds from 101 to 108 compiled green and still crashed at startup on hardware. Every Windows CI build therefore runs the packaged binary headless (`tests/python/blended_smoke_test.py`): startup, the Python startup scripts, window-manager RNA, File > Open of a legacy `.blend`, Save As `.blended` and reopen. A failing smoke test fails the build. Paths that need a window are still checked by hand in the runtime audit.
+A green compile is not proof that Blended runs. Most builds from 101 to 108 compiled green and still crashed at startup on hardware. Every Windows CI build therefore runs the packaged binary headless (`tests/python/blended_smoke_test.py`): startup, the Python startup scripts, window-manager RNA, File > Open of a legacy `.blend`, Save As `.blended` and reopen. Since PR #262 it also adds, copies, renames, deletes and undoes objects, among them the ones whose data has a removed ID type (text, lattice, curve), and the build fails when Blended quits with memory it did not free. A failing smoke test fails the build. Paths that need a window are still checked by hand in the runtime audit. Since PR #262 Claude checks them in a real window on Linux with `tests/python/blended_window_test.py`, and `tests/python/blended_id_types_test.py` runs every removed ID type through every step.
 
 ### Source checks before the build
 
-Bugs that can be seen in the source are caught on the pull request, not after a 2-hour build. `tools/check_blended.py` runs on every PR (`.github/workflows/checks.yml`). It checks Python syntax in the shipped scripts, flags allocation of deregistered ID types (Scar 10), flags `bpy.types` references to removed RNA types, and flags `LISTBASE_FOREACH` outside `listbase.cc`. Each check comes from a bug that once shipped in a Windows build. When a new class of bug can be caught from source, a check is added. Builds also carry checksums and a signed build-provenance attestation, so anyone can verify a binary came from this repository: proof that persuades has to be checkable. The build uses the compiler and Ninja that come with GitHub's Windows image, and every action it uses is pinned to a commit (PR #260).
+Bugs that can be seen in the source are caught on the pull request, not after a 2-hour build. `tools/check_blended.py` runs on every PR (`.github/workflows/checks.yml`). It checks Python syntax in the shipped scripts, flags allocation of deregistered ID types (Scar 10), flags `bpy.types` references to removed RNA types, and flags `LISTBASE_FOREACH` outside `listbase.cc`. It also checks that the Codex Standard in `CLAUDE.md` is complete and the same as in Charles's other two repositories. Each other check comes from a bug that once shipped in a Windows build. When a new class of bug can be caught from source, a check is added. Builds also carry checksums and a signed build-provenance attestation, so anyone can verify a binary came from this repository: proof that persuades has to be checkable. The build uses the compiler and Ninja that come with GitHub's Windows image, and every action it uses is pinned to a commit (PR #260).
 
 ### Dogfooding
 
@@ -268,9 +268,9 @@ Next in the foundation chain:
 5. **Per-format final decisions** in §5 Groups 2–6.
 6. **Detailed launcher UI** — deferred until foundation is solid.
 7. **`.blend` import pipeline (0.9.x).** ✓ CI-complete (build 101, commit `c8e87078`, 2026-06-01). Read any `.blend` file with no crashes, no leaks, no silent truncation. One-way: `.blend` → `.blended`. Five layers delivered: OB_MBALL versioning pass 502.31, `BKE_main_clear` Scar 2 drain (PA/TE/CU/LS), `BKE_screen_blend_read_data` deletion, dropped-data manifest Text block. Layer 3 post-read LS drain removed — Codex catch PR #229. See CHANGELOG.md `## 0.9.0` for full detail.
-8. **Runtime audit — Phase 1 of 1.0.0 release (Charles-driven triage loop).** The first time in the project where Charles runs the actual Blended build hands-on. Ground zero as of 2026-06-01 except Category D (BKE_palette_add crash, build 97, fixed PR #214). Checklist: Known Runtime Artifacts (Categories A–D) — see §17 for full tables. Collaboration mode flips: Charles runs and reports, Claude triages and fixes, Charles re-tests. Phase 1 gates Phase 2. See `docs/runtime-audit.md` (`## 1.0.0-dev Runtime Audit Protocol`) for operational detail.
+8. **Runtime audit — Phase 1 of 1.0.0 release (Charles-driven triage loop).** The first time in the project where Charles runs the actual Blended build hands-on. Ground zero as of 2026-06-01 except Category D (BKE_palette_add crash, build 97, fixed PR #214). Checklist: Known Runtime Artifacts (Categories A–D) — see §17 for full tables. Collaboration mode flips: Charles runs and reports, Claude triages and fixes, Charles re-tests. Phase 1 gates Phase 2. See `docs/runtime-audit.md` (`## 1.0.0-dev Runtime Audit Protocol`) for operational detail. (Since 2026-12-29 Claude runs these checks too, in a real window on Linux, before Charles gets a build.)
 9. **GitHub Pages — Phase 2 of 1.0.0 release.** Polished public-facing site for Blended: marketing landing page + tech demo (screenshots, data model visuals, what was removed and why, what remains). Multiple tabs. Primary deliverable is a static site; no dependency on WebAssembly. Stretch goal: WASM interactive demo — Blended's reduced footprint (39 → ~19 ID types) may clear the browser memory wall that blocks full Blender from running in-browser; this is worth an attempt but does not block Phase 2 shipping. Old Pages site (Emscripten build, deployed March 2026) was wiped in the rebase — greenfield. Tech stack TBD. Phase 2 starts after Phase 1 clears; both gate the 1.0.0 release tag. See §17 for full plan.
-10. **User workspaces (post-1.0).** Where does a user's own variant of a mode ("my Rig layout") live, now that workspaces are not project data (§10 Bucket 4)? Likely per-user (preferences/config), not in the `.blended` file. The answer gives workspaces an owner and brings back Duplicate, Delete, Reorder and Cycle, which were disabled or stubbed when ID_WS was removed. It also closes the Launcher-workspace leak (Category C) and `context.temp_override(screen=...)` (Category A). Plan in CHANGELOG.md "Post-1.0 roadmap".
+10. **User workspaces (post-1.0).** Where does a user's own variant of a mode ("my Rig layout") live, now that workspaces are not project data (§10 Bucket 4)? Likely per-user (preferences/config), not in the `.blended` file. The answer gives workspaces an owner and brings back Duplicate, Delete, Reorder and Cycle, which were disabled or stubbed when ID_WS was removed. It also closes the Launcher-workspace leak (Category C; freed at quit since PR #262, still without an owner) and `context.temp_override(screen=...)` (Category A). Plan in CHANGELOG.md "Post-1.0 roadmap".
 
 ---
 
@@ -448,7 +448,7 @@ Audio
 - **Directly enterable.** A sculptor who just wants to sculpt clicks `Sculpt` under 3D Animation and is there. No pipeline-walk required.
 - **Project state reflected back.** The launcher shows *where the current project has content* — sections with data look different from empty ones. First-time new user sees all sections neutral/inviting.
 - **Pipeline is the default view, not mandatory.** Re-enterable from any workspace via a global hotkey or equivalent.
-- **Opening a project enters it.** File > Open never leaves the user on the launcher with the file loaded out of sight: launcher areas switch to the editor for the project's main content (the first Creative section with data; the 3D view for any other objects or non-compositor node groups; the sequencer for a timeline of strips; then the first Post section with data). Only a project with no content stays on the launcher. The startup and File > New are empty projects, so they show the launcher. (Decided after build 111, where staying on the launcher read as "Open does nothing.") **Under discussion (after build 112):** Charles is weighing a different model. Open loads the project and shows the launcher with that project's sections lit; the user picks the mode. New is the same launcher with nothing lit, and clicking a mode, from New or straight from startup, opens an empty project in that mode. The upstream top-bar File menu may move into the launcher, since the top bar and the launcher header together read as two headers. Not decided: open points are where Save, Undo and the rest go without the top bar, what "lit" must show (name, thumbnail), and whether a mode's empty project starts empty or with a starter object. The code keeps the rule above until this is settled.
+- **Opening a project enters it.** File > Open never leaves the user on the launcher with the file loaded out of sight: launcher areas switch to the editor for the project's main content (the first Creative section with data; the 3D view for any other objects or non-compositor node groups; the sequencer for a timeline of strips; then the first Post section with data). Only a project with no content stays on the launcher. The startup and File > New are empty projects, so they show the launcher. (Decided after build 111, where staying on the launcher read as "Open does nothing.") **Under discussion (after build 112):** Charles is weighing a different model. Open loads the project and shows the launcher with that project's sections lit; the user picks the mode. New is the same launcher with nothing lit, and clicking a mode, from New or straight from startup, opens an empty project in that mode. The upstream top-bar File menu may move into the launcher, since the top bar and the launcher header together read as two headers. Not decided: open points are where Save, Undo and the rest go without the top bar, what "lit" must show (name, thumbnail), and whether a mode's empty project starts empty or with a starter object. The code keeps the rule above until this is settled. **Decided on 2026-12-30:** this model, see "Two open questions, decided" below.
 - **Each mode button opens a filtered view of the same project.** The `.blended` file is one file; the mode controls what's visible. (This is why §10's UI-state datablock removals are load-bearing — once SCR/WM/WS are not project data, the launcher becomes the canonical workspace system.)
 - **Fast intra-section mode switching.** Once inside a heading, modes switch with a single click or hotkey — no launcher round-trip required. Move between `Sculpt` / `Model` / `Rig` inside 3D Animation as fluidly as you'd switch tools in any mode. Applies universally: any heading's modes are swap-able inline.
 
@@ -535,9 +535,49 @@ Phase 2 visual identity may warm these slightly, but the three-level hierarchy i
 
 **What each source contributes.** Adobe: dark surface hierarchy, card vocabulary, typographic restraint. Blender: New File / Recent Files as the two primary startup concerns. Blended: the §11 pipeline scroll as the organizing metaphor — neither source has this.
 
+### What the launcher still gets [IN PROGRESS]
+
+Charles, on 2026-12-30, about the design art (`docs/design/`): *"you can add whatever you feel is needed that isn't in the art into the actual blended app"*, and *"this way the art matches what the app has"*. So what the art has and the app doesn't comes into the app, and so does what this section asks for and neither has. This table lays this section, the art and the launcher in the code next to each other. It comes in its own PRs, after #262. A row gets ticked once it was tried in the open window.
+
+| | What | In this section | In the art | In the app on 2026-12-30 |
+|---|------|------|------|------|
+| [ ] | **Doors that open their own mode** | yes ("the mode controls what's visible") | the names only | all 28 doors open the right editor, and none sets a mode: 13 of them open the same 3D view, so Sculpt, Rig and Board look alike |
+| [ ] | **Switching modes inside a section**, without going back to the launcher | yes | no | no |
+| [ ] | **Recent Projects as picture cards**, with a `.blended` badge and "No recent projects." | yes | yes, without the badge and the empty state | an "Open Recent" menu |
+| [ ] | **Project settings** (framerate, renderer, output) in the header | yes, always | yes, a gear | no |
+| [ ] | **Blended's own logo at the top left** | §16 | a placeholder square | the top bar menu still has Blender's icon |
+| [ ] | **Version and publisher** on the launcher | yes | no | the version only, in the status bar |
+| [ ] | **Keyboard**: moving between the doors, with an orange outline on the one you're on | yes | no | mouse and wheel only |
+| [ ] | **Orange while a door is pressed** | yes | yes | no |
+
+Already in the app and not in the art: the orange dot on sections that have content, the Color and Cleanup doors in Compositing, the orange border under the mouse, and Ctrl+Alt+Home back to the launcher.
+
+Not in this table, because it isn't decided: the open model above ("Under discussion") and sidebar or dropdown for the chrome (below). Both were decided later that day:
+
+#### Two open questions, decided (2026-12-30)
+
+Charles asked Claude to settle these from this document. What it already says is the reason for each.
+
+**File > Open goes to the launcher, and the user picks the door.** This is the model Charles was weighing after build 112.
+
+- "Project state reflected back": the launcher is where a project shows what it has. Going straight to an editor skips that.
+- "Each mode button opens a filtered view of the same project": a project with a storyboard, a character and a soundtrack has three right doors. The program can only guess one.
+- Staying on the launcher read as "Open does nothing" in build 111, because nothing on it said that a project was open. So the launcher shows the open project's name and picture, next to its lit sections. **The rule above stays in the code until it does.**
+- New is the same launcher with nothing lit. A door opened from there starts empty, because "the startup and File > New are empty projects".
+- The top bar stays. Save, Undo and the rest live there, and nothing gets lost.
+
+**The file chrome is a sidebar on the left**, about 220px wide, with Recent Projects as picture cards.
+
+- The cards are required content (~160×120px, a name, a `.blended` badge), and they don't fit in a dropdown.
+- The art has them on the left, and the app gets what the art has.
+- Wordmark, New Project, Open, project settings, version and publisher move into it too, as the sidebar option above describes. That takes the launcher's own header strip away, so there is one header and not two.
+- The pipeline scroll stays centered in the rest of the window. In a window too narrow for both, the sidebar folds into the compact header from the dropdown option, so the scroll never gets squeezed.
+
+**The order:** (1) the doors open their own mode, with switching inside a section; (2) the sidebar with everything in it; (3) Open goes to the launcher; (4) keyboard and the pressed color. Each is its own PR.
+
 ### Still open
 
-- **File management chrome packaging — sidebar vs. top dropdown.** The content (wordmark, New Project, Open, Recent Files, project settings, attribution) is settled. The packaging — fixed left sidebar ~220px wide vs. compact header bar above the scroll with a Recent Files dropdown — is an implementation decision. Both are valid. Decide at build time based on what looks and feels right in the actual C++ draw callback. The scroll layout does not change either way.
+- **File management chrome packaging — sidebar vs. top dropdown.** The content (wordmark, New Project, Open, Recent Files, project settings, attribution) is settled. The packaging — fixed left sidebar ~220px wide vs. compact header bar above the scroll with a Recent Files dropdown — is an implementation decision. Both are valid. Decide at build time based on what looks and feels right in the actual C++ draw callback. The scroll layout does not change either way. **Decided on 2026-12-30: the sidebar**, see "Two open questions, decided" above.
 - **Finalizing vs Compositing scope line.** Finalizing = assembly + delivery preparation (timeline-assembly, QC, export-ready cuts). Compositing = per-frame polish (color grading, effects layers, node-based image work). Current call: clean separation; the distinction is clear enough to keep them as separate sections.
 - **Creative / Post visual separators — answered above.** Typographic dividers (`╌╌ CREATIVE ╌╌` / `╌╌ POST ╌╌`) in 11px all-caps, not heavy UI chrome.
 - **Design mode expansion.** Initial modes (`Graphic`, `Illustration`, `Concept`) are starters; community- and industry-expandable. Typography / Layout / Print etc. can be added as separate modes when the use case is real, without changing the heading.
@@ -1545,7 +1585,11 @@ Assets Charles is responsible for creating and committing. All commit to branch 
 
 ### Phase 1 — Runtime Audit
 
-The first time in the project where Charles runs the actual Blended build hands-on. All sessions through 0.9.x had Claude operating on the codebase while Charles watched from outside. The direction of information flow reverses here: Charles runs and reports, Claude triages and fixes, Charles re-tests. See `docs/runtime-audit.md` (`## 1.0.0-dev Runtime Audit Protocol`) for the per-session operational protocol.
+The first time in the project where Charles runs the actual Blended build hands-on. All sessions through 0.9.x had Claude operating on the codebase while Charles watched from outside. The direction of information flow reverses here: Charles runs and reports, Claude triages and fixes, Charles re-tests. Since 2026-12-29 Claude can be inside the build too, and does the hands-on list on Linux first. See `docs/runtime-audit.md` (`## 1.0.0-dev Runtime Audit Protocol`) for the per-session operational protocol.
+
+**Since 2026-12-29 (PR #262):** Claude can run Blended too. It compiled it on Linux, opened it on a virtual screen and tried undo, text, lattices and New Main Window with real clicks and keys, which Claude had never done in this project before. Charles's run on Windows stays the last word, and what slips through every check gets played through live together. The steps are in `docs/runtime-audit.md` ("The update cycle now").
+
+**How this work is run:** Charles steers it from one Claude Code session called "Minecraft Studio validation engine". It began on 2026-12-27 in Fun-Innovation, Blended was added to it on 2026-12-28, and Possibility on 2026-12-29.
 
 **Starting state (2026-06-01):** Ground zero except Category D (BKE_palette_add crash, build 97, fixed PR #214 before the audit formally began). Categories A, B, C — all entries unverified at runtime.
 
@@ -1572,7 +1616,7 @@ The first time in the project where Charles runs the actual Blended build hands-
 | Legacy file containing MetaBall (`OB_MBALL`) objects | Versioning pass 502.31 in `versioning_520.cc` converts `OB_MBALL → OB_EMPTY` on load. No null-deref. | ✓ Fixed 0.9.x Layer 1 |
 | Legacy file with particle systems on objects | OOB-index guard (`if (id_type_index >= 0)`) in `depsgraph.cc` prevents crash. Particle systems load and evaluate. Memory leak resolved by Category C fix. | ✓ OOB guard in place |
 
-#### Category C — Memory leaks — Scar 2 leaks resolved in 0.9.x (Layer 2: `BKE_main_clear` Scar 2 drain); one bounded leak accepted
+#### Category C — Memory leaks — Scar 2 leaks resolved in 0.9.x (Layer 2: `BKE_main_clear` Scar 2 drain); the last one, accepted until then, fixed in PR #262
 
 | Trigger | Leak scope | Status |
 |---------|-----------|--------|
@@ -1580,7 +1624,8 @@ The first time in the project where Charles runs the actual Blended build hands-
 | Load legacy `.blend` with ParticleSettings data | `bmain->particles` populated, freed at Main-clear. `ParticleSystem::part` is a live pointer — post-read drain would be use-after-free. | ✓ Fixed 0.9.x Layer 2 |
 | Load legacy `.blend` with Blender Internal texture data | `bmain->textures` populated, freed at Main-clear. Modifier DNA structs hold live `Tex *` fields. | ✓ Fixed 0.9.x Layer 2 |
 | Load legacy `.blend` with Curve data, or import NURBS | `bmain->curves` populated, freed at Main-clear. Live objects hold `ob->data` into `bmain->curves`. | ✓ Fixed 0.9.x Layer 2 |
-| Any startup | The runtime "Launcher" workspace created by `wm_add_default` (PR #244) is never freed — nothing owns workspaces since ID_WS removal. One per process, reclaimed at exit. No accumulation. | **Accepted** (Scar 1 debt; post-1.0 user-workspaces plan) |
+| Any startup | The runtime "Launcher" workspace created by `wm_add_default` (PR #244) is never freed — nothing owns workspaces since ID_WS removal. One per process, reclaimed at exit. No accumulation. | ✓ Fixed in PR #262, freed at quit. Until then: **Accepted** (Scar 1 debt; post-1.0 user-workspaces plan) |
+| Any quit | Palettes made after a file was read, lattices, fonts and the contents of curves were not freed (28,377 blocks, 3.89 MB in the smoke test; 0 now). | ✓ Fixed in PR #262 |
 
 #### Category D — Fixed crashes (caught at runtime audit)
 
@@ -1596,6 +1641,7 @@ The first time in the project where Charles runs the actual Blended build hands-
 | Any startup crash — build 107 produces a 0-byte crash log | Crash handler crashed: `crashlog_file_generate` checked `wm` but not `wm->runtime`; `wm_add_default` linked the window manager into `bmain->wm` before allocating `wm->runtime`. A startup crash during window setup sent the handler into a second access violation before the log was flushed → empty file, no dialog. Fixed: null-check `wm->runtime` in the handler; allocate `wm->runtime` before linking. Verified on hardware in build 108: the crash log now holds a full backtrace. It identified the underlying startup crash: `wm_add_default` asks the `BKE_workspace_layout_find_global` stub for a workspace (always null since ID_WS removal), then `BKE_workspace_active_layout_set` reads from the null workspace. Fixed by PR #244 (next row). | PR #242 commit `d3ad8086` |
 | Any startup — builds 107–108 | `wm_add_default` asked the `BKE_workspace_layout_find_global` stub (always null since ID_WS removal) for the startup workspace, then read from it. Fixed: a runtime launcher workspace and screen are built at startup, per §11. File > Open no longer adopts UI from the file (Blended files carry none), and the kept UI is carried into the new `Main` with its ID pointers remapped. Verified on hardware in build 109: Blended reaches the launcher. See `docs/runtime-audit.md`, "Startup crash — fixed". | PR #244 (merge `195b0970`) |
 | File > Open, or closing any temporary window (Preferences, render window) — build 110 | Closing the window freed its screen through `BKE_id_free`, which needs the `IDTypeInfo` screens lost with ID_SCR deregistration (read of `0x70` in `foreach_ID_link`). Fixed: `id_free` frees screens directly (`id_free_runtime_screen`) without relink, remap or namemap. See `docs/runtime-audit.md`, "Build 110 findings". | PR #249, commit `360e0f18` — verified on hardware in build 111 |
+| Undo and redo; adding or duplicating a text, curve, surface or lattice object; Window > New Main Window | Undo, the depsgraph and the copy code went through the generic ID paths, which have nothing for types without `IDTypeInfo`: no window manager after undo, no evaluated copy, no screen copy. Each has its own path now; details in `docs/runtime-audit.md`, Category D, and Scar 27. | PR #262 |
 
 **Audit gate:** Every Category A entry verified as silent at runtime (no console errors, no crashes). Categories B and C verified as behaving per documentation. All new findings either fixed or explicitly accepted into Category A/C/D.
 
@@ -1612,6 +1658,23 @@ Polished public-facing site for Blended. Starts after Phase 1 clears.
 - Multiple tabs covering different angles; design quality is a first-class goal — should not look like a default GitHub Pages template
 
 **Design reference:** `docs/design/` holds an older version of the design art Charles made with Claude Design: a launcher mockup, a pipeline diagram, a branding sheet and a draft landing page (PR #259). It's a starting point, not the spec, and its README lists where it differs from the repo.
+
+**The site is styled after that art (Charles, 2026-12-30).** It was made for the website, and using its look makes the port to GitHub Pages easier: the four pages are HTML and CSS already, with their colors, type sizes and spacing written down on the branding sheet. What the port still needs:
+
+- plain HTML and CSS in place of `support.js`, which loads React and Babel from unpkg to draw the pages, so the site is static and loads nothing it doesn't need
+- the points in the README's list corrected on the way (status, pipeline graphic, download link, attribution)
+- real pictures: the launcher from a real build, and Blender next to Blended for the before/after
+
+The app's launcher gets what the art has, too (§11, "What the launcher still gets"), so the site and the app look like one thing.
+
+**The site grows together with the app (Charles, 2026-12-30).** When Charles drew the art (the launcher first, then the pipeline, then the rest), putting it on GitHub Pages was going to be a separate step at the end, and the open question was how to make all of it. Now one Claude session can compile Blended, open it, draw in it, take the pictures and build the page. So all of that is synchronized: *"the drawing can just be stylized as a page with all the demos, drawings, etc etc already inside of it"*.
+
+- **The demos are Claude drawing things in Blended that Charles asks for**, in his words *"random shit I asked you for!"* Pictures are taken on the way and go on the site.
+- **The first demo is the duck.** Charles, on 2026-12-30: *"the first demo has to be the duck"*. It began as an example in a chat about the demos, and it got the job. It's Blended orange (`#ff7f00`), *"obviously"*, with some yellow accents: the beak and the feet. It can be made of 3D objects, so it waits for nothing on the list below.
+- Each demo keeps three things: what Charles asked for, the pictures, and the `.blended` file. So a visitor can open what they see.
+- A demo is made in the real program, with the doors it's showing. When something doesn't work while drawing, that's a finding for the runtime audit, so the demos are tests as well.
+- What demos need first: a brush in the paint modes, which have none yet (`docs/runtime-audit.md`), and doors that open their own mode (§11). Text, curves and lattices aren't saved yet, so a demo with those can't be reopened. Scenes made of 3D objects, and their renders, don't wait for any of that.
+- Phase 2's gate stays as it is below: the site is live and polished before 1.0.0.
 
 **Primary implementation:** Static site, tech stack TBD. Images, code snippets, and visual explanations are the medium. No WebAssembly dependency.
 

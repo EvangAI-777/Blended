@@ -22,9 +22,12 @@ namespace blender {
 #define LS_MODIFIER_TYPE_GEOMETRY 4
 
 struct ColorBand;
+struct LibraryForeachIDData;
+struct ID;
 struct Main;
 struct ViewLayer;
 struct bContext;
+
 
 void BKE_linestyle_init(struct FreestyleLineStyle *linestyle);
 FreestyleLineStyle *BKE_linestyle_new(struct Main *bmain, const char *name);

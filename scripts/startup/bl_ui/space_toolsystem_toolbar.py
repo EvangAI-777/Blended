@@ -3894,11 +3894,6 @@ class VIEW3D_PT_tools_active(ToolSelectPanelHelper, Panel):
             None,
             _defs_transform.shear,
         ],
-        'EDIT_METABALL': [
-            *_tools_default,
-            None,
-            _defs_transform.shear,
-        ],
         'EDIT_LATTICE': [
             *_tools_default,
             None,

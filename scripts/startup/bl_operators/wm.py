@@ -2790,7 +2790,6 @@ class WM_OT_batch_rename(Operator):
             # Follow order in "Add" menu.
             ('MESH', "Meshes", "", 'MESH_DATA', 3),
             ('CURVE', "Curves", "", 'CURVE_DATA', 4),
-            ('META', "Metaballs", "", 'META_DATA', 5),
             ('VOLUME', "Volumes", "", 'VOLUME_DATA', 6),
             ('GREASEPENCIL', "Grease Pencils", "", 'OUTLINER_DATA_GREASEPENCIL', 7),
             ('ARMATURE', "Armatures", "", 'ARMATURE_DATA', 8),

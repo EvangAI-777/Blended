@@ -670,7 +670,6 @@ def view3d_multi_mode_select():
             ("Add -> Mesh -> Cube", "Cube"),
             ("Add -> Curve -> Bézier", "Curve"),
             ("Add -> Volume -> Empty", "Volume Empty"),
-            ("Add -> Metaball -> Ball", "Metaball"),
             ("Add -> Lattice", "Lattice"),
             ("Add -> Light -> Point", "Point Light"),
             ("Add -> Camera", "Camera"),

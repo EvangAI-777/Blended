@@ -28,6 +28,7 @@
 #include "BLI_math_matrix.hh"
 #include "BLI_math_rotation.h"
 #include "BLI_task.hh"
+#include "BLI_set.hh"
 #include "BLI_utildefines.h"
 #include "BLI_vector.hh"
 
@@ -1392,7 +1393,7 @@ static wmOperatorStatus object_origin_set_exec(bContext *C, wmOperator *op)
   }
 
   bool reported_empty = false;
-  std::array<bool, INDEX_ID_MAX> reported{false};
+  Set<short> reported;
   for (Object *ob : objects) {
     if (ob->flag & OB_DONE) {
       continue;
@@ -1731,10 +1732,8 @@ static wmOperatorStatus object_origin_set_exec(bContext *C, wmOperator *op)
     else {
       const ID *obdata = static_cast<const ID *>(ob->data);
       const short idcode = GS(obdata->name);
-      const int id_index = BKE_idtype_idcode_to_index(idcode);
 
-      if (!reported[id_index]) {
-        reported[id_index] = true;
+      if (reported.add(idcode)) {
         BKE_reportf(op->reports,
                     RPT_INFO,
                     "Set Origin not supported for %s object(s)",

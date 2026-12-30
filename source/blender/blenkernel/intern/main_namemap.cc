@@ -579,8 +579,36 @@ static bool namemap_get_name(Main &bmain,
   }
 }
 
+/**
+ * Deregistered types (such as the data of text and lattice objects) have no name map: their type
+ * index is -1. Compare with the other names in their list instead.
+ */
+static bool unique_name_ensure_unmapped(Main &bmain, const ID &id, char *r_name)
+{
+  const ListBaseT<ID> *lb = which_libbase(&bmain, GS(id.name));
+  BLI_assert(lb != nullptr);
+  const std::string def_name = r_name;
+  BLI_uniquename_cb(
+      [&](const StringRef check_name) {
+        for (const ID &id_iter : *lb) {
+          if (&id_iter != &id && id_iter.lib == id.lib && check_name == BKE_id_name(id_iter)) {
+            return true;
+          }
+        }
+        return false;
+      },
+      def_name.c_str(),
+      '.',
+      r_name,
+      MAX_ID_NAME - 2);
+  return def_name != r_name;
+}
+
 bool BKE_main_namemap_get_unique_name(Main &bmain, ID &id, char *r_name)
 {
+  if (!BKE_idtype_idcode_is_valid(GS(id.name))) {
+    return unique_name_ensure_unmapped(bmain, id, r_name);
+  }
   std::string r_name_full = r_name;
   BLI_assert(r_name_full.size() < MAX_ID_NAME - 2);
   const bool is_name_modified = namemap_get_name(bmain, id, r_name_full, false);
@@ -606,6 +634,10 @@ void BKE_main_namemap_remove_id(Main &bmain, ID &id)
     return;
   }
   const short id_code = GS(id.name);
+  if (!BKE_idtype_idcode_is_valid(id_code)) {
+    /* Deregistered types are not in the name maps, see #unique_name_ensure_unmapped. */
+    return;
+  }
 
   UniqueName_Map *name_map_local = get_namemap_for(bmain, id.lib, nullptr, false);
   if (name_map_local) {

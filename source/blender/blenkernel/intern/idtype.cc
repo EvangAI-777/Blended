@@ -237,24 +237,83 @@ static const IDTypeInfo *idtype_get_info_from_name_case_insensitive(const char *
 
 /* Various helpers/wrappers around #IDTypeInfo structure. */
 
+const DeregisteredIDType *BKE_idtype_deregistered_get(const short id_code)
+{
+  switch (id_code) {
+    case ID_CU_LEGACY:
+      return &DeregisteredIDType_ID_CU_LEGACY;
+    case ID_LT:
+      return &DeregisteredIDType_ID_LT;
+    case ID_VF:
+      return &DeregisteredIDType_ID_VF;
+    case ID_BR:
+      return &DeregisteredIDType_ID_BR;
+    case ID_PAL:
+      return &DeregisteredIDType_ID_PAL;
+    case ID_MSK:
+      return &DeregisteredIDType_ID_MSK;
+    case ID_LP:
+      return &DeregisteredIDType_ID_LP;
+    case ID_PA:
+      return &DeregisteredIDType_ID_PA;
+    case ID_TE:
+      return &DeregisteredIDType_ID_TE;
+    case ID_LS:
+      return &DeregisteredIDType_ID_LS;
+    case ID_GD_LEGACY:
+      return &DeregisteredIDType_ID_GD_LEGACY;
+    default:
+      return nullptr;
+  }
+}
+
+int BKE_idtype_deregistered_index(const short id_code)
+{
+  for (int i = 0; i < DEREGISTERED_ID_TYPES_NUM; i++) {
+    if (DEREGISTERED_ID_CODES[i] == id_code) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Names of types without #IDTypeInfo. Messages, Python's `repr()` and more print them without
+ * checking, so there has to be one for every type that can be met at runtime.
+ */
+static const char *deregistered_idcode_to_name(const short idcode, const bool plural)
+{
+  if (const DeregisteredIDType *type = BKE_idtype_deregistered_get(idcode)) {
+    return plural ? type->name_plural : type->name;
+  }
+  switch (idcode) {
+    case ID_SCR_LEGACY:
+      return plural ? "screens" : "Screen";
+    case ID_WM_LEGACY:
+      return plural ? "window_managers" : "WindowManager";
+    case ID_WS_LEGACY:
+      return plural ? "workspaces" : "WorkSpace";
+    default:
+      BLI_assert_unreachable();
+      return nullptr;
+  }
+}
+
 const char *BKE_idtype_idcode_to_name(const short idcode)
 {
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_idcode(idcode);
-  BLI_assert(id_type != nullptr);
-  return id_type != nullptr ? id_type->name : nullptr;
+  return id_type != nullptr ? id_type->name : deregistered_idcode_to_name(idcode, false);
 }
 
 const char *BKE_idtype_idcode_to_name_plural(const short idcode)
 {
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_idcode(idcode);
-  BLI_assert(id_type != nullptr);
-  return id_type != nullptr ? id_type->name_plural : nullptr;
+  return id_type != nullptr ? id_type->name_plural : deregistered_idcode_to_name(idcode, true);
 }
 
 const char *BKE_idtype_idcode_to_translation_context(const short idcode)
 {
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_idcode(idcode);
-  BLI_assert(id_type != nullptr);
   return id_type != nullptr ? id_type->translation_context : BLT_I18NCONTEXT_DEFAULT;
 }
 
@@ -280,14 +339,12 @@ bool BKE_idtype_idcode_is_valid(const short idcode)
 bool BKE_idtype_idcode_is_linkable(const short idcode)
 {
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_idcode(idcode);
-  BLI_assert(id_type != nullptr);
   return id_type != nullptr ? (id_type->flags & IDTYPE_FLAGS_NO_LIBLINKING) == 0 : false;
 }
 
 bool BKE_idtype_idcode_is_only_appendable(const short idcode)
 {
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_idcode(idcode);
-  BLI_assert(id_type != nullptr);
   if (id_type != nullptr && (id_type->flags & IDTYPE_FLAGS_ONLY_APPEND) != 0) {
     /* Only appendable ID types should also always be linkable. */
     BLI_assert((id_type->flags & IDTYPE_FLAGS_NO_LIBLINKING) == 0);
@@ -299,7 +356,6 @@ bool BKE_idtype_idcode_is_only_appendable(const short idcode)
 bool BKE_idtype_idcode_append_is_reusable(const short idcode)
 {
   const IDTypeInfo *id_type = BKE_idtype_get_info_from_idcode(idcode);
-  BLI_assert(id_type != nullptr);
   if (id_type != nullptr && (id_type->flags & IDTYPE_FLAGS_APPEND_IS_REUSABLE) != 0) {
     /* All appendable ID types should also always be linkable. */
     BLI_assert((id_type->flags & IDTYPE_FLAGS_NO_LIBLINKING) == 0);
@@ -432,7 +488,7 @@ void BKE_idtype_id_foreach_cache(ID *id,
                                  void *user_data)
 {
   const IDTypeInfo *type_info = BKE_idtype_get_info_from_id(id);
-  if (type_info->foreach_cache != nullptr) {
+  if (type_info != nullptr && type_info->foreach_cache != nullptr) {
     type_info->foreach_cache(id, function_callback, user_data);
   }
 

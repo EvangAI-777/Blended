@@ -28,6 +28,7 @@
 
 #include "BLF_api.hh"
 
+#include "DNA_image_types.h"
 #include "DNA_node_types.h"
 #include "DNA_object_types.h"
 #include "DNA_scene_types.h"
@@ -317,7 +318,13 @@ static bool section_has_data(const Main *bmain, const char *section_label)
     return false;
   }
   if (STREQ(section_label, "Design")) {
-    return bmain->images.first != nullptr;
+    /* "Render Result" and "Viewer Node" are the program's own, every file has them. */
+    for (const Image &image : bmain->images) {
+      if (image.source != IMA_SRC_VIEWER) {
+        return true;
+      }
+    }
+    return false;
   }
   if (STREQ(section_label, "Compositing")) {
     for (const bNodeTree &ntree : bmain->nodetrees) {

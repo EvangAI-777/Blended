@@ -24,6 +24,8 @@
 #include "BKE_displist.h"
 #include "BKE_object_types.hh"
 
+#include "DEG_depsgraph_query.hh"
+
 namespace blender {
 
 enum CurveBevelFillType {
@@ -226,27 +228,31 @@ static void curve_bevel_make_only_extrude(const Curve *cu, ListBaseT<DispList> *
   fp[5] = cu->extrude;
 }
 
-static void curve_bevel_make_from_object(const Curve *cu, ListBaseT<DispList> *disp)
+static void curve_bevel_make_from_object(const Depsgraph *depsgraph,
+                                         const Curve *cu,
+                                         ListBaseT<DispList> *disp)
 {
   if (cu->bevobj == nullptr) {
     return;
   }
-  if (cu->bevobj->type != OB_CURVES_LEGACY) {
+  /* The curve is evaluated in place, so it points to the original object. */
+  const Object *bevobj = DEG_get_evaluated(depsgraph, cu->bevobj);
+  if (bevobj->type != OB_CURVES_LEGACY) {
     return;
   }
 
-  Curve *bevcu = id_cast<Curve *>(cu->bevobj->data);
+  Curve *bevcu = id_cast<Curve *>(bevobj->data);
   if (bevcu->extrude == 0.0f && bevcu->bevel_radius == 0.0f) {
     ListBaseT<DispList> bevdisp = {nullptr, nullptr};
-    float facx = cu->bevobj->scale[0];
-    float facy = cu->bevobj->scale[1];
+    float facx = bevobj->scale[0];
+    float facy = bevobj->scale[1];
 
     DispList *dl;
-    if (cu->bevobj->runtime->curve_cache) {
-      dl = static_cast<DispList *>(cu->bevobj->runtime->curve_cache->disp.first);
+    if (bevobj->runtime->curve_cache) {
+      dl = static_cast<DispList *>(bevobj->runtime->curve_cache->disp.first);
     }
     else {
-      BLI_assert(cu->bevobj->runtime->curve_cache != nullptr);
+      BLI_assert(bevobj->runtime->curve_cache != nullptr);
       dl = nullptr;
     }
 
@@ -279,13 +285,13 @@ static void curve_bevel_make_from_object(const Curve *cu, ListBaseT<DispList> *d
   }
 }
 
-ListBaseT<DispList> BKE_curve_bevel_make(const Curve *curve)
+ListBaseT<DispList> BKE_curve_bevel_make(const Depsgraph *depsgraph, const Curve *curve)
 {
   ListBaseT<DispList> bevel_shape = {nullptr, nullptr};
 
   if (curve->bevel_mode == CU_BEV_MODE_OBJECT) {
     if (curve->bevobj != nullptr) {
-      curve_bevel_make_from_object(curve, &bevel_shape);
+      curve_bevel_make_from_object(depsgraph, curve, &bevel_shape);
     }
   }
   else {

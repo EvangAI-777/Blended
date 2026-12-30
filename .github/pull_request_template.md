@@ -25,6 +25,35 @@
 <!-- What ran and its result: `python3 tools/check_blended.py`, actionlint, syntax checks, and any
      smoke-test (`tests/python/blended_smoke_test.py`) changes, with the build they first run in. -->
 
+### Tests that are easy to forget
+
+<!-- Keep the lines this PR needs and give each its result, or "not run" and why. Take out the others. -->
+
+- [ ] Every type for every kind of issue: `tests/python/blended_id_types_test.py <blended>`, with its table (`.claude/rules/id-types.md`)
+- [ ] The new checks fail on the old build
+- [ ] Smoke test and `blended_prefs_check.py` in a local Linux build
+- [ ] That build has the same parts as the Windows one: `blended_release.cmake`, and what's switched off is named (`bpy.app.build_options`)
+- [ ] Skipped tests: which ones, why, and whether what's missing can be installed
+- [ ] With a window: tried with mouse and keyboard on a virtual screen
+- [ ] `tests/python/blended_window_test.py`: every case passes, and the pictures were looked at by eye
+- [ ] Undo and redo, two windows, New Main Window, quit: no crash, no "Not freed memory blocks"
+- [ ] Files: a legacy `.blend` opens, a `.blended` survives save and reopen
+- [ ] Files from a real Blender, one per type: `tests/python/blended_import_test.py`. What's still a known gap is in `docs/runtime-audit.md`
+- [ ] First start with an empty user folder, and next to an existing Blender folder
+- [ ] Launcher: every mode opens in its editor
+- [ ] Upstream's own tests, where one covers the change (`tests/python/`, `make test`)
+- [ ] Refused sites: none, or allowed by Charles and the step run again from the start
+
+### Home page
+
+<!-- The GitHub Pages site (Phase 2; today its design is in `docs/design/`), and the README as the
+     repo's front page. "Not touched" otherwise. -->
+
+- [ ] Opened in a browser, wide and narrow, with no errors in the console
+- [ ] Every link and download clicked
+- [ ] Versions and build numbers match
+- After merge: the live page opens
+
 ### Build testing
 
 <!-- The hardware tests this change needs on the next Windows build, written before merge in the
@@ -57,14 +86,21 @@
 ## Verification Checklist
 
 ### Every PR
-- [ ] The project owner is named "Charles", not "the developer", wherever the person is meant; "developer testing" stays as a role (`docs/codex-standard.md` 1.4)
-- [ ] Every claim in this description is checked against its source: what changed against the diff; what ran against its output; build numbers, verified findings and dates against the CHANGELOG and `docs/runtime-audit.md`; quotes against the actual words. Anything not verified says so (`docs/codex-standard.md` 1.4)
+- [ ] The Codex Standard in `CLAUDE.md` was followed, steps 0 to 8, and a step was only skipped on purpose
+- [ ] Workflows, if any changed: `actionlint`, and the YAML parses (2.4, 2.5)
+- [ ] A new check was tried against a planted mistake, and run against the whole repository (3.1, 3.4)
+- [ ] The docs table in the Codex Standard was gone through row by row, `AGENTS.md` included (4)
+- [ ] The whole diff was read, every line. What was removed still stands somewhere, or Charles said yes (5)
+- [ ] The title and description match the final diff (7.1)
+- [ ] The project owner is named "Charles", not "the developer", wherever the person is meant; "developer testing" stays as a role (Codex Standard 1.4)
+- [ ] Every claim in this description is checked against its source: what changed against the diff; what ran against its output; build numbers, verified findings and dates against the CHANGELOG and `docs/runtime-audit.md`; quotes against the actual words. Anything not verified says so (Codex Standard 1.4)
 
 ### Code PRs
 - [ ] `python3 tools/check_blended.py` passes (also runs on the PR)
 - [ ] Builds locally: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -C build_files/cmake/config/blended_release.cmake && cmake --build build --target install`
 - [ ] No new warnings introduced
 - [ ] Follows coding conventions (SPDX header, `snake_case`, 2-space indent for C/C++)
+- [ ] If it takes something over from upstream: `docs/upstream-sync.md`, "The Workflow Now", was followed, and `tools/compare_with_blender.py` was run before and after
 - [ ] If touching branding/version files, checked the `docs/upstream-sync.md` conflict-prone list and divergence register
 
 ### Doc/Content PRs
@@ -80,6 +116,32 @@
      false starts that were reworked, anything unexpected. An accurate record beats
      a clean one. -->
 
+## Check audit
+
+<!-- The very last step before merging, on the newest commit. Read this description from GitHub again and go through every box in it. -->
+
+- [ ] Every test above was really run on the newest commit, or run again if something changed since, and its result is written next to it
+- [ ] Every test this PR needs is in the list, the home page and the ones that are easy to forget included
+- [ ] Nothing was skipped, or it says what and why
+- [ ] What wasn't tested is said, and Charles knows
+- [ ] Docs, credit lines and Claude's memory say what is true now, and the test files, their comments and counts were looked through for old information
+- [ ] Nothing found on the way is only in the chat: every list, test and table is up to date, and what waits on the side branch is written down here or goes into the next PR
+- [ ] Codex's findings, if there were any: each one checked in the code and answered, and the fixes and everything held for this repository are on this PR. Every thread has its answer and is resolved
+- [ ] This template still lists every kind of test we do; what's new got a line
+- [ ] CI is green and Codex is clean on the newest commit
+- [ ] No box is left empty: `gh api repos/EvangAI-777/blended/pulls/<number> --jq .body | grep -E '^ *- \[ \]'` finds nothing
+
 ---
 
 _Generated with [Claude Code](https://claude.ai/code)_
+
+## After merging
+
+<!-- These can only be done once it's on main, so they're a list and not boxes. Say in the PR how they went. -->
+
+- The checks on `main` are green
+- The live page opens, when it changed
+- The Windows build, if one is due: dispatched on `main`, its smoke test read in the log, and the link given to Charles
+- The PR isn't watched any more, and the branch is restarted from `main`
+- What the next session needs is in the doc it belongs to, and in Claude's memory
+- The next PR is made ready from what's held on the branch

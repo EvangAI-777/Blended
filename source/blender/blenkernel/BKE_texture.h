@@ -15,11 +15,13 @@ struct FreestyleLineStyle;
 struct ImagePool;
 struct LibraryForeachIDData;
 struct MTex;
+struct ID;
 struct Main;
 struct ParticleSettings;
 struct Tex;
 struct TexMapping;
 struct TexResult;
+
 
 /** #ColorBand.data length. */
 #define MAXCOLORBAND 32

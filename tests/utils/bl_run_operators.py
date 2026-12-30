@@ -187,12 +187,6 @@ def ctx_editmode_grease_pencil_empty():
     bpy.ops.object.mode_set(mode='EDIT')
 
 
-def ctx_editmode_mball():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.object.metaball_add()
-    bpy.ops.object.mode_set(mode='EDIT')
-
-
 def ctx_editmode_text():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.object.text_add()

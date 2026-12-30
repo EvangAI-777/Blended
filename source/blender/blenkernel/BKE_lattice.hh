@@ -22,8 +22,10 @@ namespace blender {
 struct BMEditMesh;
 struct BPoint;
 struct Depsgraph;
+struct ID;
 struct Lattice;
 struct LatticeDeformData;
+struct LibraryForeachIDData;
 struct Main;
 struct MDeformVert;
 struct Mesh;

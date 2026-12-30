@@ -458,6 +458,23 @@ StructRNA *ID_code_to_RNA_type(short idcode)
     case ID_WO:
       return RNA_World;
 
+    /* Deregistered types that are still in use as object data, or through particle systems,
+     * modifiers and annotations. Without these, Python and the user interface only see an `ID`. */
+    case ID_GD_LEGACY:
+      return RNA_Annotation;
+    case ID_LP:
+      return RNA_LightProbe;
+    case ID_LS:
+      return RNA_FreestyleLineStyle;
+    case ID_LT:
+      return RNA_Lattice;
+    case ID_PA:
+      return RNA_ParticleSettings;
+    case ID_PAL:
+      return RNA_Palette;
+    case ID_TE:
+      return RNA_Texture;
+
     /* Deregistered UI types (runtime only, never in #Main's ID lists). Mapped so that RNA
      * pointers to them, such as `context.window_manager`, refine to their own RNA type. */
     case ID_SCR_LEGACY:

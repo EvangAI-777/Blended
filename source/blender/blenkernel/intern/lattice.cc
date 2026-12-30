@@ -126,6 +126,20 @@ static void lattice_foreach_id(ID *id, LibraryForeachIDData *data)
   BKE_LIB_FOREACHID_PROCESS_IDSUPER(data, lattice->key, IDWALK_CB_USER);
 }
 
+const DeregisteredIDType DeregisteredIDType_ID_LT = {
+    .id_code = ID_LT,
+    .name = "Lattice",
+    .name_plural = "lattices",
+    .ui_name_plural = N_("Lattices"),
+    .struct_size = sizeof(Lattice),
+    .struct_new = []() { return &MEM_new<Lattice>("Lattice")->id; },
+    .copy_data = lattice_copy_data,
+    .free_data = lattice_free_data,
+    .foreach_id = lattice_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = nullptr,
+};
+
 static void lattice_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   Lattice *lt = id_cast<Lattice *>(id);
@@ -352,10 +366,9 @@ void BKE_lattice_resize(Lattice *lt, int u_new, int v_new, int w_new, Object *lt
   MEM_delete(vert_coords);
 }
 
-Lattice *BKE_lattice_add(Main *bmain, const char *name)
+static Lattice *lattice_alloc_in_main(Main *bmain, const char *name)
 {
   Lattice *lt = MEM_new<Lattice>("Lattice");
-  lattice_init_data(&lt->id);
   BKE_libblock_runtime_ensure(lt->id);
   *(reinterpret_cast<short *>(lt->id.name)) = ID_LT;
   lt->id.us = 1;
@@ -385,6 +398,13 @@ Lattice *BKE_lattice_add(Main *bmain, const char *name)
     BKE_main_unlock(bmain);
   }
   BKE_lib_libblock_session_uid_ensure(&lt->id);
+  return lt;
+}
+
+Lattice *BKE_lattice_add(Main *bmain, const char *name)
+{
+  Lattice *lt = lattice_alloc_in_main(bmain, name);
+  lattice_init_data(&lt->id);
   return lt;
 }
 

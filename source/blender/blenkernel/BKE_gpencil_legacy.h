@@ -17,6 +17,8 @@ struct Brush;
 struct CurveMapping;
 struct Depsgraph;
 struct MDeformVert;
+struct ID;
+struct LibraryForeachIDData;
 struct Main;
 struct Material;
 struct Object;

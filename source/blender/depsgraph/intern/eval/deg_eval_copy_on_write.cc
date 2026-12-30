@@ -26,6 +26,7 @@
 #include "BKE_curve.hh"
 #include "BKE_global.hh"
 #include "BKE_layer.hh"
+#include "BKE_idtype.hh"
 #include "BKE_lib_id.hh"
 #include "BKE_scene.hh"
 
@@ -1013,7 +1014,9 @@ bool deg_eval_copy_is_needed(const ID *id_orig)
 
 bool deg_eval_copy_is_needed(const ID_Type id_type)
 {
-  return ID_TYPE_USE_COPY_ON_EVAL(id_type);
+  /* Deregistered types (such as the data of text and lattice objects) can't be allocated or copied
+   * through #IDTypeInfo. They are evaluated in place, like the other types without a copy. */
+  return ID_TYPE_USE_COPY_ON_EVAL(id_type) && BKE_idtype_get_info_from_idcode(id_type) != nullptr;
 }
 
 }  // namespace blender::deg

@@ -98,6 +98,20 @@ static void mask_foreach_id(ID *id, LibraryForeachIDData *data)
   }
 }
 
+const DeregisteredIDType DeregisteredIDType_ID_MSK = {
+    .id_code = ID_MSK,
+    .name = "Mask",
+    .name_plural = "masks",
+    .ui_name_plural = N_("Masks"),
+    .struct_size = sizeof(Mask),
+    .struct_new = []() { return &MEM_new<Mask>("Mask")->id; },
+    .copy_data = mask_copy_data,
+    .free_data = mask_free_data,
+    .foreach_id = mask_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = nullptr,
+};
+
 static void mask_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   Mask *mask = id_cast<Mask *>(id);

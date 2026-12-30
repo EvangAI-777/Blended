@@ -19,6 +19,7 @@
 
 
 import bpy
+from bpy_extras.object_utils import curve_data_new
 
 
 def example_function(text, save_path, render_path):
@@ -27,7 +28,7 @@ def example_function(text, save_path, render_path):
 
     scene = bpy.context.scene
 
-    txt_data = bpy.data.curves.new(name="MyText", type='FONT')
+    txt_data = curve_data_new("MyText", 'FONT')
 
     # Text Object
     txt_ob = bpy.data.objects.new(name="MyText", object_data=txt_data)

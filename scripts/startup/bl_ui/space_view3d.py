@@ -1278,7 +1278,6 @@ class VIEW3D_MT_transform_base:
             'EDIT_CURVE',
             'EDIT_CURVES',
             'EDIT_LATTICE',
-            'EDIT_METABALL',
             'EDIT_POINTCLOUD',
         }:
             layout.operator("transform.vertex_warp", text="Warp")

@@ -47,11 +47,11 @@ struct WorkSpaceRuntime {
 
 WorkSpace *BKE_workspace_add(Main *bmain, const char *name);
 /**
- * Remove \a workspace by freeing itself and its data. This is a higher-level wrapper that
- * calls #workspace_free_data (through #BKE_id_free) to free the workspace data, and frees
- * other data-blocks owned by \a workspace and its layouts (currently that is screens only).
+ * Remove \a workspace by freeing itself and its data, and the data-blocks owned by its layouts
+ * (currently that is screens only). Workspaces have no #IDTypeInfo (ID_WS is deregistered), so
+ * this frees every member itself.
  *
- * Always use this to remove (and free) workspaces. Don't free non-ID workspace members here.
+ * Always use this to remove (and free) workspaces.
  */
 void BKE_workspace_remove(Main *bmain, WorkSpace *workspace);
 
@@ -70,8 +70,7 @@ WorkSpaceLayout *BKE_workspace_layout_add(Main *bmain,
  */
 WorkSpaceLayout *BKE_workspace_layout_add_from_layout(Main *bmain,
                                                       WorkSpace &workspace_dst,
-                                                      const WorkSpaceLayout &layout_src,
-                                                      const int id_copy_flags);
+                                                      const WorkSpaceLayout &layout_src);
 void BKE_workspace_layout_remove(Main *bmain, WorkSpace *workspace, WorkSpaceLayout *layout)
     ATTR_NONNULL();
 

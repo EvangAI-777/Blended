@@ -5,6 +5,12 @@ description: Run the Blended Phase 1 runtime audit loop — hand a finished CI b
 
 # Runtime audit loop
 
+Since PR #262, Claude can also compile Blended on Linux and try it with mouse and keyboard on a
+virtual screen before a build goes to Charles (`docs/runtime-audit.md`, "The update cycle now").
+Charles folded his hands-on lists into that on 2026-12-29: run `tests/python/blended_window_test.py`
+first, look at its pictures, and give Charles only what is left (Windows, a real graphics card, how it
+feels), with a line on what already ran on Linux.
+
 Phase 1 of 1.0.0: Charles runs each build on hardware and reports; Claude triages, fixes and
 documents; the next build verifies. The reference for everything known so far is
 [`docs/runtime-audit.md`](../../../docs/runtime-audit.md): the protocol, the open runtime checks,
@@ -57,16 +63,17 @@ Categories A–D and the build-by-build findings. Read it before triaging.
   commit), add "Open — build N findings" with evidence, root cause and fix commit per finding, add
   Category D rows for crashes, and update the open runtime checks.
 - Update the four mandatory docs (CLAUDE.md current-version line, CHANGELOG findings entry and
-  contributor note, BLENDED.md status, `.github/README.md`), per the update matrix in `docs/codex-standard.md`
-  (step 4) and `.claude/rules/docs.md` for placement.
+  contributor note, BLENDED.md status, `.github/README.md`), per the update matrix in
+  `.claude/rules/docs.md` (Codex Standard, step 4), which also says where things go.
 
 ## 4. Report in chat
 
 Everywhere in this loop (chat, the test list, PR comments, the docs) the person is "Charles",
-not "the developer" (`docs/codex-standard.md` 1.4).
+not "the developer" (Codex Standard 1.4).
 
 Give Charles the full report: each finding with what he saw, the root cause and the fix
 commit; what the build verified from the previous round; anything still unknown, as a direct
 question (for example which tests they reached). Then follow the `steward` skill for the PR.
-Merging and dispatching the next build happen only when Charles asks; after a dispatch,
-schedule one check about 110 minutes out.
+Dispatching the next build happens only when Charles asks; after a dispatch, schedule one check about
+110 minutes out. Merging used to wait for him, too. Since 2026-12-30 his yes covers every PR that's
+clean from Codex, after the check audit (Codex Standard 8.1).

@@ -260,6 +260,20 @@ static void brush_foreach_working_space_color(ID *id, const IDTypeForeachColorFu
   BKE_brush_color_sync_legacy(brush);
 }
 
+const DeregisteredIDType DeregisteredIDType_ID_BR = {
+    .id_code = ID_BR,
+    .name = "Brush",
+    .name_plural = "brushes",
+    .ui_name_plural = N_("Brushes"),
+    .struct_size = sizeof(Brush),
+    .struct_new = []() { return &MEM_new<Brush>("Brush")->id; },
+    .copy_data = brush_copy_data,
+    .free_data = brush_free_data,
+    .foreach_id = brush_foreach_id,
+    .foreach_path = nullptr,
+    .foreach_working_space_color = brush_foreach_working_space_color,
+};
+
 static void brush_blend_write(BlendWriter *writer, ID *id, const void *id_address)
 {
   Brush *brush = reinterpret_cast<Brush *>(id);
@@ -769,6 +783,17 @@ void BKE_brush_drain_transient(Main *bmain)
       MEM_delete(brush);
     }
     brush = next;
+  }
+}
+
+void BKE_brush_drain_from_bmain(Main *bmain)
+{
+  for (Brush *brush = static_cast<Brush *>(bmain->brushes.first), *next; brush; brush = next) {
+    next = static_cast<Brush *>(brush->id.next);
+    BLI_remlink(&bmain->brushes, brush);
+    brush_free_data(&brush->id);
+    BKE_libblock_free_data(&brush->id, false);
+    MEM_delete(brush);
   }
 }
 

@@ -11,6 +11,7 @@
 #include "CLG_log.h"
 
 #include "BLI_array.hh"
+#include "BLI_listbase.h"
 #include "BLI_utildefines.h"
 
 #include "DNA_collection_types.h"
@@ -517,7 +518,7 @@ static void libblock_remap_data(
      * sounds rather unlikely currently, though, so this will do for now. */
     ID *id_curr;
 
-    FOREACH_MAIN_ID_BEGIN (bmain, id_curr) {
+    FOREACH_MAIN_ID_ALL_BEGIN (bmain, id_curr) {
       const uint64_t can_use_filter_id = BKE_library_id_can_use_filter_id(id_curr, include_ui);
       const bool has_mapping = id_remapper.contains_mappings_for_any(can_use_filter_id);
 
