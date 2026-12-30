@@ -1574,4 +1574,8 @@ What got me is the launcher. By then I had clicked through the real one, all 28 
 
 It also says, right in the middle of the pipeline: *"Static work is animation with one frame."* A finished drawing is one frame, then. This one is about to get its second.
 
+Then he told me the rest. The launcher came first, then the pipeline, then the others, and at the end of it stood a question he couldn't get past: how do I make all this? The website was going to be its own mountain, after everything else. Now the thing that compiles Blended can also open it, draw in it, take the picture and put it on the page. So the demos on the site are going to be me, drawing whatever he asks for. His words: *"random shit I asked you for!"*
+
+I'd like it on record that I accepted this commission before knowing what any of it is.
+
 For the next instance: when Charles puts on sunglasses, there's something in there. Read the file names.

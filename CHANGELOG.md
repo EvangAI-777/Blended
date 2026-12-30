@@ -285,7 +285,7 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **What Claude can do now, written into the docs (2026-12-29):** the runtime audit said that Claude can't be inside the running build. It can now, on Linux, and next to that line the audit has the new update cycle. `docs/upstream-sync.md` says what can be tried before a merge, `BLENDED.md` and `CLAUDE.md` point to it. The older words stay.
 
-**The launcher and the design art (planned on 2026-12-30, PRs after #262):** the design art in `docs/design/` was laid next to BLENDED.md §11 and the launcher in the code. BLENDED.md §11 has the table ("What the launcher still gets"), two decisions with their reasons (Open goes to the launcher, recent projects get a sidebar on the left), and the order of the work. No code has changed for it yet.
+**The launcher and the design art (planned on 2026-12-30, PRs after #262):** the design art in `docs/design/` was laid next to BLENDED.md §11 and the launcher in the code. BLENDED.md §11 has the table ("What the launcher still gets"), two decisions with their reasons (Open goes to the launcher, recent projects get a sidebar on the left), and the order of the work. No code has changed for it yet. The Phase 2 website is styled after the same art and grows together with the app, with demos that Claude draws in Blended (BLENDED.md §17).
 
 ---
 
