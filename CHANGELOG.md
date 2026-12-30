@@ -326,6 +326,7 @@ Also corrected the docs' account of the developer's coursework, at their request
 - **Files from a real Blender open.** Lattices, masks and light probes come along into the modifier, the compositor node and a light, from a library too. A mesh with a lattice has every point where Blender has it. The new file is `readfile_legacy_import.cc`; it replaces the conversions 502.23, 24, 26, 27, 29 and 31, which followed addresses too early and were skipped for files from Blender itself
 - **Everything that's left out is named** in the text "Blended Import Manifest", with the objects that are Empties now and what's in another place. Until now that text was never written
 - **A lattice modifier is saved.** Since 0.7.0 it was gone after saving, and so was every modifier after it (Scar 29)
+- **A mask in the compositor is saved.** Since 0.7.0 it was empty after opening the project again, for the same kind of reason
 - **A scene from before Blender 4.5 with a mask node** isn't called corrupt any more, and the weights of a lattice with a vertex group are freed (that one is in Blender, too)
 - **The rest of the texture interface is gone:** the Texture tab, the texture parts of seven modifiers, brushes, particles, line styles, force fields and Dynamic Paint, and the Texture Node Editor
 - **Tests:** `blended_import_test.py` went from 24 files to 198 rows, with files from Blender 5.2.0 and 4.5.18, and compares, saves and opens them again. The smoke test has 92 checks (90 before), and `check_blended.py` has a new check for modifiers that forget to write themselves

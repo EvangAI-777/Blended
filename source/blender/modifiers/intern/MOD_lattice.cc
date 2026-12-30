@@ -173,6 +173,7 @@ static void blend_read(BlendDataReader *reader, ModifierData *md)
   LatticeModifierData *lmd = reinterpret_cast<LatticeModifierData *>(md);
   BLO_read_struct(reader, Lattice, &lmd->lattice);
   if (lmd->lattice) {
+    BKE_libblock_clear_owned_data(lmd->lattice->id);
     BKE_lattice_read_modifier(reader, lmd->lattice);
   }
 }

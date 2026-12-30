@@ -3646,7 +3646,7 @@ static BHead *read_legacy_libblock(FileData *fd,
   BlendDataReader reader = {fd};
   reader.shared_data_by_stored_address.clear();
   AnimData **adt = nullptr;
-  switch (GS(id->name)) {
+  switch (int(GS(id->name))) {
     case ID_LT:
       adt = &id_cast<Lattice *>(id)->adt;
       break;

@@ -47,6 +47,20 @@ def points():
     return result
 
 
+def covered(path):
+    """How much of the picture the compositor's mask covers. Nothing else is in the picture."""
+    scene = bpy.context.scene
+    tree = getattr(scene, "compositing_node_group", None) or getattr(scene, "node_tree", None)
+    if not tree or not any(node.bl_idname == 'CompositorNodeMask' for node in tree.nodes) or not scene.camera:
+        return None
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    picture = bpy.data.images.load(path)
+    pixels = picture.pixels[:]
+    bpy.data.images.remove(picture)
+    return round(sum(pixels[0::4]) / len(pixels[0::4]), 3)
+
+
 def undefined():
     trees = list(bpy.data.node_groups) + [m.node_tree for m in bpy.data.materials if m.node_tree]
     return sorted(node.name for tree in trees for node in tree.nodes if node.bl_idname == "NodeUndefined")
@@ -74,7 +88,7 @@ def case(name, make, five=False):
         if prop.type == 'COLLECTION':
             blocks[prop.identifier] = [block.name for block in getattr(data, prop.identifier)]
     with open(folder + "/" + name + ".json", "w", encoding="utf-8") as fh:
-        json.dump({"blocks": blocks, "points": points(), "types": {ob.name: ob.type for ob in data.objects}}, fh)
+        json.dump({"blocks": blocks, "points": points(), "covered": covered(folder + "/mask.png"), "types": {ob.name: ob.type for ob in data.objects}}, fh)
 
 
 def add(kind):
@@ -240,17 +254,33 @@ def drawn_mask():
     return mask
 
 
+def show_mask(tree, node, output):
+    """A small, quick render that only has the mask in it."""
+    tree.links.new(node.outputs[0], output.inputs[0])
+    scene = bpy.context.scene
+    scene.camera = data.objects.new("Camera", data.cameras.new("Camera"))
+    scene.collection.objects.link(scene.camera)
+    scene.render.engine, scene.cycles.samples, scene.cycles.use_denoising = 'CYCLES', 1, False
+    scene.render.resolution_x = scene.render.resolution_y = 64
+    scene.render.image_settings.file_format = 'PNG'
+
+
 def mask_in_compositor(cube):
     tree = data.node_groups.new("Comp", 'CompositorNodeTree')
     bpy.context.scene.compositing_node_group = tree
-    tree.nodes.new('CompositorNodeMask').mask = drawn_mask()
+    node = tree.nodes.new('CompositorNodeMask')
+    node.mask = drawn_mask()
     tree.nodes.new('CompositorNodeMask').name = "Without"
+    tree.interface.new_socket("Image", in_out='OUTPUT', socket_type='NodeSocketColor')
+    show_mask(tree, node, tree.nodes.new('NodeGroupOutput'))
 
 
 def mask_in_scene(cube):
     scene = bpy.context.scene
     scene.use_nodes = True
-    scene.node_tree.nodes.new('CompositorNodeMask').mask = drawn_mask()
+    node = scene.node_tree.nodes.new('CompositorNodeMask')
+    node.mask = drawn_mask()
+    show_mask(scene.node_tree, node, next(n for n in scene.node_tree.nodes if n.bl_idname == 'CompositorNodeComposite'))
 
 
 def mask_in_sequencer(cube):
@@ -501,6 +531,9 @@ def check(again):
             problem("there is no list")
     if sum(text.name.startswith("Blended Import Manifest") for text in bpy.data.texts) > (2 if "many" in path else 1):
         problem(context + "there is more than one list")
+    now = covered(out + ".png") if blender["covered"] else None
+    if now != blender["covered"] and (now is None or abs(now - blender["covered"]) > 0.02):
+        problem(context + "the mask covers {} of the picture, and {} in Blender".format(now, blender["covered"]))
     for ob in bpy.data.objects:
         if ob.field and not ob.field.type:
             problem(context + "{} has a force field that Blended doesn't know".format(ob.name))

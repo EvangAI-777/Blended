@@ -146,6 +146,12 @@ void BKE_libblock_init_empty(ID *id) ATTR_NONNULL(1);
  * assumed valid.
  */
 void BKE_libblock_runtime_ensure(ID &id);
+/**
+ * For an #ID struct that is only a part of other data, such as the lattice in a modifier and the
+ * mask in a compositor node. Such a struct has a name and nothing else. After reading or copying it,
+ * the pointers belong to somebody else, or to nobody any more.
+ */
+void BKE_libblock_clear_owned_data(ID &id);
 
 /**
  * Reset the runtime counters used by ID remapping.

@@ -58,6 +58,7 @@ The Known Runtime Artifacts table in this file (Categories A, B, C) is the start
 - **Everything else is named** in the text "Blended Import Manifest": what was left out, by type and name, which objects are Empties now, and what is in another place. Before, that text was never written, because it counted lists that nothing is read into. It isn't written when a startup file is read, and a project that opens the same library again doesn't get the same list twice. Linking and appending says it in a message.
 - **Crashes that are gone:** a lattice modifier in any file from Blender; files from Blender 4.5 with a text or a light probe; a scene from before Blender 4.5 with a mask node, which was called corrupt.
 - **A lattice modifier wasn't saved.** Its own code for writing wrote the lattice and forgot the modifier, so after saving it was gone, and so were the modifiers after it. That was there since 0.7.0 (Scar 29).
+- **A mask in the compositor wasn't saved either.** Its node came back with an empty mask, also since 0.7.0. The test renders the mask, and compares how much of the picture it covers with Blender.
 - **What doesn't come along, and is on the list:** curves, texts and surfaces (see the gap above), metaballs, speakers, textures, particle settings, line styles, palettes, brushes, annotations, cache files, fonts, the shape keys and animation of a lattice, the lattice of a Grease Pencil modifier, and masks in the sequencer.
 - Not tried: files from before Blender 4.5, and big projects.
 
