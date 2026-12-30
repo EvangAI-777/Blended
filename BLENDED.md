@@ -1659,6 +1659,14 @@ Polished public-facing site for Blended. Starts after Phase 1 clears.
 
 **Design reference:** `docs/design/` holds an older version of the design art Charles made with Claude Design: a launcher mockup, a pipeline diagram, a branding sheet and a draft landing page (PR #259). It's a starting point, not the spec, and its README lists where it differs from the repo.
 
+**The site is styled after that art (Charles, 2026-12-30).** It was made for the website, and using its look makes the port to GitHub Pages easier: the four pages are HTML and CSS already, with their colors, type sizes and spacing written down on the branding sheet. What the port still needs:
+
+- plain HTML and CSS in place of `support.js`, which loads React and Babel from unpkg to draw the pages, so the site is static and loads nothing it doesn't need
+- the points in the README's list corrected on the way (status, pipeline graphic, download link, attribution)
+- real pictures: the launcher from a real build, and Blender next to Blended for the before/after
+
+The app's launcher gets what the art has, too (§11, "What the launcher still gets"), so the site and the app look like one thing.
+
 **Primary implementation:** Static site, tech stack TBD. Images, code snippets, and visual explanations are the medium. No WebAssembly dependency.
 
 **Stretch goal — WASM interactive demo:** The original Blended Pages site (March 2026, wiped in rebase) used an Emscripten build deployed to GitHub Pages. Full Blender hits browser memory limits and isn't viable as a WASM demo. Blended's datablock audit (39 → ~19 ID types, significant binary reduction) may bring it within range. Worth an attempt as a parallel investigation; does not block Phase 2 shipping. If it works, it goes in. If it doesn't, the static site ships without it.

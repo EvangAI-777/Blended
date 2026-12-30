@@ -10,6 +10,9 @@ manifest, `github.md`, records its last sync as 2026-09-04. They're kept as they
 unedited, as a starting point for the Phase 2 site and as a record of how the design looked at
 that point.
 
+Since 2026-12-30 the plan is that the site is styled after this art, which makes the port to GitHub
+Pages easier. What the port needs is in `BLENDED.md` §17, Phase 2, "Design reference".
+
 | File | What it is |
 |------|------------|
 | `Launcher.dc.html` | The launcher home screen: "Blending?" prompt, Creative and Post sections with their modes, a header with "+ New" and "Open…", and a Recent Projects sidebar |
