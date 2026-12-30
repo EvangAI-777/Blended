@@ -313,6 +313,14 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **The launcher and the design art (planned on 2026-12-30, PRs after #262):** the design art in `docs/design/` was laid next to BLENDED.md §11 and the launcher in the code. BLENDED.md §11 has the table ("What the launcher still gets"), two decisions with their reasons (Open goes to the launcher, recent projects get a sidebar on the left), and the order of the work. No code has changed for it yet. The Phase 2 website is styled after the same art and grows together with the app, with demos that Claude draws in Blended (BLENDED.md §17).
 
+**A shorter Codex Standard, and the plan for a design pass (PR #264):** at Charles's request, on 2026-12-30.
+
+- The Codex Standard's shared part in `CLAUDE.md` went from 12,875 to 9,781 characters, with the same step numbers. It has only the rules that every repository needs, and Blended's own part comes right after it. The stories behind the rules are in `docs/scars.md`. Two rules are new: "Waiting is quiet", and a repository's docs only hold what happened there or matters there. The template and the `steward` skill have the first one, too
+- BLENDED.md §16 has a "Design pass": a more professional look, close to Blender's, with every icon vetted by Charles, and later new icons and decals made by Claude. Its list says which icons are the orange blender today and which are still Blender's. The one at the top left is, and so are the About dialog, the title bar on Linux and the project files. No icon has changed yet
+- The pictures for the Mac app, the Windows installer and the Windows Store aren't in this repository, only their Git LFS placeholders. The build gets them from projects.blender.org, and so did the look at them for the list
+
+**Claude AI contributor (2026-12-30 — PR #264):** opened the Linux build and looked at the top bar, the About dialog, the splash and the title bar for the list. Scar 26 got a second round (icons), and `docs/wtf.md` a new note, `list.md`.
+
 ---
 
 ## 0.9.0 — 2026-06-01 — CI-complete (build 101, commit `c8e87078`)
