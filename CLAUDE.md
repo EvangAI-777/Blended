@@ -156,7 +156,7 @@ Each comes from a real failure. The full story is in `docs/scars.md`; read it wh
 
 ### Every change: the update process (the Codex Standard)
 
-Ask: would Codex catch this? Catch it first. Every change, of any size, follows [`docs/codex-standard.md`](docs/codex-standard.md) in order: **1** Start (branch, todo list, read first) → **2** Code (local checks, the code questions) → **3** Tests (where each check goes) → **4** Docs (the update matrix: which docs each kind of change touches) → **5** Consistency (read the diff; everything agrees) → **6** Commit and push → **7** Pull request (template, four-part Test Plan, Codex) → **8** Merge, build and session end. Skip a step only on purpose.
+Ask: would Codex catch this? Catch it first. Every change, of any size, follows [`docs/codex-standard.md`](docs/codex-standard.md) in order: **0** What is the same in all three repositories (tests, docs, memory, the template run before every merge) → **1** Start (branch, todo list, read first) → **2** Code (local checks, the code questions) → **3** Tests (where each check goes) → **4** Docs (the update matrix: which docs each kind of change touches) → **5** Consistency (read the diff; everything agrees) → **6** Commit and push → **7** Pull request (template, four-part Test Plan, Codex) → **8** Merge, build and session end. Skip a step only on purpose.
 
 ### Session discipline
 

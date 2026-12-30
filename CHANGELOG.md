@@ -273,6 +273,8 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Claude AI contributor (2026-12-30 — PR #262, SVG and Rigify):** found by comparing the lists of `bpy.data` with the fork point, then tried in the real program: an SVG with three shapes, one with 1,000, and a generated tentacle rig. Upstream's own test scripts in `tests/python` still use removed lists; Blended's workflows don't run those.
 
+**The same rules in all three repositories (PR #262):** `docs/codex-standard.md` starts with a step 0 now: what Charles's three repositories found out about testing, docs, memory and the PR template, in the same words in each. The template's check audit has two more boxes, for old information in docs, credits, memory and test files, and for the template itself.
+
 **What Claude can do now, written into the docs (2026-12-29):** the runtime audit said that Claude can't be inside the running build. It can now, on Linux, and next to that line the audit has the new update cycle. `docs/upstream-sync.md` says what can be tried before a merge, `BLENDED.md` and `CLAUDE.md` point to it. The older words stay.
 
 ---

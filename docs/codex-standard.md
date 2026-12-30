@@ -14,6 +14,7 @@ place the process lives; the others point here. The stories behind the rules are
 
 | Step | When | What |
 |------|------|------|
+| [0. The same in all three repositories](#0-the-same-in-all-three-repositories) | Always | Tests, docs, memory, and the PR template run before every merge |
 | [1. Start](#1-start) | Before the first edit | Branch, todo list, read before editing, write accurately |
 | [2. Code](#2-code) | Code, scripts or CI changed | Local checks and the code questions |
 | [3. Tests](#3-tests) | Behavior changed | Where each new check goes |
@@ -27,6 +28,23 @@ The Codex Standard is an item on the todo list before every commit, never after 
 "Session discipline").
 
 ---
+
+## 0. The same in all three repositories
+
+Charles's, on 2026-12-29: what we found out about testing in one repository is true in all three (Fun-Innovation, Blended and Possibility). This list is the same in each. When one of them changes, change it in the other two as well.
+
+- **Old information hides in test files, too.** When the docs get looked through, go through the tests with them: headers, comments, counts, test tools, workflows and templates. In Blended that led to shortcuts for things that were gone, in Possibility to seven wrong counts.
+- **Docs with every change.** Every doc a change touches is updated in the same PR: `CLAUDE.md`, `BLENDED.md`, `CHANGELOG.md`, `.github/README.md`, the docs about tests, roadmaps, versions, counts and the credit lines. Older words stay next to the new ones.
+- **Memory with every step.** Claude's memory is updated when something is finished, merged or decided, not only at the end, and checked against the repo when it's read.
+- **The PR template says what we really do.** When a new kind of test or check joins the work, it gets a line in the template in the same PR.
+- **The template is run, not only filled in.** Right before every merge, on the newest commit: read the description from GitHub, really do or check each box, write the result next to it, tick it. None stays empty, and nothing gets merged before that.
+- **Skipped isn't passed.** Say what was skipped and why, and see whether what's missing can be installed.
+- **A new test has to fail on the old code.** If it passes there, it checks nothing.
+- **"Flaky" isn't a cause.** When a check fails now and then, find out why before running it again.
+- **Open the finished thing and use it.** "Successful" isn't proof. Claude opens it, clicks, types and looks at the pictures, also for what a list leaves to Charles.
+- **Every type for every kind of issue.** The whole table first, then all the fixes together, then all the tests, then the push.
+- **Review findings are checked in the code first.** What's real gets fixed, and the rest gets an answer with what was found.
+- **Blocked sites get a card, blocked deletes get looked at together.** No way around either, also right after a compaction.
 
 ## 1. Start
 
