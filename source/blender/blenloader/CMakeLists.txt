@@ -19,6 +19,7 @@ set(SRC
   intern/blend_validate.cc
   intern/readblenentry.cc
   intern/readfile.cc
+  intern/readfile_legacy_import.cc
   intern/readfile_tempload.cc
   intern/undofile.cc
   intern/versioning_250.cc

@@ -79,7 +79,7 @@ static void foreach_ID_link(ModifierData *md, Object *ob, IDWalkFunc walk, void 
 {
   LatticeModifierData *lmd = reinterpret_cast<LatticeModifierData *>(md);
   /* Walk the deprecated object pointer so the lib-link pass can resolve it before
-   * versioning 502.29 migrates the data to the embedded lattice and nulls it. */
+   * #blo_legacy_import_convert moves the data into the embedded lattice and nulls it. */
   walk(user_data, ob, reinterpret_cast<ID **>(&lmd->object), IDWALK_CB_NOP);
 }
 

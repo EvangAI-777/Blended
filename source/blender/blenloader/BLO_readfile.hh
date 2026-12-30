@@ -11,6 +11,7 @@
 #include "BLI_math_vector_types.hh"
 #include "BLI_sys_types.h"
 #include "BLI_utility_mixins.hh"
+#include "BLI_vector_set.hh"
 struct BlendHandle;
 namespace blender {
 
@@ -29,6 +30,7 @@ struct ID;
 struct Library;
 struct LinkNode;
 struct Main;
+struct Object;
 struct MemFile;
 struct PreviewImage;
 struct ReportList;
@@ -137,8 +139,6 @@ struct BlendFileReadReport {
     int proxies_to_lib_overrides_failures;
     /** Number of sequencer strips that were not read because were in non-supported channels. */
     int sequence_strips_skipped;
-    /** Number of OB_MBALL objects converted to OB_EMPTY (0.9.0 versioning pass 502.31). */
-    int mball_converted;
   } count;
 
   /**
@@ -151,7 +151,24 @@ struct BlendFileReadReport {
 
   /** Whether a pre-2.50 blend file was loaded, in which case any animation is lost. */
   bool pre_animato_file_loaded;
+
+  /**
+   * What Blended left out or changed while reading a file from Blender. It's written into the text
+   * "Blended Import Manifest". See `readfile_legacy_import.cc`.
+   */
+
+  /** Type and name of every data-block of a type that Blended doesn't have. */
+  VectorSet<std::pair<std::string, std::string>> import_left_out;
+  /** Objects that became Empties, because their data isn't there any more. */
+  VectorSet<std::string> import_emptied;
+  /** Data that lives in another place now, or that something doesn't have any more. */
+  VectorSet<std::string> import_moved;
+  /** A startup file is read for every new project, so the list isn't written there. */
+  bool is_startup = false;
 };
+
+/** An object has no data any more and is an Empty now. \a type is the one it had. */
+void BLO_import_object_emptied(BlendFileReadReport *reports, const Object &object, short type);
 
 /** Skip reading some data-block types (may want to skip screen data too). */
 enum eBLOReadSkip {

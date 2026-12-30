@@ -1681,6 +1681,7 @@ BlendFileData *BKE_blendfile_read(const char *filepath,
     CLOG_INFO_NOCHECK(&LOG_BLEND, "Read blend: \"%s\"", filepath);
   }
 
+  reports->is_startup = params->is_startup;
   BlendFileData *bfd = BLO_read_from_file(filepath, eBLOReadSkip(params->skip_flags), reports);
   if (bfd && bfd->main->is_read_invalid) {
     BLO_blendfiledata_free(bfd);

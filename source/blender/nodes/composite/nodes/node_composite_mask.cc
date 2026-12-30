@@ -142,6 +142,10 @@ static void node_blend_write(const bNodeTree & /*ntree*/,
 
 static void node_blend_read(bNodeTree & /*ntree*/, bNode &node, BlendDataReader &reader)
 {
+  if (node.storage && MEM_allocN_len(node.storage) < sizeof(NodeCompositeMask)) {
+    /* The #NodeMask from Blender before 4.5, which versioning still needs. */
+    return;
+  }
   NodeCompositeMask *data = static_cast<NodeCompositeMask *>(node.storage);
   if (data) {
     data->mask = BKE_mask_new_nodetree(data->name[0] ? data->name : "Mask");
