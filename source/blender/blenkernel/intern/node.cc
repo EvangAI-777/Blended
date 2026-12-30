@@ -1860,7 +1860,9 @@ static void node_blend_read_data_storage(BlendDataReader *reader, bNodeTree *ntr
    * changed. Versioning code will update the nodes with unknown types. */
   const bNodeType *ntype = node_type_find(UString(node->idname));
 
-  if (ntype && !ntype->storagename.empty()) {
+  /* A mask node from Blender before 4.5 has the smaller #NodeMask here. Reading it by the name that
+   * Blended's own storage has would call the file corrupt. */
+  if (ntype && !ntype->storagename.empty() && node->type_legacy != CMP_NODE_MASK) {
     node->storage = BLO_read_struct_by_name_array(
         reader, ntype->storagename.c_str(), 1, node->storage);
   }

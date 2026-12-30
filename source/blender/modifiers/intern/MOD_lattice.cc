@@ -160,6 +160,8 @@ static void deform_verts_EM(ModifierData *md,
 static void blend_write(BlendWriter *writer, const ID * /*ob*/, const ModifierData *md)
 {
   const LatticeModifierData *lmd = reinterpret_cast<const LatticeModifierData *>(md);
+  /* With this callback nobody else writes the modifier. */
+  writer->write_struct(lmd);
   if (lmd->lattice) {
     writer->write_struct(lmd->lattice);
     BKE_lattice_write_modifier(writer, lmd->lattice);

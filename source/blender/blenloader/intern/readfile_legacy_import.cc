@@ -27,6 +27,7 @@
 #include "BLI_map.hh"
 #include "BLI_math_matrix.h"
 #include "BLI_math_vector.h"
+#include "BLI_path_utils.hh"
 #include "BLI_set.hh"
 #include "BLI_string.h"
 #include "BLI_string_ref.hh"
@@ -121,7 +122,7 @@ void blo_legacy_import_left_out(BlendFileReadReport *reports, const char *id_nam
   }
   std::string name = id_name + 2;
   if (lib) {
-    name += fmt::format(" (from {})", lib->filepath);
+    name += fmt::format(" (from {})", BLI_path_basename(lib->filepath));
   }
   reports->import_left_out.add({legacy_type_name(id_name), name});
 }
@@ -162,7 +163,7 @@ void BLO_import_object_emptied(BlendFileReadReport *reports, const Object &objec
   }
   reports->import_emptied.add(
       object.id.lib ?
-          fmt::format("{}: was a {} (from {})", object.id.name + 2, type_name, object.id.lib->filepath) :
+          fmt::format("{}: was a {} (from {})", object.id.name + 2, type_name, BLI_path_basename(object.id.lib->filepath)) :
           fmt::format("{}: was a {}", object.id.name + 2, type_name));
 }
 

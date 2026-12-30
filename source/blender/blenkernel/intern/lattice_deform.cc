@@ -257,6 +257,7 @@ void BKE_lattice_deform_data_destroy(LatticeDeformData *lattice_deform_data)
   if (lattice_deform_data->latticedata) {
     MEM_delete(lattice_deform_data->latticedata);
   }
+  MEM_SAFE_DELETE(lattice_deform_data->lattice_weights);
 
   MEM_delete(lattice_deform_data);
 }
