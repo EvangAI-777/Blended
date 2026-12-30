@@ -6,9 +6,9 @@ name: Test a Windows build
 #   Window test   → Blended's real window, with mouse and keyboard (tests/python/blended_window_test.py);
 #                   its pictures are in the artifact `window-test`, to be looked at by eye
 #
-# It runs by itself after every build of main, on any build by hand (give it the run's number), and on a pull
-# request that changes these tests, with the newest build of main. It's apart from the build, so a problem of
-# the test or of the software driver doesn't turn a good build red.
+# It runs by itself after every build of main, on any build by hand (give it the run's number), and on a push to
+# a claude/ branch that changes these tests, with the newest build of main. It's apart from the build, so a
+# problem of the test or of the software driver doesn't turn a good build red.
 
 on:
   workflow_run:
