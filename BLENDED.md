@@ -1577,6 +1577,26 @@ Assets Charles is responsible for creating and committing. All commit to branch 
 
 ---
 
+### Design pass [PLANNED]
+
+Charles, on 2026-12-30: *"a design pass needs to go for blended to make it look more professional and almost like blender, just like how we have a design pass planned for Minecraft Studio."* It comes later, as work of its own.
+
+**Icons get vetted in it.** Charles: *"things like icons need to be vetted. we already had an orange blender as the idea but that needs to be included everywhere including the top left icon in the program since I didn't see that in there. I only saw the default blender one."* So the design pass goes through every icon and logo Blended shows, and Charles vets each one.
+
+Found so far, on 2026-12-30. The full check is part of the design pass:
+
+| Where | Today |
+|-------|-------|
+| Program icon on Windows (`winblended.ico`) and on Linux (`blended.svg`) | the orange blender |
+| Top left icon in the program (`space_topbar.py`) | Blender's |
+| Icon in the window's title bar on Linux | Blender's |
+| About dialog (`wm_splash_screen.cc`) | Blender's logo with its name |
+| `.blended` files on Windows (`winblendedfile.ico`) and in the file browser (`file_blend.svg`) | Blender's |
+
+**New icons and decals, later in the same pass.** Claude can make icons, whether the idea is Charles's or Claude's, and other decals too. Charles vets them, and then they go into Blended itself.
+
+---
+
 ## 17. 1.0.0 Release Plan [IN PROGRESS]
 
 1.0.0 ships when two sequential phases clear. Phase 1 gates Phase 2; Phase 2 gates the release tag. No silent unknowns at ship — every audit item must be either **fixed** (code change, committed, CI-confirmed) or **explicitly accepted** (documented with a named trigger and expected behavior).
