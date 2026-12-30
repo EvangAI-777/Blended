@@ -17,7 +17,7 @@ This script checks the runtime paths those crashes broke:
   an empty project and rendering it reports the missing camera (build 111);
 - a project with a camera renders and writes an image, and the program then quits with exit code 0
   (build 113);
-- text, lattice and curve objects can be added, duplicated, edited, renamed and deleted, and undo
+- text, lattice, curve and surface objects can be added, duplicated, edited, renamed and deleted, and undo
   and redo work (all of these crashed before PR #262). The workflow also checks the log for memory
   that is not freed at quit;
 - an SVG file imports as curves and Rigify makes a rig with a spline (both used `bpy.data.curves`,
@@ -65,6 +65,7 @@ def check_legacy_object(label, add, object_type):
     # The data of these objects has a deregistered ID type.
     before = object_names()
     bpy.ops.ed.undo_push(message="Smoke start")
+    name = "Smoke Data " + label  # texts, curves and surfaces share one list of names
     check(add() == {'FINISHED'}, "added a " + label)
     bpy.context.view_layer.update()
     ob = bpy.context.object
@@ -76,9 +77,9 @@ def check_legacy_object(label, add, object_type):
     check(bpy.ops.object.duplicate() == {'FINISHED'}, "duplicated the " + label)
     copy = bpy.context.object
     check(copy != ob and copy.data != ob.data, label + ": the copy has its own data")
-    copy.data.name = "Smoke Data"
-    ob.data.name = "Smoke Data"
-    check(copy.data.name == "Smoke Data" and ob.data.name == "Smoke Data.001", label + ": unique names")
+    copy.data.name = name
+    ob.data.name = name
+    check(copy.data.name == name and ob.data.name == name + ".001", label + ": unique names")
     bpy.context.view_layer.update()
     check(bpy.ops.object.delete() == {'FINISHED'}, "deleted the copy")
 
@@ -225,6 +226,8 @@ def main():
     check_undo()
     check_legacy_object("text", bpy.ops.object.text_add, 'FONT')
     check_legacy_object("lattice", lambda: bpy.ops.object.add(type='LATTICE'), 'LATTICE')
+    check_legacy_object("curve", bpy.ops.curve.primitive_bezier_curve_add, 'CURVE')
+    check_legacy_object("surface", bpy.ops.surface.primitive_nurbs_surface_surface_add, 'SURFACE')
     check_curve_with_bevel_object()
     check_svg_import(output_dir)
     check_rigify_spline()
