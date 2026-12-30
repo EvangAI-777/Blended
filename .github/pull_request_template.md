@@ -32,9 +32,13 @@
 - [ ] Every type for every kind of issue: `tests/python/blended_id_types_test.py <blended>`, with its table (`.claude/rules/id-types.md`)
 - [ ] The new checks fail on the old build
 - [ ] Smoke test and `blended_prefs_check.py` in a local Linux build
+- [ ] That build has the same parts as the Windows one: `blended_release.cmake`, and what's switched off is named (`bpy.app.build_options`)
+- [ ] Skipped tests: which ones, why, and whether what's missing can be installed
 - [ ] With a window: tried with mouse and keyboard on a virtual screen
+- [ ] `tests/python/blended_window_test.py`: every case passes, and the pictures were looked at by eye
 - [ ] Undo and redo, two windows, New Main Window, quit: no crash, no "Not freed memory blocks"
 - [ ] Files: a legacy `.blend` opens, a `.blended` survives save and reopen
+- [ ] Files from a real Blender, one per type: `tests/python/blended_import_test.py`. What's still a known gap is in `docs/runtime-audit.md`
 - [ ] First start with an empty user folder, and next to an existing Blender folder
 - [ ] Launcher: every mode opens in its editor
 - [ ] Upstream's own tests, where one covers the change (`tests/python/`, `make test`)
@@ -116,6 +120,7 @@
 - [ ] What wasn't tested is said, and Charles knows
 - [ ] Docs, credit lines and Claude's memory say what is true now, and the test files, their comments and counts were looked through for old information
 - [ ] Nothing found on the way is only in the chat: every list, test and table is up to date, and what waits on the side branch is written down here or goes into the next PR
+- [ ] Codex's findings, if there were any: each one checked in the code and answered, and the fixes and everything held for this repository are on this PR
 - [ ] This template still lists every kind of test we do; what's new got a line
 - [ ] CI is green and Codex is clean on the newest commit
 - [ ] No box is left empty: `gh api repos/EvangAI-777/blended/pulls/<number> --jq .body | grep -E '^ *- \[ \]'` finds nothing
