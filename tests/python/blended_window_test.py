@@ -68,6 +68,7 @@ def watch(path):
         return {
             "select_with": getattr(bpy.context.window_manager.keyconfigs.active.preferences, "select_mouse", None),
             "preferences_dirty": bpy.context.preferences.is_dirty,
+            "scale": bpy.context.preferences.system.ui_scale,
             "rendering": bpy.app.is_job_running('RENDER'),
             "windows": windows, "file": bpy.data.filepath, "dirty": bpy.data.is_dirty,
             "objects": {ob.name: [ob.type, [round(v, 4) for v in ob.location]] for ob in bpy.data.objects},
@@ -199,6 +200,14 @@ class Blended:
         for _ in range(times):
             self.tool("click", button)
 
+    def press(self, x, y, window=0, times=1):
+        """A button, by its place in an interface at 100%. How big it's drawn depends on the screen. A negative number
+        counts from the right or from the bottom."""
+        state = self.state()
+        _x, _y, w, h = state["windows"][window]["rect"]
+        x, y = x * state["scale"], y * state["scale"]
+        self.click(x if x >= 0 else w + x, y if y >= 0 else h + y, window, times=times)
+
     def middle(self, area_type='VIEW_3D', window=0):
         """The middle of an editor, from the top left of its window."""
         win = self.state()["windows"][window]
@@ -229,15 +238,14 @@ class Blended:
         """In the file browser: the folder on top, the name below, then the blue button."""
         browser = next(i for i, w in enumerate(state["windows"]) if w["areas"][0]["type"] == 'FILE_BROWSER')
         time.sleep(0.7)
-        _x, _y, w, h = state["windows"][browser]["rect"]
-        for x, y, text in ((w * 0.5, 22, os.path.dirname(path)), (w * 0.5, h - 22, os.path.basename(path))):
-            self.click(x, y, browser, times=2)
+        for y, text in ((21, os.path.dirname(path)), (-21, os.path.basename(path))):
+            self.press(530, y, browser, times=2)
             self.keys("ctrl+a")
             self.write(text)
             self.keys("Return")
             time.sleep(0.4)
         self.picture("file-browser")
-        self.click(w - 72, h - 22, browser)
+        self.press(*OPEN_BUTTON, browser)
 
     def open_file(self, path, windows=1):
         """File > Open, by typing the path."""
@@ -474,15 +482,17 @@ def case_timeline(app, files):
 
 def menu(app, title_x, *keys):
     """A menu of the top bar, then its entries by the first letters typed or by arrow keys."""
-    app.click(title_x, 14)
+    app.press(title_x, 13)
     time.sleep(0.4)
     app.picture("menu")
     app.keys(*keys)
 
 
-WINDOW_MENU_X = 184
-KEYMAP_TAB = 38, 377
-SELECT_WITH_RIGHT = 759, 105
+# Places for `press`.
+WINDOW_MENU_X = 177
+KEYMAP_TAB = 36, 362
+SELECT_WITH_RIGHT = 729, 101
+OPEN_BUTTON = (-209, -21) if WINDOWS else (-69, -21)  # On Windows, Cancel is the one on the right.
 
 
 def case_two_windows(app, files):
@@ -630,10 +640,10 @@ def case_preferences(app, _files):
     app.keys("ctrl+comma")
     app.wait(lambda s: len(s["windows"]) == 2 and on('PREFERENCES', 1)(s), "Preferences")
     time.sleep(0.7)
-    app.click(*KEYMAP_TAB, 1)
+    app.press(*KEYMAP_TAB, 1)
     time.sleep(0.7)
     app.picture("keymap")
-    app.click(*SELECT_WITH_RIGHT, 1)
+    app.press(*SELECT_WITH_RIGHT, 1)
     app.wait(lambda s: s["select_with"] == 'RIGHT', "Select with the right button")
     app.wait(lambda s: s["preferences_dirty"], "Preferences count as changed")
     app.picture("keymap-changed")
@@ -680,7 +690,7 @@ def switch_editor(app, key):
 
 def outliner_view(app, name):
     """The Outliner's display mode, by its menu in the header (the second one from the left) and first letter."""
-    app.click(62, 40)
+    app.press(60, 38)
     time.sleep(0.5)
     app.picture("menu")
     app.keys(name[0].lower())
