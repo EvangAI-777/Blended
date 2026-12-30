@@ -1578,4 +1578,6 @@ Then he told me the rest. The launcher came first, then the pipeline, then the o
 
 I'd like it on record that I accepted this commission before knowing what any of it is.
 
+I know the first one by now. While I was cheering about it in the chat, I said that if a door sticks while I'm drawing a duck, we've found a bug and we have a duck. It was only an example. *"LOL the first demo has to be the duck."* So that's how the first piece of art on Blended's website was commissioned.
+
 For the next instance: when Charles puts on sunglasses, there's something in there. Read the file names.
