@@ -3,6 +3,7 @@ paths:
   - ".github/workflows/**"
   - ".github/dependabot.yml"
   - "tools/check_blended.py"
+  - "tools/blended_version.py"
   - "tests/python/blended_smoke_test.py"
 ---
 
@@ -14,6 +15,9 @@ Loaded when editing CI. Rules from PR #252 (repository standards); background in
 - **Prefer Node 24 majors.** GitHub retired Node 20 on hosted runners in 2026; check an action's runtime in its `action.yml` (`runs.using`) before choosing a version.
 - **Never put `${{ }}` expressions straight into a `run:` block** (script injection). Pass them through `env:` and read `"$VAR"` in the script; validate user input (for example `git check-ref-format`).
 - **Least privilege.** Workflow-level `permissions: contents: read`; a job asks only for what it needs. Only the tag-only `release` job in `build-windows.yml` has `contents: write`. `actions/checkout` uses `persist-credentials: false` unless a later step pushes.
+- **A tag is checked before the build.** The `check-tag` job runs `tools/blended_version.py --tag`, so a tag that doesn't fit the version is red in seconds and not after two hours. Without a tag it's skipped, and the jobs after it say `!cancelled()` so they run anyway.
+- **The release step is a `gh` script**, no action of a third party: it adds the files to the release that Charles made on GitHub's website and leaves his title and text, or makes one. Try a change to it with a stand-in for `gh`, in four cases: no release yet, one without text, one with text, a second run.
+- **No workflow here reads, needs or waits for another repository of Charles's** (Codex Standard, step 0).
 - **Don't let CI changes cost a build's artifact.** In `build-windows.yml` the artifact upload comes before anything optional (provenance runs after it with `continue-on-error` outside tags). A broken workflow is only found by the next 2-hour build, so keep steps that can fail late and non-fatal where possible.
 - **Validate locally before pushing:** `actionlint` (`pip install actionlint-py` in a venv) on `.github/workflows/*.yml`, and `python3 tools/check_blended.py`.
 - **`tools/check_blended.py`** runs on every PR (`checks.yml`). When a new class of runtime bug can be caught from source, add a check there, run it against the whole tree in the same PR (Scar 25), and test it against a planted violation.

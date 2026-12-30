@@ -13,7 +13,8 @@ Linux only, with Xvfb, openbox, xdotool and ImageMagick's `import`, and Pillow f
   python3 tests/python/blended_window_test.py <blended> [--cases open,undo] [--out <folder>] [--legacy <file.blend>]
 
 The legacy file it opens is release/datafiles/startup.blend. Without `git lfs pull` that's only a pointer, and the
-test says so and stops; `--legacy` gives it a real one from somewhere else.
+test says so and stops; `--legacy` gives it a real one from somewhere else. It must not be from a newer Blender than
+the one Blended is based on: the warning about that is a popup, and it takes the first keys a case presses.
 
 What it can't show: Windows, a real graphics card, and what Blended feels like in the hand.
 """

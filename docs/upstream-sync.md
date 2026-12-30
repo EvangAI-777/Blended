@@ -69,6 +69,7 @@ On Linux, with `build_files/cmake/config/blended_release.cmake`, the file the Wi
 | Check | What it's for |
 |-------|---------------|
 | `tools/check_blended.py` | Names of removed things that came back |
+| `tools/blended_version.py` | The version of Blender underneath, and every doc that names it |
 | `tests/python/blended_smoke_test.py` | Everyday work, and no memory left at quit |
 | `tests/python/blended_id_types_test.py` | Every removed type against every kind of issue |
 | `tests/python/blended_window_test.py` | The real window, with mouse and keyboard. Claude looks at the pictures |
@@ -207,7 +208,7 @@ Every place Blended deliberately differs from upstream Blender, one row per chan
 | Python UI for removed types | `scripts/startup/bl_ui/` (outliner, dope sheet, topbar workspace menu), `bl_operators` | §10 | Never; review on every sync |
 | Blended-only scripts | `scripts/startup/blended_rig_compat.py`, `scripts/startup/blended_update_check.py` | Rigify on pre-5.0 rigs; release updates | Rig compat: when Rigify stops reading `action.fcurves` |
 | Release build configuration | `build_files/cmake/config/blended_release.cmake` (GPU binaries and Freestyle off) | Build size; Freestyle removed (`ID_LS`) | Never |
-| Repository and tooling | `.github/`, `.claude/`, `docs/`, `tools/check_blended.py`, `tools/compare_with_blender.py`, `tests/python/blended_smoke_test.py`, `tests/python/blended_id_types_test.py`, `tests/python/blended_window_test.py`, `tests/python/blended_import_test.py`, `AGENTS.md`, `CLAUDE.md`, `BLENDED.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.gitignore` (negations for `.github/`, `.claude/`) | Blended's own process | Never |
+| Repository and tooling | `.github/`, `.claude/`, `docs/`, `tools/check_blended.py`, `tools/blended_version.py`, `tools/compare_with_blender.py`, `tests/python/blended_smoke_test.py`, `tests/python/blended_id_types_test.py`, `tests/python/blended_window_test.py`, `tests/python/blended_import_test.py`, `AGENTS.md`, `CLAUDE.md`, `BLENDED.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.gitignore` (negations for `.github/`, `.claude/`) | Blended's own process | Never |
 | Upstream repository tooling removed | `.gitea/`, `.github/FUNDING.yml`, `.well-known/funding-manifest-urls` | Upstream identity and Gitea-only tooling (PR #252) | Never. **An upstream merge brings them back: delete them again.** |
 
 ## After Syncing: Version Bump Checklist

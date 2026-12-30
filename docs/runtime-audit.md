@@ -45,6 +45,8 @@ The Known Runtime Artifacts table in this file (Categories A, B, C) is the start
 
 **PR #262: memory at quit, and crashes found while checking it** (tried on Linux, in a local build; no Windows build has it yet, build 114 will be the first). Blended frees everything at quit now, and undo, text, curve and lattice objects and New Main Window work. The crashes are in Category D, with their causes. How it was tried: with scripts, and with real mouse clicks and key presses on a virtual screen (Ctrl+Z, Ctrl+Shift+Z, Shift+D, Add > Text, typing in edit mode, Add > Lattice, Window > New Main Window, Quit). The old program crashes in the same scripts.
 
+**Build 114: everything passed** (CI run 52679485255, `main` @ `c126ac05`, 2026-12-30): compile, package, artifact, provenance attestation and the smoke test, with exit code 0 this time and no unfreed memory at quit. It's the first Windows build with PR #262, and its table of deregistered ID types is all ok: 10 types, 21 kinds of issue, 210 of 210 cells. The saved preference loaded on the second start. None of that has a window, so the hardware run below stays open until Charles has done it.
+
 **Known gaps in text, curve, surface and lattice objects** (seen during PR #262, not changed there):
 - They are not saved. The writer only covers registered ID types, so after Save and reopen the object is an Empty without data.
 - Changing their data in Object Mode is not undone: undo keeps the data as it is (a text's Extrude stays at the new value). Undo of adding, moving and deleting the object works.

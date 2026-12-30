@@ -69,6 +69,8 @@ Step 7 of the Codex Standard, plus:
 - Work on the session's designated branch. After its PR merges, restart the branch from
   `origin/main` (`git checkout -B <branch> origin/main`). A force push is fine only while the branch
   holds nothing but already-merged history.
+- Every command, commit, push and PR stays in this repository, also when the same session looks after
+  Fun-Innovation and Possibility (Codex Standard, step 0).
 - Before committing to an existing branch, check it hasn't already merged (CLAUDE.md, "The orphaned-commit trap").
 
 ## Merge and build

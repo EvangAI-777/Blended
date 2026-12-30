@@ -33,6 +33,7 @@ behavior (Categories A–D). Check it before reporting expected behavior as a bu
 | `docs/upstream-sync.md` | Merging upstream Blender; the divergence register |
 | `.claude/rules/` | File-scoped rules (code and tests, C++ ID types, docs, CI) |
 | `tools/check_blended.py` | Fast source checks, run on every PR |
+| `tools/blended_version.py` | Blended's version and every place that repeats it: checks them, sets a new one everywhere, checks a release tag |
 | `tools/compare_with_blender.py` | Runs a real Blender and Blended next to each other and lists the differences |
 | `docs/design/` | An older version of the design art: reference, not the spec; its README lists where it differs from the repo. The art is kept unedited on purpose and the README's list is known to be incomplete, so don't file individual differences between the art and the spec as findings. Do flag the README if it's wrong about something it does say |
 
@@ -73,7 +74,9 @@ Check these first. Each comes from a real failure, most of them bugs that shippe
 6. **Documentation consistency.** A change that alters behavior updates `CLAUDE.md`,
    `CHANGELOG.md`, `BLENDED.md` and `.github/README.md` in the same PR. Within a PR, ordered lists,
    version numbers, dates, build numbers and commit hashes must agree across files. Dates come from
-   the CHANGELOG version headings; the project began in spring 2026.
+   the CHANGELOG version headings; the project began in spring 2026. A new place with the version is in the
+   list in `tools/blended_version.py`, and a version is set with that script, not by hand. It opens every
+   document to look for more.
 7. **Accuracy.** A claim in a doc, comment, commit message or PR description that the record
    contradicts (the diff, the CHANGELOG, `docs/runtime-audit.md`, a quoted source) is a finding,
    even with no code change (Codex Standard 1.4, in `CLAUDE.md`).
@@ -87,6 +90,10 @@ Check these first. Each comes from a real failure, most of them bugs that shippe
 11. **Taken over from upstream.** The change is in `docs/upstream-sync.md` (the divergence register and
    the last commit taken over), and nothing comes back that `BLENDED.md` removed.
 12. **Tests.** A new check fails on the old code. None is skipped or weakened to get green.
+13. **This repository works on its own.** A test, workflow, script, doc or release that reads, needs or
+   waits for Fun-Innovation or Possibility is a finding. Naming them is fine.
+14. **Releases** (`build-windows.yml`). The tag is checked before the build, only the `release` job may
+   write, and a title or text that Charles wrote on the release stays.
 
 Claude follows the Codex Standard in `CLAUDE.md` for every change, steps 0 to 8, with Blended's details in `.claude/rules/code.md` and `.claude/rules/docs.md`; a PR that skips one of its steps (for example a doc the step 4 update matrix requires) is a finding. Its shared part has the same words in Fun-Innovation, Blended and Possibility; changing it in only one is a finding, too.
 
