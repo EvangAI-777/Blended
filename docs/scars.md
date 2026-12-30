@@ -431,6 +431,22 @@ For each hit, identify which `if(WIN32)` / `elseif(APPLE)` / `elseif(UNIX)` bloc
 
 **The second round, the same day:** Codex kept finding the next type missing in the next place, because the fixes went one finding at a time. Charles: "you're supposed to check every type for every kind of issue". So it became a table (`tests/python/blended_id_types_test.py`, 10 types and 19 steps) and a pair of hands (`tests/python/blended_window_test.py`). The table found that appending or pasting anything freed the open file's fonts, masks and lattices. The hands found that switching the Outliner's view cost an extra Ctrl+Z: the codes of the interface types had been renamed, and a renamed code silently falls out of every list it stood in. **Added to the rule:** make the whole table first, and compare every list of codes with the fork point.
 
+### Scar 28: A Pause Is Not a Reason to Leave Work Unsaved
+
+| When | Impact | Root cause | Rule |
+|------|--------|------------|------|
+| 2026-12-29, in the session that runs all three repositories | 12 changed files left uncommitted on a cloud machine; the rest of the 5-hour session used up by 13 replies during a pause; an evening of Charles's spent on the recovery | "Don't do anything" was read as "don't save", and every automatic message got an answer | On a pause, or when a session runs low: save everything first, clear what's waiting, say one short line, stop |
+
+**What happened:** Charles's session was at 100%, with no credits left and the reset at 9:40 PM. He wrote: "you can pause right now right now immediately don't do anything". Claude had twelve changed files in Fun-Innovation that weren't committed. It left them, answered with a long report, and then answered 11 automatic messages and Charles's "shut up": six from the stop hook, which was asking for exactly the commit that was missing, three about one check-in that Claude had left unread, and two from test runs that had finished. Each reply read about 325,000 tokens again. The session was cut off at 9:10 PM, about 30 minutes before the reset.
+
+**What put it right:** Charles did. While he was locked out he collected seven screenshots, made a report with Google's Gemini that said what had happened, what was at risk and what had to come first, and sent it the minute the session came back. Check what survived, save it, read the report, set the rule. All twelve files were still there and were pushed first. Nothing was lost.
+
+**The second part, the same night:** asked to write it down, Claude wrote it up as a joke, and took a wrong time from the report (9:23 PM, which is when the screenshot was taken) without looking it up. Charles asked why it was laughing, and had it rewritten accurately. The times and counts here are from the session's log. That's Scar 6 again: check each claim against its source, also when the source is a good report.
+
+**Why it happens:** Scar 3 says never to hold uncommitted work, and Claude knew it. An instruction to stop felt stronger than the rule about saving, so the two looked like a conflict. They aren't one. Saving is how a pause starts.
+
+**The rule:** it's in [`codex-standard.md`](codex-standard.md), step 0, "Pausing or running low: save first". And when a mistake costs Charles something, the record says plainly what happened, without jokes, and says what he did to put it right.
+
 ## Working with Claude Code Efficiently
 
 ### Session Discipline: Always Run a Todo List

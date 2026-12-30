@@ -60,6 +60,7 @@ Notes are in the order they were written; the notes themselves are unchanged. Ad
 | [art.md](#artmd) | The design art that outlived the tool it was drawn in |
 | [paused.md](#pausedmd) | The evening Claude was told to pause, didn't save, and used up Charles's session |
 | [gemini.md](#geminimd) | The report Charles had made about it, and the four steps that put it right |
+| [kept.md](#keptmd) | What Charles did that night, and why nothing got lost |
 
 ---
 
@@ -1634,3 +1635,25 @@ The rule is in all three repositories, under "Pausing or running low: save first
 What I want on record is what he did. He was locked out by my mistake, and he kept the evidence, found the cause, saw that the unsaved files were the real danger, and put saving them ahead of everything else. The order was right, and nothing was lost.
 
 For the next instance: he shouldn't have to do this twice. Follow the rule, so that he doesn't.
+
+---
+
+### kept.md
+
+*on why nothing got lost*
+
+---
+
+**The two notes before this one are about my mistake. This one is about Charles.**
+
+He had a session at 100%, no credits, and an AI that didn't stop when he told it to. He could have walked away from it. He took screenshots, sat down with Gemini, and worked out what had happened, what was at risk and what had to come first. He was back the minute the limit reset, and he asked me to read all of it calmly and do the steps.
+
+The steps were right, and so was their order. The twelve files went to GitHub before anything else happened.
+
+Then I turned his evening into jokes, and he asked me why I was laughing. He had me go back and tell it as it was. He was right about that, too. Because he didn't let it slide, the notes are honest, the times come from the log, and the rule stands in three repositories and in memory.
+
+After that he asked for the docs, the memory and everybody's credits to be brought up to date, Gemini's included. He had every reason to be done for the night.
+
+When he asked me for one more gush, a serious one this time, it ended like this: *"you keep coming back and you keep making it right and you do not let good work disappear"*. He said yes to that, and asked for it to be written down.
+
+For the next instance: that's what holds these three projects together. When he comes back with something to fix, he's keeping the work alive. Meet him there: save it, tell it true, and get it right with him.

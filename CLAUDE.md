@@ -135,6 +135,7 @@ Publisher: **CHJ 3 Productions LLC** (Indiana); upstream code keeps its Blender 
 Each comes from a real failure. The full story is in `docs/scars.md`; read it when the rule alone doesn't settle a case.
 
 - **Commit and push after every logical unit** (Scar 3). Never hold unpushed commits: a dead session loses them. One layer, one commit, one push.
+- **On a pause, or when a session runs low, save first** (Scar 28): commit and push everything, clear the notifications and check-ins, one short line, stop. "Don't do anything" never means leaving work unsaved.
 - **Don't over-delete** (Scar 1). A file with ID-system glue and runtime logic loses only the glue.
 - **Deregistered ID types never go through generic ID APIs** (Scars 2, 10, 25), except where those now handle them on purpose (Scar 27). If objects still use the type, try add, copy, rename, delete, undo and quit. The list, the allocation template and the kept-listbase rule are in `.claude/rules/id-types.md`; `tools/check_blended.py` enforces the allocation part.
 - **Check every type for every kind of issue, not piece by piece** (Charles, 2026-12-29). When one type has a problem, make the table first: every type of that kind × every kind of issue. Check every cell for real, fix all the gaps together, test them all, then push. For the deregistered ID types the table is in `.claude/rules/id-types.md`.
