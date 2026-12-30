@@ -43,6 +43,8 @@ Run what applies. State in the PR what could not be checked in this container.
 
 ## 3. Tests
 
+- **Old information hides here, too** (step 0): looking through the tests along with the docs once turned up shortcuts for things
+  that were gone.
 - **3.1 Source-detectable bug class** → a check in `tools/check_blended.py`, tested against a
   planted violation.
 - **3.2 Runtime check that doesn't need a window** → `tests/python/blended_smoke_test.py` (CI),
