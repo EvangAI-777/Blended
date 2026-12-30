@@ -29,6 +29,7 @@
 #include "BLI_math_vector.h"
 #include "BLI_set.hh"
 #include "BLI_string.h"
+#include "BLI_string_ref.hh"
 #include "BLI_string_utf8.h"
 
 #include "DNA_action_types.h"
@@ -43,6 +44,7 @@
 #include "DNA_object_types.h"
 #include "DNA_scene_types.h"
 #include "DNA_sequence_types.h"
+#include "DNA_text_types.h"
 
 #include "BKE_idtype.hh"
 #include "BKE_key.hh"
@@ -202,6 +204,19 @@ void blo_legacy_import_write_list(Main *bmain, BlendFileReadReport *reports)
         }
       }
       list += fmt::format("  {} ({}):\n{}", type, count, names);
+    }
+  }
+
+  /* Data from a library is imported every time the project is opened. The same list once is enough. */
+  for (Text &text : bmain->texts) {
+    if (STRPREFIX(text.id.name + 2, "Blended Import Manifest")) {
+      size_t size;
+      char *content = txt_to_buf(&text, &size);
+      const bool is_same = content && StringRef(content, int64_t(size)) == list;
+      MEM_SAFE_DELETE(content);
+      if (is_same) {
+        return;
+      }
     }
   }
 
@@ -431,6 +446,7 @@ static void import_masks(LegacyImport &import)
     if (ntree->type != NTREE_COMPOSIT) {
       continue;
     }
+    bool changed = false;
     for (bNode &node : ntree->nodes) {
       if (node.type_legacy != CMP_NODE_MASK || (node.id == nullptr && node.storage != nullptr)) {
         continue;
@@ -440,6 +456,7 @@ static void import_masks(LegacyImport &import)
       }
       NodeCompositeMask *data = MEM_new<NodeCompositeMask>(__func__);
       node.storage = data;
+      changed = true;
       if (!import.has(node.id)) {
         data->mask = BKE_mask_new_nodetree("Mask");
         node.id = nullptr;
@@ -473,6 +490,10 @@ static void import_masks(LegacyImport &import)
                       node.name,
                       id_label(*id_owner),
                       had_parent ? ", and doesn't follow motion tracking any more" : ""));
+    }
+    if (changed) {
+      /* Without the storage it was taken for an unknown node. */
+      bke::node_tree_set_type(*ntree);
     }
   }
   FOREACH_NODETREE_END;
