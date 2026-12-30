@@ -60,7 +60,7 @@ HISTORY = (
     ("docs/upstream-sync.md", "(2026-04-23, Blender 5.2 alpha)"), ("docs/upstream-sync.md", "`blender-v5.2-release`"),
     ("CLAUDE.md", "upstream 5.2 LTS fixes"),
     ("tests/python/blended_import_test.py", "marked as version 5.2.22"),
-    ("BLENDED.md", "with files from Blender 5.2.0 and 4.5.18"),
+    ("BLENDED.md", "with files from Blender 5.2.0 and 4.5.18"), ("docs/upstream-sync.md", "Blender 5.2.0 leaks them, too"),
     ("docs/runtime-audit.md", "with files that Blender 5.2.0 and 4.5.18 wrote"),
     ("docs/runtime-audit.md", "Blender 5.2.0, a grid"), ("docs/runtime-audit.md", "24 files from Blender 5.2.0"),
     ("docs/runtime-audit.md", "Files from Blender 5.2.0 also"), ("docs/runtime-audit.md", "The status bar showed `5.2.0 a`"),

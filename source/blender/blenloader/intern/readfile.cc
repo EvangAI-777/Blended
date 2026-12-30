@@ -5641,6 +5641,7 @@ static void library_link_end(Main *mainl, FileData **fd, const int flag, ReportL
 
   lib_link_all(*fd, mainvar);
   import_legacy_ids(*fd, mainvar);
+  blo_legacy_import_report((*fd)->reports);
   if ((flag & BLO_LIBLINK_COLLECTION_NO_HIERARCHY_REBUILD) == 0) {
     after_liblink_merged_bmain_process(mainvar, (*fd)->reports, false, true);
   }

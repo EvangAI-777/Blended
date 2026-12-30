@@ -249,7 +249,10 @@ void blo_legacy_import_animation_left_out(BlendFileReadReport *reports, const ID
 void blo_legacy_import_convert(Main *bmain,
                                BlendFileReadReport *reports,
                                FunctionRef<void(const ID *id)> forget);
+/** Into the text "Blended Import Manifest", when a file is opened. */
 void blo_legacy_import_write_list(Main *bmain, BlendFileReadReport *reports);
+/** As a message, when something is linked or appended into the open project. */
+void blo_legacy_import_report(BlendFileReadReport *reports);
 
 /** \} */
 

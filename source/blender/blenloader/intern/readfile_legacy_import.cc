@@ -63,12 +63,14 @@
 #include "BKE_node_legacy_types.hh"
 #include "BKE_node_runtime.hh"
 #include "BKE_object.hh"
+#include "BKE_report.hh"
 #include "BKE_text.h"
 
 #include "NOD_defaults.hh"
 
 #include "SEQ_iterator.hh"
 
+#include "BLO_read_write.hh"
 #include "BLO_readfile.hh"
 
 #include "readfile.hh"
@@ -167,6 +169,22 @@ void BLO_import_object_emptied(BlendFileReadReport *reports, const Object &objec
       object.id.lib ?
           fmt::format("{}: was a {} (from {})", object.id.name + 2, type_name, BLI_path_basename(object.id.lib->filepath)) :
           fmt::format("{}: was a {}", object.id.name + 2, type_name));
+}
+
+void blo_legacy_import_report(BlendFileReadReport *reports)
+{
+  if (reports == nullptr || reports->import_left_out.is_empty()) {
+    return;
+  }
+  VectorSet<std::string> types;
+  for (const auto &[type, unused_name] : reports->import_left_out) {
+    types.add(type);
+  }
+  const std::string message = fmt::format("{} data-block(s) left out, Blended doesn't have: {}",
+                                          reports->import_left_out.size(),
+                                          fmt::join(types, ", "));
+  BLO_reportf_wrap(reports, RPT_WARNING, "%s", message.c_str());
+  reports->import_left_out.clear();
 }
 
 void blo_legacy_import_write_list(Main *bmain, BlendFileReadReport *reports)

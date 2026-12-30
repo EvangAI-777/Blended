@@ -545,6 +545,9 @@ import sys
 import bpy
 
 library = sys.argv[-1]
+print("Appended and linked")
+# Scripts get no messages, so this one time it's File > Append
+bpy.ops.wm.append(directory=library + "/Object/", filename="LibCube")
 for link in (False, True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.object.add(type='LATTICE')
@@ -593,6 +596,8 @@ def problems_in(result):
         errors = [line for line in result.stdout.split("\n") if "Error" in line]
         problems.append("exit code {} {}".format(result.returncode, errors[-1] if errors else ""))
     problems += [line.strip() for line in result.stdout.split("\n") if "ot freed" in line]
+    if "Appended" in result.stdout and "left out, Blended doesn't have: " not in result.stdout:
+        problems.append("nothing says what was left out")
     return problems
 
 
