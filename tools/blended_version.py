@@ -222,10 +222,16 @@ def check():
     return check_places() + check_new_places() + check_roadmaps() + check_tag_checkout()
 
 
+# What may stand behind the dash, by the rules of semver.org: no empty part, and no number with a zero in front
+PART = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+WHOLE = r"(?:0|[1-9][0-9]*)"
+RELEASE = WHOLE + r"\." + WHOLE + r"\." + WHOLE
+
+
 def check_tag(tag):
     """v1.0.0 needs docs without -dev. Something like v1.0.0-rc1 is a pre-release, and fits while it's in the making."""
     number, full = current()
-    match = re.fullmatch(r"v(" + NUMBER + r")(-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", tag)
+    match = re.fullmatch(r"v(" + RELEASE + r")(-" + PART + r"(?:\." + PART + r")*)?", tag)
     if not match:
         return ["The tag {!r} isn't v<version>, such as v{}".format(tag, number)]
     if match.group(1) != number:
@@ -252,7 +258,7 @@ def main(arguments):
     errors = []
     if len(arguments) == 2 and arguments[0] == "--tag":
         errors = check_tag(arguments[1])
-    elif len(arguments) == 1 and re.fullmatch(NUMBER + r"(-dev)?", arguments[0]):
+    elif len(arguments) == 1 and re.fullmatch(RELEASE + r"(-dev)?", arguments[0]):
         update(arguments[0])
     elif arguments:
         print(__doc__)
