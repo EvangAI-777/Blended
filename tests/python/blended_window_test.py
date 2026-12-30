@@ -44,6 +44,7 @@ LEGACY_BLEND = os.path.join(ROOT, "release", "datafiles", "startup.blend")
 
 def watch(path):
     import bpy
+    ticks = 0
 
     def timeline(scene):
         """What the Sequencer shows: its scene and the strips in it."""
@@ -86,8 +87,10 @@ def watch(path):
         }
 
     def tick():
+        nonlocal ticks
+        ticks += 1
         try:
-            text = json.dumps(state())
+            text = json.dumps({"ticks": ticks, **state()})
         except Exception as ex:  # Between two files not everything is there.
             text = json.dumps({"error": repr(ex)})
         try:
@@ -233,7 +236,21 @@ class Blended:
     def write(self, text):
         self.tool("type", "--delay", "40", text)
 
+    def drawn(self):
+        """Until Blended has drawn what it knows. It says how it is before it draws, and the first time in an editor
+        takes seconds without a graphics card. It can't say anything new while it draws."""
+        end = time.time() + 60
+        first = None
+        while time.time() < end and self.process.poll() is None:
+            ticks = self.state().get("ticks")
+            if ticks is not None:
+                first = ticks if first is None else first
+                if ticks >= first + 4:
+                    return
+            time.sleep(0.05)
+
     def picture(self, name):
+        self.drawn()
         path = os.path.join(self.out, "{:02d}-{}.png".format(self.pictures, name))
         self.pictures += 1
         if WINDOWS:
@@ -755,10 +772,18 @@ def case_two_programs(app, _files):
         [app.process.args[0], "--factory-startup", "--window-geometry", "300", "50", "900", "600", LEGACY_BLEND],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=app.env, cwd=app.temp)
     try:
-        time.sleep(6.0)
-        app.picture("two-programs")
-        if second.poll() is not None:
-            raise Failed("the second one is gone (exit code {})".format(second.returncode))
+        end = time.time() + 90
+        while True:
+            time.sleep(3.0)
+            path = app.picture("two-programs")
+            if second.poll() is not None:
+                raise Failed("the second one is gone (exit code {})".format(second.returncode))
+            # Its cube, in the middle of its window.
+            if has_color(path, (700, SCREEN[1] - 400, 100, 100), None) > 1000:
+                break
+            if time.time() > end:
+                raise Failed("the second one doesn't draw its file")
+        print("  ok: the second one shows its file", flush=True)
         app.tool("mousemove", 750, 500)
         app.keys("ctrl+q")
         if second.wait(20) != 0:
