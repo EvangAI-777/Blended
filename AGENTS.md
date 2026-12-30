@@ -95,7 +95,7 @@ Check these first. Each comes from a real failure, most of them bugs that shippe
 14. **Releases** (`build-windows.yml`). The tag is checked before the build, only the `release` job may
    write, and a title or text that Charles wrote on the release stays.
 
-Claude follows the Codex Standard in `CLAUDE.md` for every change, steps 0 to 8, with Blended's details in `.claude/rules/code.md` and `.claude/rules/docs.md`; a PR that skips one of its steps (for example a doc the step 4 update matrix requires) is a finding. Its shared part has the same words in Fun-Innovation, Blended and Possibility; changing it in only one is a finding, too.
+Claude follows the Codex Standard in `CLAUDE.md` for every change, steps 0 to 8, with Blended's details in `.claude/rules/code.md` and `.claude/rules/docs.md`; a PR that skips one of its steps (for example a doc the step 4 update matrix requires) is a finding. Its shared part has the same words in Fun-Innovation, Blended and Possibility; changing it in only one is a finding, too. Each repository gets the change in a pull request of its own, so for a short while one can be ahead of the others: the pull request says so, and that isn't a finding. What only Blended needs stands right after the shared part.
 
 The check of the Codex Standard only reads this repository's own `CLAUDE.md`. Every repository works on its
 own, and nothing here depends on another one.

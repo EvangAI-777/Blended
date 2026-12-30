@@ -165,7 +165,7 @@ Charles runs the project; Claude implements and Codex reviews. Caution belongs o
 
 ### The update process
 
-Every change, of any size, follows one indexed process: the Codex Standard, in `CLAUDE.md`. Since 2026-12-30 it's the standard of all three of Charles's repositories, in the same words in each. Start, code checks, tests, docs (an update matrix that says which docs each kind of change touches), consistency, commit and push, pull request, then merge, build and session end. It replaced checklists that had drifted apart across several files, so the docs fell behind the work; with one process, updates happen in the commit that makes the change, every time.
+Every change, of any size, follows one indexed process: the Codex Standard, in `CLAUDE.md`. Since 2026-12-30 it's the standard of all three of Charles's repositories, in the same words in each. Later that day Charles asked for "unity and diversity": one short shared part with what every repository needs, and right after it the part with what only Blended needs. Start, code checks, tests, docs (an update matrix that says which docs each kind of change touches), consistency, commit and push, pull request, then merge, build and session end. It replaced checklists that had drifted apart across several files, so the docs fell behind the work; with one process, updates happen in the commit that makes the change, every time.
 
 ### Test plans
 
@@ -1574,6 +1574,35 @@ Assets Charles is responsible for creating and committing. All commit to branch 
 #### 4. Splash screen
 
 - [x] Design the full splash composition ✓ — `release/datafiles/splash.png`, 1920×960, PNG-24
+
+---
+
+### Design pass [PLANNED]
+
+Charles, on 2026-12-30: *"a design pass needs to go for blended to make it look more professional and almost like blender, just like how we have a design pass planned for Minecraft Studio."* It comes later, as work of its own.
+
+**Icons get vetted in it.** Charles: *"things like icons need to be vetted. we already had an orange blender as the idea but that needs to be included everywhere including the top left icon in the program since I didn't see that in there. I only saw the default blender one."* So the design pass goes through every icon and logo Blended shows, and Charles vets each one.
+
+The list for the vetting, looked at on 2026-12-30 in the open window on Linux and in the files. Nothing was changed yet:
+
+| Where | Today | File |
+|-------|-------|------|
+| [ ] Program icon on Windows (exe, taskbar) | the orange blender | `release/windows/icons/winblended.ico` |
+| [ ] Program icon on Linux | the orange blender | `release/freedesktop/icons/scalable/apps/blended.svg` |
+| [ ] One-color icon on Linux | Blender's (the menu entry next to it says "Blended") | `release/freedesktop/icons/symbolic/apps/blender-symbolic.svg` |
+| [ ] Splash (Help menu, and the menu at the top left) | the orange blender over the picture | `release/datafiles/splash.png` |
+| [ ] **Top left icon in the program** | Blender's | `space_topbar.py` asks for `BLENDER`: `icons_svg/blender.svg` |
+| [ ] Icon in the window's title bar on Linux | Blender's | `intern/ghost/intern/GHOST_IconX11.hh` |
+| [ ] Menu button when Blended draws the title bar itself (Wayland) | Blender's | `wm_window_csd_draw.cc` |
+| [ ] About dialog | Blender's logo with the word "blender" | `icons_svg/blender_logo_large.svg` |
+| [ ] Project files on Windows | Blender's | `release/windows/icons/winblendedfile.ico` |
+| [ ] Project files in the file browser, and the icons for linking and appending | Blender's | `icons_svg/file_blend.svg`, `link_blend.svg`, `append_blend.svg` |
+| [ ] The launcher | no logo, only the word "Blended" | the header of the launcher |
+| [ ] Python API pages | Blender's | `doc/python_api/static/blender_logo.svg`, `favicon.png` |
+| [ ] Mac app, Windows installer and Windows Store | Blender's, in the four that were looked at. There are 139 of them | `release/darwin/`, `release/windows/installer_wix/`, `release/windows/msix/` |
+| [ ] The website | not built yet, and the art has a placeholder square | `docs/design/` |
+
+**New icons and decals, later in the same pass.** Claude can make icons, whether the idea is Charles's or Claude's, and other decals too. Charles vets them, and then they go into Blended itself.
 
 ---
 

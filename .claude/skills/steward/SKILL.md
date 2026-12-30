@@ -33,6 +33,8 @@ context; this file covers only the PR loop.
 4. After the fix is pushed, **reply on the thread** with the commit and what it changes, then
    **resolve the thread**, then comment `@codex review` (with the attribution footer).
 5. Your own replies come back as events. Skip them.
+6. **Waiting is quiet** (Codex Standard, step 0, since 2026-12-30): don't watch the PR with events. One command in the
+   background ends when Codex and the checks are both done, and wakes Claude once.
 
 ## Before every push
 

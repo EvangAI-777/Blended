@@ -413,6 +413,8 @@ grep -n "OUTPUT_NAME" source/creator/CMakeLists.txt
 ```
 For each hit, identify which `if(WIN32)` / `elseif(APPLE)` / `elseif(UNIX)` block it lives in. Verify every target platform has the correct name set. "There's an OUTPUT_NAME in the file" is not the check. "OUTPUT_NAME is set correctly for all platforms" is the check.
 
+**The second round, on 2026-12-30:** Charles saw that the icon at the top left of the program was still Blender's. The identity pass had put the orange blender into the program icon and the splash, and nobody had gone through the icons drawn inside the program. The About dialog still shows Blender's logo with its name, and on Linux the window's title bar has Blender's icon, too. **Added to the rule:** an identity pass opens the program and goes through every icon and logo it shows. The list is in `BLENDED.md` §16, "Design pass".
+
 **What was changed:** Added `set_target_properties(blender PROPERTIES OUTPUT_NAME Blended)` in the `if(WIN32 AND NOT WITH_PYTHON_MODULE)` block; updated `BLENDER_BIN` to `Blended.exe`; added `RENAME Blended.exe.manifest` to the external manifest install rule; updated `blender_launcher_win32.c` to launch `Blended.exe`.
 
 ### Scar 27: The Type Was Removed, the Objects Were Not

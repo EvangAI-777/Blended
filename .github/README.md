@@ -27,7 +27,7 @@ One animation engine — depsgraph, keyframes, F-curves, timeline — powers eve
 What's Different
 ----------------
 
-- **Branding** — "Blended X.Y.Z" in window titles, splash, and about dialog. Tagline: *Blender, simplified.*
+- **Branding** — "Blended X.Y.Z" in window titles, splash, and about dialog. Tagline: *Blender, simplified.* A design pass is planned: the orange blender on every icon, and a more professional look (BLENDED.md §16).
 - **Simplified data model** — 39 → ~19 ID types. Fossils, UI-state types, and upstream deprecations removed through the datablock audit (0.2.x–0.5.x). Remaining types have a permanent home in the data model, not just tolerance.
 - **`.blended` project format** — magic bytes `"BLENDED"`, `.blended` extension, `FILE_TYPE_BLENDED` flag, platform integration (Windows registry, Linux MIME, macOS UTI). Import from `.blend` is one-way with a dropped-data manifest.
 - **Pre-5.0 rig compatibility** — `blended_rig_compat.py` restores `action.fcurves` for pre-Blender-5.0 Rigify rigs.
