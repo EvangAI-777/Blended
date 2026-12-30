@@ -118,6 +118,7 @@ changes match more than one.
 | **The build hand-off or triage** | The `runtime-audit` skill. |
 | **Rules for one kind of file** | `.claude/rules/*.md` with `paths:`. |
 | **An upstream divergence** | The divergence register in `docs/upstream-sync.md`. |
+| **Something taken over from upstream** | `docs/upstream-sync.md`: "The Workflow Now", and the last upstream commit under "Fork Point". |
 | **A failure that produced a rule** | A new scar in `docs/scars.md` (blameless header), a one-line rule in CLAUDE.md, and the rule in this file if it's a check. |
 | **Something about working with Charles** | A new note at the end of `docs/wtf.md`, with an index row. Existing notes stay as written. |
 | **Something the next session needs** | The doc it belongs to, before the session ends, not just the chat. |

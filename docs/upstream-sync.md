@@ -9,6 +9,77 @@ how to manually merge upstream Blender changes into Blended.
 > appreciation — integrating the work of hundreds of contributors while
 > preserving the Blended layer on top. Don't fight the upstream; be WITH it.
 
+**Index**
+
+| Part | What |
+|------|------|
+| [The Workflow Now](#the-workflow-now) | What a cloud session does, from "what's new upstream?" to the Windows build. Start here |
+| [One-Time Setup](#one-time-setup) and [Merge Workflow](#merge-workflow) | A full merge, by hand |
+| [Fork Point](#fork-point) | Where Blended left upstream, and the status |
+| [Conflict-Prone Files](#conflict-prone-files) and [Divergence Register](#divergence-register) | What Blended does differently on purpose |
+| [After Syncing](#after-syncing-version-bump-checklist) | Versions |
+| [Cherry-Picking](#cherry-picking) and [Triage via Screenshots](#lightweight-triage-via-screenshots) | Single commits |
+
+## The Workflow Now
+
+Since 2026-12-30. Claude can run a real Blender and Blended next to each other, so differences are seen right away, before anything is merged. The parts further down are still true; this is the order they're used in.
+
+### 1. See what's new
+
+The releases are on [download.blender.org](https://download.blender.org/release/). The commits come from Blender's own site, without their files (a few seconds, about 4 MB):
+
+```bash
+git init --bare ../upstream-log && cd ../upstream-log
+git remote add upstream https://projects.blender.org/blender/blender.git
+git fetch --filter=tree:0 --shallow-since=2026-04-20 upstream blender-v5.2-release blender-v5.3-release
+git log --no-merges --format='%h %cs %s' 03de53b7..upstream/blender-v5.2-release
+```
+
+Start from the last commit recorded under [Fork Point](#fork-point).
+
+### 2. Compare the running programs
+
+Unpack the newest Blender release, build Blended, and run:
+
+```bash
+python3 tools/compare_with_blender.py path/to/blender path/to/blended
+```
+
+It asks both programs what they have (operators, types and their properties, lists in `bpy.data`, add-ons, shortcuts) and lets both do the same work (every type of object and modifier, save, open again). `--full` shows every name. It runs without a window, so what's on the screen is step 5's.
+
+### 3. Give every difference a cause
+
+One table for all of them before anything is changed. A difference is one of these:
+
+| Cause | What happens with it |
+|-------|----------------------|
+| Blended's, on purpose | It has a row in the Divergence Register. If not, it gets one |
+| Upstream is newer | A candidate for step 4 |
+| A gap in Blended | Into `docs/runtime-audit.md`, and fixed or left as Charles decides |
+| The build | Both have to have the same parts switched on. Compare `bpy.app.build_options` first |
+
+### 4. Take over what fits
+
+In small, verified pieces: see [Cherry-Picking](#cherry-picking). Claude lists what fits and why, Charles picks. A fix that Blended needs is looked for in every place with the same cause, not only in the one the commit names.
+
+### 5. Build and run it, before and after
+
+On Linux, with `build_files/cmake/config/blended_release.cmake`, the file the Windows build uses:
+
+| Check | What it's for |
+|-------|---------------|
+| `tools/check_blended.py` | Names of removed things that came back |
+| `tests/python/blended_smoke_test.py` | Everyday work, and no memory left at quit |
+| `tests/python/blended_id_types_test.py` | Every removed type against every kind of issue |
+| `tests/python/blended_window_test.py` | The real window, with mouse and keyboard. Claude looks at the pictures |
+| `tools/compare_with_blender.py` | Step 2 again: only what was meant to change has changed |
+
+A new test has to fail on the old build.
+
+### 6. Write it down, then the PR
+
+The register, the last upstream commit under Fork Point, the CHANGELOG with the upstream commit IDs and authors, and the other docs (`docs/codex-standard.md`, steps 4 to 8). Before the merge, the check audit in the PR template is run on the newest commit. Then the Windows build, and Charles's run on real graphics hardware.
+
 ## One-Time Setup
 
 Add the upstream Blender repository as a remote:
@@ -63,8 +134,8 @@ python build_files/utils/make_update.py
 Verify the build succeeds and Blended-specific features still work:
 
 - `tests/python/blended_smoke_test.py` passes and Blended quits without "Not freed memory blocks" (PR #262)
-- Window title shows "Blended 0.x.x"
-- Splash screen shows "Blended" name and tagline
+- Window title shows "Blended 0.x.x" (1.x.x since 1.0.0)
+- Splash screen shows "Blended" name and tagline (since the Launcher took its place: the Launcher opens at the start, and the About dialog has the name and tagline)
 - `blended_rig_compat.py` loads — pre-5.0 Rigify rigs can access `action.fcurves`
 - Update checker starts background thread on `load_post`
 
@@ -78,13 +149,15 @@ Blended forked from upstream `main` at `03de53b7` (2026-04-23, Blender 5.2 alpha
 
 Status on 2026-12-29: still no upstream merge. Upstream has released Blender 5.2.6 LTS and 5.3.1 since the fork point. The first merge has the Divergence Register below to go by; PR #262 added a row for the generic ID code, where conflicts are the most likely to matter.
 
+Status on 2026-12-30: still no upstream merge. Since the fork point, `blender-v5.2-release` has 2,374 commits, 1,436 of them fixes by their title (up to 5.2.6, `7ff2de0b`); `blender-v5.3-release` has 5,325, 2,689 of them fixes.
+
 Cloud sessions use `projects.blender.org` directly, as in the setup above; Charles allowed it and `download.blender.org` in his cloud environment on 2026-12-29. The prebuilt Linux libraries and the Git LFS files come from there too. (Until then this section sent cloud sessions to a GitHub mirror, because the site was blocked. That detour is gone.)
 
 ### What can be tried before a merge now
 
 When this document was written, a merge or cherry-pick could only be read, sent to CI and then run by Charles. A cloud session can now do more of it before Charles sees a build:
 
-1. Compile Blended on Linux with the release configuration, with and without the upstream change. The first compile was 7,059 steps; after that only the changed files are compiled.
+1. Compile Blended on Linux with the release configuration, with and without the upstream change. The first compile was 7,059 steps; after that only the changed files are compiled. (Correction, 2026-12-30: that build was optimized, but had Blender's small `blender_lite.cmake` set of parts, without sound, USD, Alembic, OpenVDB, Remesh or OpenSubdiv. `tools/compare_with_blender.py` showed it. The real release configuration is 8,138 steps.)
 2. Run `tests/python/blended_smoke_test.py` in both builds and compare them.
 3. Open both and try the changed part with real mouse clicks and key presses on a virtual screen. `tests/python/blended_window_test.py` does the standard round, and `tests/python/blended_id_types_test.py` checks every removed type in every step.
 
@@ -133,7 +206,7 @@ Every place Blended deliberately differs from upstream Blender, one row per chan
 | Python UI for removed types | `scripts/startup/bl_ui/` (outliner, dope sheet, topbar workspace menu), `bl_operators` | §10 | Never; review on every sync |
 | Blended-only scripts | `scripts/startup/blended_rig_compat.py`, `scripts/startup/blended_update_check.py` | Rigify on pre-5.0 rigs; release updates | Rig compat: when Rigify stops reading `action.fcurves` |
 | Release build configuration | `build_files/cmake/config/blended_release.cmake` (GPU binaries and Freestyle off) | Build size; Freestyle removed (`ID_LS`) | Never |
-| Repository and tooling | `.github/`, `.claude/`, `docs/`, `tools/check_blended.py`, `tests/python/blended_smoke_test.py`, `AGENTS.md`, `CLAUDE.md`, `BLENDED.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.gitignore` (negations for `.github/`, `.claude/`) | Blended's own process | Never |
+| Repository and tooling | `.github/`, `.claude/`, `docs/`, `tools/check_blended.py`, `tools/compare_with_blender.py`, `tests/python/blended_smoke_test.py`, `tests/python/blended_id_types_test.py`, `tests/python/blended_window_test.py`, `AGENTS.md`, `CLAUDE.md`, `BLENDED.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.gitignore` (negations for `.github/`, `.claude/`) | Blended's own process | Never |
 | Upstream repository tooling removed | `.gitea/`, `.github/FUNDING.yml`, `.well-known/funding-manifest-urls` | Upstream identity and Gitea-only tooling (PR #252) | Never. **An upstream merge brings them back: delete them again.** |
 
 ## After Syncing: Version Bump Checklist
@@ -203,6 +276,8 @@ updates), and skip what isn't (WASM, platform-specific subsystems we don't ship,
 features in Bucket 6 fossils, etc.). For anything worth pulling, it'll either
 apply the cherry-pick directly or give you the SHA and rationale so you can
 decide.
+
+Since 2026-12-30 the screenshots aren't needed any more: Claude can read the commit list itself (step 1 of [The Workflow Now](#the-workflow-now)). They still work.
 
 This works well for keeping up with upstream between full merges — catching bug
 fixes and small improvements without the overhead of a full sync branch.
