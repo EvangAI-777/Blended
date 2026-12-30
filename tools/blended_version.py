@@ -16,7 +16,8 @@ CHANGELOG or a roadmap table doesn't know the version, and when two docs name di
 It opens every document and every script of Blended's own, and asks about each mention of the version in the making, so
 a new place is noticed on the day it's written. A lower number without a word such as "Blended" or "Currently at" in
 front is about a finished layer ("removed in 0.4.0") and stays.
-The version of Blender underneath is checked the same way.
+The version of Blender underneath is checked the same way: its number is asked about wherever it stands, whatever the
+words around it are.
 """
 
 import os
@@ -58,6 +59,12 @@ HISTORY = (
     ("docs/upstream-sync.md", "upstream blender-v5.2-release"), ("docs/upstream-sync.md", "upstream/blender-v5.2-release"),
     ("docs/upstream-sync.md", "(2026-04-23, Blender 5.2 alpha)"), ("docs/upstream-sync.md", "`blender-v5.2-release`"),
     ("CLAUDE.md", "upstream 5.2 LTS fixes"),
+    ("docs/runtime-audit.md", "Blender 5.2.0, a grid"), ("docs/runtime-audit.md", "24 files from Blender 5.2.0"),
+    ("docs/runtime-audit.md", "Files from Blender 5.2.0 also"), ("docs/runtime-audit.md", "The status bar showed `5.2.0 a`"),
+    ("docs/upstream-sync.md", "Upstream has released Blender 5.2.6 LTS"), ("docs/upstream-sync.md", "(up to 5.2.6, `7ff2de0b`)"),
+    ("docs/upstream-sync.md", "(e.g., 5.2 to 5.3)"),
+    # A step of the Codex Standard, and not a version.
+    ("CLAUDE.md", "- **5.2 Ordered lists:**"), (".claude/rules/docs.md", "- **5.2 Ordered lists:**"),
     # It quotes the design art, which is kept as it was exported.
     ("docs/design/README.md", "\"Based on Blender 5.2"),
 )
@@ -170,7 +177,7 @@ def check_new_places():
         mentions = {match.start(1): match for match in MENTION.finditer(text)}
         for match in re.finditer(r"(?<![\w.])v?(" + re.escape(current()[0]) + r")(?![\w.]*\d)", text):
             mentions.setdefault(match.start(1), match)
-        for match in re.finditer(r"(?i)(?:blender|blended|upstream)[-\s\\/`*]*v?(" + re.escape(blender_version()) + r")(?!\.?\d)", text):
+        for match in re.finditer(r"(?<![\d.])(" + re.escape(blender_version()) + r")(?!\d)(?!\.\d+\.)", text):
             mentions.setdefault(match.start(1), match)
         for _, match in sorted(mentions.items()):
             if not any(start <= match.start(1) and match.end(1) <= end for start, end in spans):

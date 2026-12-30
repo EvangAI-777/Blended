@@ -423,7 +423,14 @@ jobs:
 
         The \`.sha256\` file holds the checksum of the zip. You don't need the two \"Source code\" files. GitHub adds the whole repo to every release by itself."
         if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          # A release that has all its files keeps them: --clobber deletes the old ones first, and when the upload
+          # fails then, there are none. To replace them, delete them on the release and run this job again.
+          there="$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[] | select(.state == "uploaded") | .name')"
+          for file in dist/*; do
+            grep -qxF -- "${file##*/}" <<< "$there" && continue
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            break
+          done
           # Text that is there already stays, with the instructions below it
           body="$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)"
           case "$body" in
