@@ -19,7 +19,7 @@ Every session through 0.9.x has been Claude operating on the codebase while Char
 2. The smoke test on the build with the change, and on the one without it.
 3. Claude opens Blended and tries the change with mouse and keyboard. With `tests/python/blended_window_test.py`: every case there, plus a new case for what the change does.
 4. Codex reviews; CI checks the PR.
-5. After merge, the Windows build with its own smoke test.
+5. After merge, the Windows build with its own smoke test. Since PR #266 `.github/workflows/test-windows-build.yml` follows every successful one: the window test and the import test on that finished build, and Claude looks at the pictures.
 6. Charles runs that build. Whatever slipped through all of this, Charles and Claude play through live together and fix, as the collaboration mode below says.
 
 **Collaboration mode:**
@@ -62,6 +62,14 @@ The Known Runtime Artifacts table in this file (Categories A, B, C) is the start
 - **What doesn't come along, and is on the list:** curves, texts and surfaces (see the gap above), metaballs, speakers, textures, particle settings, line styles, palettes, brushes, annotations, cache files, fonts, the shape keys and animation of a lattice, the lattice of a Grease Pencil modifier, and masks in the sequencer.
 - Not tried: files from before Blender 4.5, and big projects.
 
+**Build 115: everything passed** (CI run 52729522142, `main` @ `fba06171`, 2026-12-30): compile, package, artifact, provenance attestation and the smoke test, with its 93 checks, exit code 0 and no unfreed memory at quit. It's the first Windows build with PR #265. The saved preference loaded on the second start, and the table of deregistered ID types is all ok, 210 of 210 cells. The import test with files from a real Blender has only run on Linux. The hardware run stays open until Charles has done it, and it can use this build instead of 114: everything in 114 is in it.
+
+**Build 115 in a window on Windows, by Claude** (CI run 52826939128, 2026-12-30, GitHub's Windows Server 2022, drawn by the processor with Mesa 26.3.3): all 11 cases of the window test pass, each quits with exit code 0 and nothing left in memory, and the import test passes with 198 of 198 files. The pictures were looked at by eye. They show one bug the test had missed, the next one here. What this can't show stays with Charles: a real graphics card, and how it feels.
+
+**Fixed in PR #266: a project with a timeline opened with an empty Sequencer.** The strips were in the file, but the Sequencer showed "New" until somebody picked the scene. It shows the scene its workspace points at, and Blended's files don't carry workspaces. Build 115 has this bug: its picture on Windows shows it, and so does a Linux build of the same code. With the fix it's the window's scene, or else the first one with strips, for each window and also when the Sequencer was open before. The `timeline` case had only looked whether the Sequencer opens. It checks the strips now, and fails on the build without the fix. The fix is tried on Linux only. On Windows it's still open, until the first build after 115.
+
+**Known gap: "Blender" in messages** (read in the source, 2026-12-30, not changed): the Windows message box about an unsupported graphics card, the title of every other Windows message box, the names given to the VR and Vulkan drivers, `--version`, `--help` and other text on the command line.
+
 **Fixed in PR #265: the rest of the texture interface.** Textures went in 0.4.0 (ID_TE), and some places still asked for one. Gone now: the Texture tab, the texture parts of Displace, Warp, Wave, the vertex weight modifiers, brushes, particles, line styles, force fields and Dynamic Paint, and the Texture Node Editor. `tools/check_blended.py` looks for `texture.new` now, in C++ too. Volume Displace can't be added any more, because it does nothing without a texture; a file that has one keeps it. A force field or a paint surface that came from a texture is off, and on the import list.
 
 What was found first, and how it was decided, stands as it was written:
@@ -95,7 +103,7 @@ What was found first, and how it was decided, stands as it was written:
 |------|-------------------|----------------------|
 | `launcher` | first start; each of the 28 doors, and Ctrl+Alt+Home back | build 111 findings: empty startup, content dot |
 | `open` | File > Open of a legacy file, G, undo, redo, Save As, open another, reopen the saved one | File > Open enters the editor; reopening keeps the change; undo after File > Open |
-| `timeline` | File > Open of a project with only a timeline | it goes to the sequencer |
+| `timeline` | File > Open of a project with only a timeline, then of one with its timeline in a second scene, then of one without | it goes to the sequencer, and the sequencer shows the right strips (PR #266) |
 | `two_windows` | Window > New Window, File > Open in the first, then select, orbit and Tab in the second | PR #244 step 7 |
 | `objects` | Add > Text, type, duplicate, copy and paste; Add > Lattice; undo and redo; New Main Window, undo with both open | the build 114 list |
 | `screen_properties` | New Main Window from a screen with custom properties, close it again | Codex's finding on PR #262 |

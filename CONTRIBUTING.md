@@ -33,7 +33,8 @@ For security problems, see [`SECURITY.md`](SECURITY.md).
   (the hardware tests for the next Windows build, written before merge), developer testing, and
   user testing where it applies. The full test list for each build is posted on the merged pull
   requests it carries. What can be tried in a window on Linux is tried there first, before the merge
-  (`tests/python/blended_window_test.py`).
+  (`tests/python/blended_window_test.py`). After it, the same test uses the finished Windows build
+  (`.github/workflows/test-windows-build.yml`).
 - Blended is chiseled from upstream Blender, and every change is a cut ([`BLENDED.md`](BLENDED.md) §4,
   "Chiseling"). Subtraction is the method: when removing something, remove it completely and follow the compile
   errors ([`BLENDED.md`](BLENDED.md) §4 and its "Appendix — Development Philosophy").
@@ -50,7 +51,8 @@ For security problems, see [`SECURITY.md`](SECURITY.md).
 - A change that alters behavior updates the docs in the same pull request: `CLAUDE.md`,
   `CHANGELOG.md`, `BLENDED.md` and `.github/README.md`.
 - Blended is built with Claude (Anthropic) as implementation partner and Codex (OpenAI) as reviewer, across the whole project (`BLENDED.md` §4). Every pull request is reviewed by Codex and by the maintainer. The full Windows build runs on
-  manual dispatch and on release tags, and includes a headless smoke test of the packaged build.
+  manual dispatch and on release tags, and includes a headless smoke test of the packaged build. After it, `test-windows-build.yml` uses the
+  build in a real window and opens files from a real Blender in it.
 
 ## Building
 

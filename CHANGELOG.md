@@ -333,9 +333,23 @@ Also corrected the docs' account of the developer's coursework, at their request
 - **Appending and linking** only change what comes from the file, and leave the open project alone (also from Codex)
 - **Tests:** `blended_import_test.py` went from 24 files to 198 rows, with files from Blender 5.2.0 and 4.5.18, and compares, saves and opens them again. The smoke test has 93 checks (90 before), and `check_blended.py` has a new check for modifiers that forget to write themselves
 
+**Build 115** (CI run 52729522142, `main` @ `fba06171`), the first Windows build with PR #265, passed every step: the smoke test with its 93 checks, the saved preference, and all 210 cells of the table of ID types.
+
 **Claude AI contributor (2026-12-30 — PR #265):** wrote the import and the test, took the texture interface out, and looked at the result in the open window on Linux. The build from before has 26 of the 198 rows right and crashes in 49. Not tried: Windows, files from before Blender 4.5, and big projects.
 
 **Codex AI contributor (2026-12-30 — PR #265):** three findings. The fluid flow settings and the append rule above were right. The third was about masks in older `.blended` files, and there can't be any: a Blended from before this PR dropped a drawn mask when it opened the file, and had no way to draw one.
+
+**Blended is tried on Windows by itself, and the Sequencer shows an opened timeline (PR #266):** on 2026-12-30. Charles asked whether the hands-on list could become a step in CI.
+
+- **A finished Windows build is used, not only built.** The new workflow `test-windows-build.yml` takes one and runs two tests on it: the window test, with mouse, keyboard and pictures, and the import test, with files that a real Blender 5.2.0 and 4.5.18 write there. It runs after every successful build, a release's included, on any build by hand, and when the tests change. It's apart from the build, so a problem of a test costs no build
+- **The window test works on Windows:** `blended_windows_desk.py` is its mouse, keyboard and camera there. Places follow the size of the interface, and Open is where Windows has it. On Linux it waits for the window manager now, because one start in between lost its first key. Pictures wait until Blended has drawn: on a slow machine some showed the launcher instead of the opened file
+- **GitHub's machines have no graphics card.** Mesa draws with the processor there, next to the programs under test and never in a build. Without it, Blender 5.2.0 itself crashed while rendering
+- **Build 115 passed both** (CI run 52826939128): 11 of 11 window cases and 198 of 198 files
+- **Fixed: a project with a timeline opened with an empty Sequencer**, until somebody picked the scene. The test was green, and only its picture showed it. It checks the strips now, and fails on the build without the fix
+
+**Claude AI contributor (2026-12-30 — PR #266):** wrote the workflow, the Windows part of the test and the fix, and looked at the pictures from both systems. The fix is tried on Linux only; the first Windows build with it is the one after 115. Not tried: a real graphics card.
+
+**Codex AI contributor (2026-12-30 — PR #266):** three findings, all about docs and all right: a sentence that could mean build 115 had the fix, status lines that had stayed behind since PR #265, and a promise about every Windows build when the workflow only followed the ones of `main`. The docs went through the update matrix once more, the workflow follows every successful build now, and the version check fails when a status line doesn't name the newest build.
 
 ---
 

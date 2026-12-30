@@ -9,14 +9,18 @@ Every case starts Blended on a virtual screen of its own, clicks and types, look
 says about itself and at the picture, and quits. A crash, an error on the console or memory left at
 quit fails the case. The pictures stay in the output folder, to be looked at by eye.
 
-Linux only, with Xvfb, openbox, xdotool and ImageMagick's `import`, and Pillow for Python:
+On Linux with Xvfb, openbox, xdotool and ImageMagick's `import`, on Windows with `blended_windows_desk.py` next to
+this file, and with Pillow for Python on both:
   python3 tests/python/blended_window_test.py <blended> [--cases open,undo] [--out <folder>] [--legacy <file.blend>]
+
+On Windows it takes over the mouse and the keyboard until it's done. `.github/workflows/test-windows-build.yml` runs it
+on every successful Windows build. GitHub's machines have no graphics card, so Mesa draws there, with the processor.
 
 The legacy file it opens is release/datafiles/startup.blend. Without `git lfs pull` that's only a pointer, and the
 test says so and stops; `--legacy` gives it a real one from somewhere else. It must not be from a newer Blender than
 the one Blended is based on: the warning about that is a popup, and it takes the first keys a case presses.
 
-What it can't show: Windows, a real graphics card, and what Blended feels like in the hand.
+What it can't show: a real graphics card, and what Blended feels like in the hand.
 """
 
 import argparse
@@ -28,7 +32,8 @@ import subprocess
 import sys
 import time
 
-SCREEN = 1920, 1200
+WINDOWS = sys.platform == "win32"
+SCREEN = 1920, 1200  # On Windows it's as big as it is, see main().
 SIZE = 1280, 800
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEGACY_BLEND = os.path.join(ROOT, "release", "datafiles", "startup.blend")
@@ -39,6 +44,14 @@ LEGACY_BLEND = os.path.join(ROOT, "release", "datafiles", "startup.blend")
 
 def watch(path):
     import bpy
+    ticks = 0
+
+    def timeline(scene):
+        """What the Sequencer shows: its scene and the strips in it."""
+        if scene is None:
+            return None
+        editor = scene.sequence_editor
+        return [scene.name, sorted(strip.name for strip in editor.strips) if editor else []]
 
     def state():
         windows = []
@@ -59,10 +72,12 @@ def watch(path):
                 "active": win.view_layer.objects.active.name if win.view_layer.objects.active else None,
                 "mode": win.view_layer.objects.active.mode if win.view_layer.objects.active else None,
                 "main": win.parent is None, "note": win.screen.get("note"),
+                "timeline": timeline(win.workspace.sequencer_scene),
             })
         return {
             "select_with": getattr(bpy.context.window_manager.keyconfigs.active.preferences, "select_mouse", None),
             "preferences_dirty": bpy.context.preferences.is_dirty,
+            "scale": bpy.context.preferences.system.ui_scale,
             "rendering": bpy.app.is_job_running('RENDER'),
             "windows": windows, "file": bpy.data.filepath, "dirty": bpy.data.is_dirty,
             "objects": {ob.name: [ob.type, [round(v, 4) for v in ob.location]] for ob in bpy.data.objects},
@@ -72,13 +87,18 @@ def watch(path):
         }
 
     def tick():
+        nonlocal ticks
+        ticks += 1
         try:
-            text = json.dumps(state())
+            text = json.dumps({"ticks": ticks, **state()})
         except Exception as ex:  # Between two files not everything is there.
             text = json.dumps({"error": repr(ex)})
-        with open(path + ".new", "w", encoding="utf-8") as fh:
-            fh.write(text)
-        os.replace(path + ".new", path)
+        try:
+            with open(path + ".new", "w", encoding="utf-8") as fh:
+                fh.write(text)
+            os.replace(path + ".new", path)
+        except PermissionError:
+            pass  # Windows, and the test is reading it right now.
         return 0.1
 
     bpy.app.timers.register(tick, first_interval=0.1, persistent=True)
@@ -100,6 +120,31 @@ class Blended:
         self.home = home or os.path.join(self.out, "home")
         for folder in (self.temp, self.home):
             os.makedirs(folder, exist_ok=True)
+        self.helpers = []
+        if WINDOWS:
+            self.env = {**os.environ, "BLENDER_USER_RESOURCES": self.home, "TEMP": self.temp, "TMP": self.temp}
+        else:
+            self.virtual_screen()
+        self.state_path = os.path.join(self.out, "state.json")
+        self.log_path = os.path.join(self.out, "log.txt")
+        self.log = open(self.log_path, "w", encoding="utf-8")
+        self.pictures = 0
+        self.process = subprocess.Popen(
+            [executable, "--debug-memory", *(["--factory-startup"] if factory else []), "--window-geometry", "100", "100",
+             str(SIZE[0]), str(SIZE[1]), *args, "--python", os.path.abspath(__file__), "--", "--watch",
+             self.state_path],
+            stdout=self.log, stderr=subprocess.STDOUT, env=self.env, cwd=self.temp)
+        try:
+            self.wait(lambda s: s["windows"], "a window", 60 if not WINDOWS else 180)
+        except Failed:
+            self.close()
+            raise
+        time.sleep(2.0)
+        if WINDOWS:
+            desk.to_front(self.process.pid)
+            time.sleep(0.5)
+
+    def virtual_screen(self):
         # Xvfb picks a free display itself, so two runs next to each other never share a screen.
         reader, writer = os.pipe()
         self.helpers = [subprocess.Popen(
@@ -113,17 +158,13 @@ class Blended:
             self.env.pop(key, None)
         quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "env": self.env}
         self.helpers.append(subprocess.Popen(["openbox"], **quiet))
-        self.state_path = os.path.join(self.out, "state.json")
-        self.log_path = os.path.join(self.out, "log.txt")
-        self.log = open(self.log_path, "w", encoding="utf-8")
-        self.pictures = 0
-        self.process = subprocess.Popen(
-            [executable, "--debug-memory", *(["--factory-startup"] if factory else []), "--window-geometry", "100", "100",
-             str(SIZE[0]), str(SIZE[1]), *args, "--python", os.path.abspath(__file__), "--", "--watch",
-             self.state_path],
-            stdout=self.log, stderr=subprocess.STDOUT, env=self.env, cwd=self.temp)
-        self.wait(lambda s: s["windows"], "a window", 60)
-        time.sleep(2.0)
+        # Only once openbox is there does it say which desktop this is. A window that opens before that never gets the
+        # keyboard, and the first key of a case is lost.
+        end = time.time() + 20
+        while subprocess.run(["xdotool", "get_desktop"], **quiet).returncode:
+            if time.time() > end:
+                raise Failed("openbox didn't start")
+            time.sleep(0.05)
 
     def state(self):
         if self.process.poll() is not None:
@@ -147,8 +188,18 @@ class Blended:
             time.sleep(0.1)
 
     def tool(self, *args):
-        subprocess.run(["xdotool", *map(str, args)], env=self.env, check=True, stdout=subprocess.DEVNULL)
+        if WINDOWS:
+            desk.tool(*args)
+        else:
+            subprocess.run(["xdotool", *map(str, args)], env=self.env, check=True, stdout=subprocess.DEVNULL)
         time.sleep(0.25)
+
+    def window_names(self):
+        if WINDOWS:
+            return desk.names()
+        return subprocess.run(
+            "for w in $(xdotool search --onlyvisible --name .); do xdotool getwindowname $w; done", shell=True,
+            env=self.env, stdout=subprocess.PIPE, text=True).stdout
 
     def move(self, x, y, window=0):
         """Pixels from the top left of the window."""
@@ -159,6 +210,14 @@ class Blended:
         self.move(x, y, window)
         for _ in range(times):
             self.tool("click", button)
+
+    def press(self, x, y, window=0, times=1):
+        """A button, by its place in an interface at 100%. How big it's drawn depends on the screen. A negative number
+        counts from the right or from the bottom."""
+        state = self.state()
+        _x, _y, w, h = state["windows"][window]["rect"]
+        x, y = x * state["scale"], y * state["scale"]
+        self.click(x if x >= 0 else w + x, y if y >= 0 else h + y, window, times=times)
 
     def middle(self, area_type='VIEW_3D', window=0):
         """The middle of an editor, from the top left of its window."""
@@ -177,25 +236,41 @@ class Blended:
     def write(self, text):
         self.tool("type", "--delay", "40", text)
 
+    def drawn(self):
+        """Until Blended has drawn what it knows. It says how it is before it draws, and the first time in an editor
+        takes seconds without a graphics card. It can't say anything new while it draws."""
+        end = time.time() + 60
+        first = None
+        while time.time() < end and self.process.poll() is None:
+            ticks = self.state().get("ticks")
+            if ticks is not None:
+                first = ticks if first is None else first
+                if ticks >= first + 4:
+                    return
+            time.sleep(0.05)
+
     def picture(self, name):
+        self.drawn()
         path = os.path.join(self.out, "{:02d}-{}.png".format(self.pictures, name))
         self.pictures += 1
-        subprocess.run(["import", "-window", "root", path], env=self.env, check=False)
+        if WINDOWS:
+            desk.picture(path)
+        else:
+            subprocess.run(["import", "-window", "root", path], env=self.env, check=False)
         return path
 
     def choose(self, state, path):
         """In the file browser: the folder on top, the name below, then the blue button."""
         browser = next(i for i, w in enumerate(state["windows"]) if w["areas"][0]["type"] == 'FILE_BROWSER')
         time.sleep(0.7)
-        _x, _y, w, h = state["windows"][browser]["rect"]
-        for x, y, text in ((w * 0.5, 22, os.path.dirname(path)), (w * 0.5, h - 22, os.path.basename(path))):
-            self.click(x, y, browser, times=2)
+        for y, text in ((21, os.path.dirname(path)), (-21, os.path.basename(path))):
+            self.press(530, y, browser, times=2)
             self.keys("ctrl+a")
             self.write(text)
             self.keys("Return")
             time.sleep(0.4)
         self.picture("file-browser")
-        self.click(w - 72, h - 22, browser)
+        self.press(*OPEN_BUTTON, browser)
 
     def open_file(self, path, windows=1):
         """File > Open, by typing the path."""
@@ -247,6 +322,13 @@ bpy.ops.wm.read_homefile(app_template="")
 scene = bpy.context.scene
 scene.sequence_editor_create().strips.new_effect("Color", 'COLOR', 1, 1, length=50)
 bpy.ops.wm.save_as_mainfile(filepath=folder + "/timeline.blended")
+
+# An object in the first scene, and the timeline in another one.
+bpy.ops.wm.read_homefile(app_template="")
+bpy.ops.mesh.primitive_cube_add()
+cut = bpy.data.scenes.new("Cut")
+cut.sequence_editor_create().strips.new_effect("Credits", 'COLOR', 1, 1, length=50)
+bpy.ops.wm.save_as_mainfile(filepath=folder + "/cut.blended")
 
 bpy.ops.wm.read_homefile(app_template="")
 bpy.ops.mesh.primitive_monkey_add()
@@ -422,25 +504,35 @@ def case_open(app, files):
 
 
 def case_timeline(app, files):
-    """A project with only a timeline opens in the sequencer."""
+    """A project with only a timeline opens in the sequencer, and the sequencer shows the scene that has strips."""
     app.move(640, 400)
     app.open_file(os.path.join(files, "timeline.blended"))
     app.wait(on('SEQUENCE_EDITOR'), "it goes to the sequencer")
+    app.wait(lambda s: s["windows"][0]["timeline"] == ["Scene", ["Color"]], "with its strip")
     app.picture("timeline")
+    app.open_file(os.path.join(files, "cut.blended"))
+    app.wait(on('SEQUENCE_EDITOR'), "the next file opens in the sequencer that's already there")
+    app.wait(lambda s: s["windows"][0]["timeline"] == ["Cut", ["Credits"]], "with the strip of its second scene")
+    app.picture("another-timeline")
+    app.open_file(os.path.join(files, "monkey.blended"))
+    app.wait(lambda s: s["windows"][0]["timeline"] in (None, ["Scene", []]), "and one without strips shows none")
+    app.picture("no-timeline")
     app.quit()
 
 
 def menu(app, title_x, *keys):
     """A menu of the top bar, then its entries by the first letters typed or by arrow keys."""
-    app.click(title_x, 14)
+    app.press(title_x, 13)
     time.sleep(0.4)
     app.picture("menu")
     app.keys(*keys)
 
 
-WINDOW_MENU_X = 184
-KEYMAP_TAB = 38, 377
-SELECT_WITH_RIGHT = 759, 105
+# Places for `press`.
+WINDOW_MENU_X = 177
+KEYMAP_TAB = 36, 362
+SELECT_WITH_RIGHT = 729, 101
+OPEN_BUTTON = (-209, -21) if WINDOWS else (-69, -21)  # On Windows, Cancel is the one on the right.
 
 
 def case_two_windows(app, files):
@@ -569,9 +661,7 @@ def case_dialogs(app, _files):
     app.wait(lambda s: not s["rendering"], "rendered", 200)
     time.sleep(1.0)
     app.picture("render")
-    names = subprocess.run(
-        "for w in $(xdotool search --onlyvisible --name .); do xdotool getwindowname $w; done", shell=True,
-        env=app.env, stdout=subprocess.PIPE, text=True).stdout
+    names = app.window_names()
     if "Blended Render" not in names:
         raise Failed("the render window is called " + names)
     print("  ok: it is called Blended Render", flush=True)
@@ -590,10 +680,10 @@ def case_preferences(app, _files):
     app.keys("ctrl+comma")
     app.wait(lambda s: len(s["windows"]) == 2 and on('PREFERENCES', 1)(s), "Preferences")
     time.sleep(0.7)
-    app.click(*KEYMAP_TAB, 1)
+    app.press(*KEYMAP_TAB, 1)
     time.sleep(0.7)
     app.picture("keymap")
-    app.click(*SELECT_WITH_RIGHT, 1)
+    app.press(*SELECT_WITH_RIGHT, 1)
     app.wait(lambda s: s["select_with"] == 'RIGHT', "Select with the right button")
     app.wait(lambda s: s["preferences_dirty"], "Preferences count as changed")
     app.picture("keymap-changed")
@@ -640,7 +730,7 @@ def switch_editor(app, key):
 
 def outliner_view(app, name):
     """The Outliner's display mode, by its menu in the header (the second one from the left) and first letter."""
-    app.click(62, 40)
+    app.press(60, 38)
     time.sleep(0.5)
     app.picture("menu")
     app.keys(name[0].lower())
@@ -682,10 +772,18 @@ def case_two_programs(app, _files):
         [app.process.args[0], "--factory-startup", "--window-geometry", "300", "50", "900", "600", LEGACY_BLEND],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=app.env, cwd=app.temp)
     try:
-        time.sleep(6.0)
-        app.picture("two-programs")
-        if second.poll() is not None:
-            raise Failed("the second one is gone (exit code {})".format(second.returncode))
+        end = time.time() + 90
+        while True:
+            time.sleep(3.0)
+            path = app.picture("two-programs")
+            if second.poll() is not None:
+                raise Failed("the second one is gone (exit code {})".format(second.returncode))
+            # Its cube, in the middle of its window.
+            if has_color(path, (700, SCREEN[1] - 400, 100, 100), None) > 1000:
+                break
+            if time.time() > end:
+                raise Failed("the second one doesn't draw its file")
+        print("  ok: the second one shows its file", flush=True)
         app.tool("mousemove", 750, 500)
         app.keys("ctrl+q")
         if second.wait(20) != 0:
@@ -702,14 +800,18 @@ CASES = {name[5:]: function for name, function in list(globals().items()) if nam
 
 
 def main():
-    global LEGACY_BLEND
+    global LEGACY_BLEND, SCREEN, desk
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("executable")
     parser.add_argument("--cases", default=",".join(CASES))
     parser.add_argument("--out", default="blended_window_test")
     parser.add_argument("--legacy", default=LEGACY_BLEND, help="a legacy .blend to open, startup.blend by default")
     args = parser.parse_args()
-    for tool in ("Xvfb", "openbox", "xdotool", "import"):
+    if WINDOWS:
+        import blended_windows_desk as desk
+        SCREEN = desk.screen_size()
+        desk.clear()
+    for tool in () if WINDOWS else ("Xvfb", "openbox", "xdotool", "import"):
         if not shutil.which(tool):
             sys.exit("{} is missing".format(tool))
     # Without this, six cases fail as if Blended couldn't open the file.
@@ -730,8 +832,8 @@ def main():
             app = Blended(executable, out, name, factory=getattr(CASES[name], "factory", True))
             CASES[name](app, files)
             print("PASSED " + name, flush=True)
-        except Failed as ex:
-            print("FAILED {}: {}".format(name, ex), flush=True)
+        except (Failed, OSError, LookupError) as ex:
+            print("FAILED {}: {}".format(name, ex if isinstance(ex, Failed) else repr(ex)), flush=True)
             failed.append(name)
         finally:
             if app:

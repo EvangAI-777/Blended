@@ -37,6 +37,7 @@
 - [ ] Skipped tests: which ones, why, and whether what's missing can be installed
 - [ ] With a window: tried with mouse and keyboard on a virtual screen
 - [ ] `tests/python/blended_window_test.py`: every case passes, and the pictures were looked at by eye
+- [ ] On Windows, if the tests or their workflow changed: the run of `test-windows-build.yml`, its result, and its pictures looked at by eye
 - [ ] Undo and redo, two windows, New Main Window, quit: no crash, no "Not freed memory blocks"
 - [ ] Files: a legacy `.blend` opens, a `.blended` survives save and reopen
 - [ ] Files from a real Blender, one per type: `tests/python/blended_import_test.py`. What's still a known gap is in `docs/runtime-audit.md`
@@ -146,7 +147,7 @@ _Generated with [Claude Code](https://claude.ai/code)_
 
 - The checks on `main` are green
 - The live page opens, when it changed
-- The Windows build, if one is due: dispatched on `main`, its smoke test read in the log, and the link given to Charles
+- The Windows build, if one is due: dispatched on `main`, its smoke test read in the log, the result and pictures of `test-windows-build.yml` looked at, and the link given to Charles
 - For a release: the zip and its `.sha256` are on it, and the checksum fits
 - The PR isn't watched any more, and the branch is restarted from `main`
 - What the next session needs is in the doc it belongs to, and in Claude's memory

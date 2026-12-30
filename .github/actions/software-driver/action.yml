@@ -1,0 +1,27 @@
+name: Software driver
+description: >-
+  GitHub's machines have no graphics card. Mesa's driver draws with the processor instead. It goes next to the
+  programs that are tested on this machine, and never into a build.
+
+inputs:
+  folders:
+    description: 'The folders of the programs, one per line'
+    required: true
+
+# To take a newer Mesa: its version, twice, and the checksum that its release page shows for the file.
+runs:
+  using: composite
+  steps:
+  - shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FOLDERS: ${{ inputs.folders }}
+    run: |
+      set -e
+      gh release download 26.3.3 --repo pal1000/mesa-dist-win --pattern mesa3d-26.3.3-release-msvc.7z --output mesa.7z
+      echo "13e1eac06eae95235d9fc539479e76249aae620073db2a9f3724c25a4d92f48c  mesa.7z" | sha256sum --check
+      7z x -y -omesa mesa.7z > /dev/null
+      while read -r folder; do
+        if [ -n "$folder" ]; then cp mesa/x64/opengl32.dll mesa/x64/libgallium_wgl.dll "$folder/"; fi
+      done <<< "$FOLDERS"
+      echo "GALLIUM_DRIVER=llvmpipe" >> "$GITHUB_ENV"

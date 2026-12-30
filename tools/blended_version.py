@@ -12,7 +12,7 @@ Blended's version, and every place that repeats it.
 
 The number lives in `BKE_blender_version.h`. While a version is in the making, the docs say `-dev` behind it; a release
 has none. The check fails when a place is behind, when a version stands somewhere that isn't listed here, when the
-CHANGELOG or a roadmap table doesn't know the version, and when two docs name different builds or commits for a layer.
+CHANGELOG or a roadmap table doesn't know the version, when a status line doesn't know the newest build, and when two docs name different builds or commits for a layer.
 It opens every document and every script of Blended's own, and asks about each mention of the version in the making, so
 a new place is noticed on the day it's written. A lower number without a word such as "Blended" or "Currently at" in
 front is about a finished layer ("removed in 0.4.0") and stays.
@@ -45,6 +45,9 @@ BLENDER_PLACES = (
     ("CONTRIBUTING.md", "Blended is a fork of Blender {b} being"),
 )
 # The tables with a row for each version.
+# The line in each that says where the project stands. It names the newest build that the runtime audit has a result for.
+STATUS = (("CLAUDE.md", "**Current version:**"), ("BLENDED.md", "**Status:**"), (".github/README.md", "Currently at "))
+BUILD_RESULT = re.compile(r"^\*\*(?:CI-green in b|B)uild (\d+)", re.MULTILINE)
 ROADMAPS = ("CLAUDE.md", "CHANGELOG.md", ".github/README.md")
 # Lines about one version for good. They stay when the version moves on.
 HISTORY = (
@@ -66,6 +69,12 @@ HISTORY = (
     ("docs/runtime-audit.md", "Files from Blender 5.2.0 also"), ("docs/runtime-audit.md", "The status bar showed `5.2.0 a`"),
     ("docs/upstream-sync.md", "Upstream has released Blender 5.2.6 LTS"), ("docs/upstream-sync.md", "(up to 5.2.6, `7ff2de0b`)"),
     ("docs/upstream-sync.md", "(e.g., 5.2 to 5.3)"),
+    # The Blender that writes the files for the import test.
+    (".github/workflows/test-windows-build.yml", "key: blender-win-x64-5.2.0-4.5.18"),
+    (".github/workflows/test-windows-build.yml", "fetch 5.2 5.2.0 "),
+    (".github/workflows/test-windows-build.yml", "blender/blender-5.2.0-windows-x64/blender.exe"),
+    (".github/workflows/test-windows-build.yml", "          blender/blender-5.2.0-windows-x64\n"),
+    (".github/workflows/test-windows-build.yml", "Without one, Blender 5.2.0 itself crashes"),
     # A step of the Codex Standard, and not a version.
     ("CLAUDE.md", "- **5.2 Ordered lists:**"), (".claude/rules/docs.md", "- **5.2 Ordered lists:**"),
     # It quotes the design art, which is kept as it was exported.
@@ -220,6 +229,21 @@ def check_roadmaps():
     return errors
 
 
+def check_status():
+    """No status line stays behind when a build has a result."""
+    newest = max(map(int, BUILD_RESULT.findall(read("docs/runtime-audit.md"))), default=None)
+    if newest is None:
+        return ["docs/runtime-audit.md: no line starts with **Build and a number any more"]
+    errors = []
+    for path, start in STATUS:
+        line = next((line for line in read(path).splitlines() if line.startswith(start)), None)
+        if line is None:
+            errors.append("{}: no line starts with {!r} any more".format(path, start))
+        elif not re.search(r"\bbuilds? (?:\d+ and )?{}\b".format(newest), line):
+            errors.append("{}: the line {!r} doesn't name build {}, the newest one with a result".format(path, start, newest))
+    return errors
+
+
 def check_tag_checkout():
     """The job that checks a tag gets only some folders. It needs each one that's read here."""
     folders = re.search(r"sparse-checkout: \|\n((?: {10}\S+\n)+)", read(TAG_WORKFLOW)).group(1).split()
@@ -229,7 +253,7 @@ def check_tag_checkout():
 
 
 def check():
-    return check_places() + check_new_places() + check_roadmaps() + check_tag_checkout()
+    return check_places() + check_new_places() + check_roadmaps() + check_status() + check_tag_checkout()
 
 
 # What may stand behind the dash, by the rules of semver.org: no empty part, and no number with a zero in front

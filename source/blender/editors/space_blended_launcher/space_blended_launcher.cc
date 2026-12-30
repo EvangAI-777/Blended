@@ -36,6 +36,7 @@
 #include "DNA_space_types.h"
 #include "DNA_userdef_types.h"
 #include "DNA_windowmanager_types.h"
+#include "DNA_workspace_types.h"
 
 #include "BKE_context.hh"
 #include "BKE_main.hh"
@@ -343,6 +344,35 @@ static bool section_has_data(const Main *bmain, const char *section_label)
   return false;
 }
 
+static bool scene_has_strips(const Scene *scene)
+{
+  return scene->ed && scene->ed->seqbase.first != nullptr;
+}
+
+/* The sequencer shows the scene its workspace points at. Files don't carry workspaces, so nothing
+ * says which one that is after opening a file, and the sequencer would be empty. Take the window's
+ * own scene, or else the first one with strips. */
+static void sequencer_scene_ensure(Main *bmain, const wmWindow *win)
+{
+  WorkSpace *workspace = WM_window_get_active_workspace(win);
+  if (workspace == nullptr ||
+      (workspace->sequencer_scene && scene_has_strips(workspace->sequencer_scene)))
+  {
+    return;
+  }
+  Scene *win_scene = WM_window_get_active_scene(win);
+  if (win_scene && scene_has_strips(win_scene)) {
+    workspace->sequencer_scene = win_scene;
+    return;
+  }
+  for (Scene &scene : bmain->scenes) {
+    if (scene_has_strips(&scene)) {
+      workspace->sequencer_scene = &scene;
+      return;
+    }
+  }
+}
+
 /* The editor a project opens in: the first Creative section with content, any objects or
  * non-compositor node groups in the 3D view, sequencer strips in the sequencer, then the first
  * Post section with content. Finalizing is skipped because it counts any object, which the 3D
@@ -366,7 +396,7 @@ static int project_target_space(const Main *bmain)
   }
   /* A timeline (video editing) project: strips in any scene's sequencer. */
   for (const Scene &scene : bmain->scenes) {
-    if (scene.ed && scene.ed->seqbase.first != nullptr) {
+    if (scene_has_strips(&scene)) {
       return SPACE_SEQ;
     }
   }
@@ -650,11 +680,15 @@ static void LAUNCHER_OT_activate_mode(wmOperatorType *ot)
 
 void ED_launcher_enter_project(bContext *C)
 {
-  const int target = project_target_space(CTX_data_main(C));
+  Main *bmain = CTX_data_main(C);
+  wmWindowManager *wm = CTX_wm_manager(C);
+  for (const wmWindow &win : wm->windows) {
+    sequencer_scene_ensure(bmain, &win);
+  }
+  const int target = project_target_space(bmain);
   if (target == SPACE_EMPTY) {
     return;
   }
-  wmWindowManager *wm = CTX_wm_manager(C);
   wmWindow *win_prev = CTX_wm_window(C);
   for (wmWindow &win : wm->windows) {
     bScreen *screen = WM_window_get_active_screen(&win);

@@ -57,7 +57,8 @@ Run what applies. State in the PR what could not be checked in this container.
   runtime checks in `docs/runtime-audit.md`.
   First a case in `tests/python/blended_window_test.py`, run on the build without and with the change, with its
   pictures looked at by eye. Only what needs Windows, a real graphics card or Charles's hands goes on
-  his list.
+  his list. Since PR #266 the same cases run on every successful Windows build too (`test-windows-build.yml`), drawn by the
+  processor.
 - **3.4 A new rule or check** → run it against the whole codebase in the same session (Scar 25).
 - **3.5 The tests that are easy to forget, and the home page** are listed in the PR template's Test
   Plan. Keep the lines that apply, with their results.
