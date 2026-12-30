@@ -35,8 +35,6 @@ PLACES = (
     ("AGENTS.md", "Status: {v}"),
     ("CHANGELOG.md", "\n## Unreleased — {n}"),
     (".github/ISSUE_TEMPLATE/runtime_report.yml", "/ Blended {n}\""),
-    ("docs/design/Branding.dc.html", "<strong>Version {n}</strong>"),
-    ("docs/design/GitHub_Pages_Landing.dc.html", ">Blended {v}</p>"),
 )
 # {b} is the version of Blender that Blended is based on.
 BLENDER_PLACES = (
@@ -44,9 +42,6 @@ BLENDER_PLACES = (
     ("AGENTS.md", "Blended is a fork of Blender {b} ("),
     ("BLENDED.md", "the whole {b} codebase"),
     ("CONTRIBUTING.md", "Blended is a fork of Blender {b} being"),
-    ("docs/design/Branding.dc.html", "Based on Blender {b} ("),
-    ("docs/design/GitHub_Pages_Landing.dc.html", "Based on Blender {b} · "),
-    ("docs/design/README.md", "Based on Blender {b}"),
 )
 # The tables with a row for each version.
 ROADMAPS = ("CLAUDE.md", "CHANGELOG.md", ".github/README.md")
@@ -63,18 +58,24 @@ HISTORY = (
     ("docs/upstream-sync.md", "upstream blender-v5.2-release"), ("docs/upstream-sync.md", "upstream/blender-v5.2-release"),
     ("docs/upstream-sync.md", "(2026-04-23, Blender 5.2 alpha)"), ("docs/upstream-sync.md", "`blender-v5.2-release`"),
     ("CLAUDE.md", "upstream 5.2 LTS fixes"),
+    # It quotes the design art, which is kept as it was exported.
+    ("docs/design/README.md", "\"Based on Blender 5.2"),
 )
 # Lines about 1.0.0 as a goal, or about what happened in its builds. They stay as well, in every document.
 MILESTONE = re.compile(
     r"Phase [12] of 1\.0\.0|1\.0\.0-dev(?:`?\)?)? (?:[Rr]untime [Aa]udit|session|builds|\(PR #|\(`)|1\.0\.0 (?:Phase 1|release tag|Release Plan)|"
     r"1\.0\.0 ships when|1\.0\.0 will be the first|[Pp](?:re|ost)-1\.0\.0|[Ff]rom 1\.0\.0 on|before 1\.0\.0|unknowns at 1\.0\.0|"
     r"since 1\.0\.0|reverses at 1\.0\.0-dev|LOCKED 1\.0\.0-dev|\| 1\.0\.0-dev \||^\| 1\.0\.0 \||[Aa] tag such as `v1\.0\.0", re.MULTILINE)
-# Records of what happened, where every version stays as written. Something that's left out here comes in when it gets updated.
+# Records of what happened, where every version stays as written. The design art (docs/design/*.html) isn't read either.
+# Something that's left out comes in when it gets updated.
 RECORDS = {"CHANGELOG.md", "docs/scars.md", "docs/wtf.md"}
 
-# Blended's own scripts outside those folders.
-SCRIPTS = ("tools/check_blended.py", "tools/compare_with_blender.py", "scripts/startup/blended_update_check.py") + tuple(
-    "tests/python/blended_{}.py".format(name) for name in ("id_types_test", "import_test", "prefs_check", "smoke_test", "window_test"))
+# Where documents are, and where Blended's own scripts and sources stand between Blender's: those have "blended" in their path.
+DOC_FOLDERS = (".", ".claude", ".github", "docs", "release/text")
+OWN_FOLDERS = ("tools", "tests/python", "scripts/startup", "build_files/cmake/config", "release/bin", "release/freedesktop",
+               "release/windows", "source/blender/editors/space_blended_launcher")
+OWN_TOO = ("tools/compare_with_blender.py",)
+TAG_WORKFLOW = ".github/workflows/build-windows.yml"
 
 NUMBER = r"\d+\.\d+\.\d+"
 COMPLETE = re.compile(r"CI-complete:?\*{0,2} (?:milestone )?\(?(?:[^)\n;.]*\b)?build (\d+)(?:, commit `(\w+)`)?")
@@ -127,16 +128,22 @@ def expected():
         yield path, place, blender_version()
 
 
+def files_in(folder):
+    for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, folder)):
+        dirnames[:] = [] if folder == "." else [name for name in dirnames if name != "__pycache__"]
+        for name in sorted(filenames):
+            yield os.path.relpath(os.path.join(dirpath, name), ROOT).replace(os.sep, "/")
+
+
 def doc_files():
-    for path in SCRIPTS:
-        yield path
-    for folder in (".", ".claude", ".github", "docs", "release/text"):
-        for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, folder)):
-            if folder == ".":
-                dirnames[:] = []
-            for name in sorted(filenames):
-                if name.endswith((".md", ".html", ".yml", ".txt")):
-                    yield os.path.relpath(os.path.join(dirpath, name), ROOT).replace(os.sep, "/")
+    for folder in DOC_FOLDERS:
+        for path in files_in(folder):
+            if path.endswith((".md", ".html", ".yml", ".txt")) and not (path.startswith("docs/design/") and path.endswith(".html")):
+                yield path
+    for folder in OWN_FOLDERS:
+        for path in files_in(folder):
+            if ("blended" in path or path in OWN_TOO) and path != "tools/blended_version.py" and not path.endswith((".ico", ".png")):
+                yield path
 
 
 def check_places():
@@ -203,8 +210,16 @@ def check_roadmaps():
     return errors
 
 
+def check_tag_checkout():
+    """The job that checks a tag gets only some folders. It needs each one that's read here."""
+    folders = re.search(r"sparse-checkout: \|\n((?: {10}\S+\n)+)", read(TAG_WORKFLOW)).group(1).split()
+    needed = [folder for folder in DOC_FOLDERS + OWN_FOLDERS if folder != "."] + [HEADER]
+    return ["{}: the sparse checkout is missing {}".format(TAG_WORKFLOW, path) for path in needed
+            if not any((path + "/").startswith(folder + "/") for folder in folders)]
+
+
 def check():
-    return check_places() + check_new_places() + check_roadmaps()
+    return check_places() + check_new_places() + check_roadmaps() + check_tag_checkout()
 
 
 def check_tag(tag):
