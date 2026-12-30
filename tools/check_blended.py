@@ -151,8 +151,11 @@ def check_removed_operators():
     errors = []
     for subdir in PYTHON_DIRS + ("tests", "tools"):
         for path in walk(subdir, (".py",)):
-            # Its own list, and the generated map of links into Blender's manual
-            if rel(path) in {"tools/check_blended.py", "scripts/modules/_rna_manual_reference.py"}:
+            # Its own list, the generated map of links into Blender's manual, and the test whose files are
+            # written by a real Blender, with Blender's operators
+            if rel(path) in {
+                    "tools/check_blended.py", "scripts/modules/_rna_manual_reference.py",
+                    "tests/python/blended_import_test.py"}:
                 continue
             text = read(path)
             for match in pattern.finditer(text):
