@@ -34,6 +34,7 @@
 #include "BLI_string_utf8.h"
 
 #include "DNA_action_types.h"
+#include "DNA_dynamicpaint_types.h"
 #include "DNA_key_types.h"
 #include "DNA_lattice_types.h"
 #include "DNA_light_types.h"
@@ -42,6 +43,7 @@
 #include "DNA_mesh_types.h"
 #include "DNA_modifier_types.h"
 #include "DNA_node_types.h"
+#include "DNA_object_force_types.h"
 #include "DNA_object_types.h"
 #include "DNA_scene_types.h"
 #include "DNA_sequence_types.h"
@@ -417,6 +419,34 @@ static Light *light_from_probe(LegacyImport &import, const LightProbe &probe)
   });
 }
 
+/** What only does something with a texture, and has no choice for it in the interface any more. */
+static void import_texture_settings(LegacyImport &import, Object &ob)
+{
+  if (ob.pd && ob.pd->forcefield == PFIELD_TEXTURE) {
+    ob.pd->forcefield = PFIELD_NULL;
+    import.reports->import_moved.add(
+        fmt::format("Force field of {}: is off now, it came from a texture", id_label(ob.id)));
+  }
+  for (ModifierData &md : ob.modifiers) {
+    if (md.type != eModifierType_DynamicPaint) {
+      continue;
+    }
+    DynamicPaintModifierData &pmd = reinterpret_cast<DynamicPaintModifierData &>(md);
+    if (pmd.canvas == nullptr) {
+      continue;
+    }
+    for (DynamicPaintSurface &surface : pmd.canvas->surfaces) {
+      if (surface.init_color_type == MOD_DPAINT_INITIAL_TEXTURE) {
+        surface.init_color_type = MOD_DPAINT_INITIAL_NONE;
+        import.reports->import_moved.add(
+            fmt::format("Dynamic Paint surface \"{}\" of {}: starts empty now, without its texture",
+                        surface.name,
+                        id_label(ob.id)));
+      }
+    }
+  }
+}
+
 static void import_objects(LegacyImport &import)
 {
   /* Modifiers first: they look at the lattice objects, which are Empties after this. */
@@ -424,6 +454,7 @@ static void import_objects(LegacyImport &import)
     import_object_modifiers(import, ob);
   }
   for (Object &ob : import.bmain->objects) {
+    import_texture_settings(import, ob);
     if (!import.has(ob.data)) {
       continue;
     }

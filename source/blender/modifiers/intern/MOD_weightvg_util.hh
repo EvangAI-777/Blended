@@ -105,9 +105,6 @@ void weightvg_update_vg(MDeformVert *dvert,
 /**
  * Common vertex weight mask interface elements for the modifier panels.
  */
-void weightvg_ui_common(const bContext *C,
-                        PointerRNA *ob_ptr,
-                        PointerRNA *ptr,
-                        ui::Layout &layout);
+void weightvg_ui_common(PointerRNA *ob_ptr, PointerRNA *ptr, ui::Layout &layout);
 
 }  // namespace blender

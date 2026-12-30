@@ -521,10 +521,6 @@ class PHYSICS_PT_dp_canvas_initial_color(PhysicButtonsPanel, Panel):
         if surface.init_color_type == 'COLOR':
             layout.prop(surface, "init_color")
 
-        elif surface.init_color_type == 'TEXTURE':
-            col.prop(surface, "init_texture")
-            col.prop_search(surface, "init_layername", ob.data, "uv_layers", text="UV Map")
-
         elif surface.init_color_type == 'VERTEX_COLOR':
             col.prop_search(surface, "init_layername", ob.data, "vertex_colors", text="Color Layer")
 

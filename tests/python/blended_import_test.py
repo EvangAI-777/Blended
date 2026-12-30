@@ -347,6 +347,14 @@ def texture_in_field(cube):
     bpy.context.object.field.texture = texture()
 
 
+def texture_in_paint(cube):
+    cube.modifiers.new("Paint", 'DYNAMIC_PAINT')
+    bpy.context.view_layer.objects.active = cube
+    bpy.ops.dpaint.type_toggle(type='CANVAS')
+    surface = cube.modifiers["Paint"].canvas_settings.canvas_surfaces[0]
+    surface.init_color_type, surface.init_texture = 'TEXTURE', texture()
+
+
 def texture_with_nodes(cube):
     clouds = texture()
     clouds.use_nodes = clouds.use_fake_user = True
@@ -358,7 +366,7 @@ for name, make in (
         ("texture_in_wave", lambda cube: modifier(cube, 'WAVE', texture=texture())),
         ("texture_in_volume", lambda cube: modifier(add('VOLUME'), 'VOLUME_DISPLACE', texture=texture())),
         ("texture_in_weights", texture_in_weights), ("texture_in_field", texture_in_field),
-        ("texture_with_nodes", texture_with_nodes), ("texture_in_brush", textured_brush)):
+        ("texture_in_paint", texture_in_paint), ("texture_with_nodes", texture_with_nodes), ("texture_in_brush", textured_brush)):
     case(name, make)
 
 
@@ -493,6 +501,15 @@ def check(again):
             problem("there is no list")
     if sum(text.name.startswith("Blended Import Manifest") for text in bpy.data.texts) > (2 if "many" in path else 1):
         problem(context + "there is more than one list")
+    for ob in bpy.data.objects:
+        if ob.field and not ob.field.type:
+            problem(context + "{} has a force field that Blended doesn't know".format(ob.name))
+        for paint in (m.canvas_settings for m in ob.modifiers if m.type == 'DYNAMIC_PAINT' and m.canvas_settings):
+            if not all(surface.init_color_type for surface in paint.canvas_surfaces):
+                problem(context + "{} has a paint surface that Blended doesn't know".format(ob.name))
+    if "texture_in_field" in path or "texture_in_paint" in path:
+        if "texture" not in listed.split("Left out")[0]:
+            problem(context + "nothing says what became of the texture's user")
     if undefined():
         problem(context + "unknown nodes: " + ", ".join(undefined()))
     if "lattice" in path or "library" in path or "linked" in path:

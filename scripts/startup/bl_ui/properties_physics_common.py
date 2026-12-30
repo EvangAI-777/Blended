@@ -251,7 +251,6 @@ def effector_weights_ui(self, weights, weight_type):
     col = flow.column()
     col.prop(weights, "wind", slider=True)
     col.prop(weights, "curve_guide", slider=True)
-    col.prop(weights, "texture", slider=True)
 
     if weight_type != 'FLUID':
         col.prop(weights, "smokeflow", slider=True)

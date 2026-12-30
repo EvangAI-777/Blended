@@ -58,11 +58,11 @@ REMOVED_DATA_LISTS = (
     "metaballs", "paint_curves", "palettes", "particles", "speakers", "textures", "workspaces",
 )
 
-# Operators that are gone with those types. `texture.new` is gone too, but the texture
-# fields still name it: docs/runtime-audit.md, known gaps.
+# Operators that are gone with those types.
 REMOVED_OPERATORS = (
     r"mball\.(?!blend\b)\w+", r"paintcurve\.\w+", r"cachefile\.\w+", r"nla\.soundclip_add", r"object\.metaball_add",
-    r"object\.speaker_add", r"object\.particle_system_(?:add|remove)", r"particle\.particle_system_remove_all",
+    r"object\.speaker_add", r"texture\.new",
+    r"object\.particle_system_(?:add|remove)", r"particle\.particle_system_remove_all",
 )
 
 SOURCE_EXTENSIONS = (".c", ".cc", ".cpp", ".h", ".hh")
@@ -155,6 +155,7 @@ def check_removed_rna_types():
 
 def check_removed_operators():
     pattern = re.compile(r"(?:bpy\.ops\.|[\"'])(" + "|".join(REMOVED_OPERATORS) + r")\b")
+    in_source = re.compile(r"\"(" + "|".join(REMOVED_OPERATORS) + r")\"")
     errors = []
     for subdir in PYTHON_DIRS + ("tests", "tools"):
         for path in walk(subdir, (".py",)):
@@ -168,6 +169,12 @@ def check_removed_operators():
             for match in pattern.finditer(text):
                 errors.append("{}:{}: {} no longer exists (removed with its ID type)".format(
                     rel(path), line_of(text, match.start()), match.group(1)))
+    # Buttons in C++ name them as text
+    for path in walk("source/blender", (".cc", ".hh")):
+        text = read(path)
+        for match in in_source.finditer(text):
+            errors.append("{}:{}: {} no longer exists (removed with its ID type)".format(
+                rel(path), line_of(text, match.start()), match.group(1)))
     return errors
 
 

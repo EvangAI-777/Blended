@@ -118,6 +118,12 @@ static bool texture_node_tree_socket_type_valid(bke::bNodeTreeType * /*ntreetype
          ELEM(socket_type->type, SOCK_FLOAT, SOCK_VECTOR, SOCK_RGBA);
 }
 
+/** Blended has no textures, so there is nothing that this editor could edit. */
+static bool texture_node_tree_poll(const bContext * /*C*/, bke::bNodeTreeType * /*treetype*/)
+{
+  return false;
+}
+
 bke::bNodeTreeType *ntreeType_Texture;
 
 void register_node_tree_type_tex()
@@ -131,6 +137,7 @@ void register_node_tree_type_tex()
   tt->ui_icon = ICON_NODE_TEXTURE; /* Defined in `drawnode.cc`. */
   tt->ui_description = N_("Edit textures using nodes");
 
+  tt->poll = texture_node_tree_poll;
   tt->foreach_nodeclass = foreach_nodeclass;
   tt->update = update;
   tt->localize = localize;

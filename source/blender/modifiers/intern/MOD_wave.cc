@@ -355,50 +355,12 @@ static void time_panel_draw(const bContext * /*C*/, Panel *panel)
   col.prop(ptr, "speed", ui::ITEM_R_SLIDER, std::nullopt, ICON_NONE);
 }
 
-static void texture_panel_draw(const bContext *C, Panel *panel)
-{
-  ui::Layout &layout = *panel->layout;
-
-  PointerRNA ob_ptr;
-  PointerRNA *ptr = modifier_panel_get_property_pointers(panel, &ob_ptr);
-
-  int texture_coords = RNA_enum_get(ptr, "texture_coords");
-
-  template_id(&layout, C, ptr, "texture", "texture.new", nullptr, nullptr);
-
-  layout.use_property_split_set(true);
-
-  ui::Layout &col = layout.column(false);
-  col.prop(ptr, "texture_coords", UI_ITEM_NONE, IFACE_("Coordinates"), ICON_NONE);
-  if (texture_coords == MOD_DISP_MAP_OBJECT) {
-    col.prop(ptr, "texture_coords_object", UI_ITEM_NONE, IFACE_("Object"), ICON_NONE);
-    PointerRNA texture_coords_obj_ptr = RNA_pointer_get(ptr, "texture_coords_object");
-    if (!RNA_pointer_is_null(&texture_coords_obj_ptr) &&
-        (RNA_enum_get(&texture_coords_obj_ptr, "type") == OB_ARMATURE))
-    {
-      PointerRNA texture_coords_obj_data_ptr = RNA_pointer_get(&texture_coords_obj_ptr, "data");
-      col.prop_search(ptr,
-                      "texture_coords_bone",
-                      &texture_coords_obj_data_ptr,
-                      "bones",
-                      IFACE_("Bone"),
-                      ICON_NONE);
-    }
-  }
-  else if (texture_coords == MOD_DISP_MAP_UV && RNA_enum_get(&ob_ptr, "type") == OB_MESH) {
-    PointerRNA obj_data_ptr = RNA_pointer_get(&ob_ptr, "data");
-    col.prop_search(ptr, "uv_layer", &obj_data_ptr, "uv_layers", std::nullopt, ICON_GROUP_UVS);
-  }
-}
-
 static void panel_register(ARegionType *region_type)
 {
   PanelType *panel_type = modifier_panel_register(region_type, eModifierType_Wave, panel_draw);
   modifier_subpanel_register(
       region_type, "position", "Start Position", nullptr, position_panel_draw, panel_type);
   modifier_subpanel_register(region_type, "time", "Time", nullptr, time_panel_draw, panel_type);
-  modifier_subpanel_register(
-      region_type, "texture", "Texture", nullptr, texture_panel_draw, panel_type);
 }
 
 ModifierTypeInfo modifierType_Wave = {
