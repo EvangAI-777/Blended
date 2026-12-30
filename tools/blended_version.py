@@ -66,6 +66,10 @@ HISTORY = (
     ("docs/runtime-audit.md", "Files from Blender 5.2.0 also"), ("docs/runtime-audit.md", "The status bar showed `5.2.0 a`"),
     ("docs/upstream-sync.md", "Upstream has released Blender 5.2.6 LTS"), ("docs/upstream-sync.md", "(up to 5.2.6, `7ff2de0b`)"),
     ("docs/upstream-sync.md", "(e.g., 5.2 to 5.3)"),
+    # The Blender that writes the files for the import test.
+    (".github/workflows/test-windows-build.yml", "key: blender-win-x64-5.2.0-4.5.18"),
+    (".github/workflows/test-windows-build.yml", "fetch 5.2 5.2.0 "),
+    (".github/workflows/test-windows-build.yml", "blender/blender-5.2.0-windows-x64/blender.exe"),
     # A step of the Codex Standard, and not a version.
     ("CLAUDE.md", "- **5.2 Ordered lists:**"), (".claude/rules/docs.md", "- **5.2 Ordered lists:**"),
     # It quotes the design art, which is kept as it was exported.

@@ -9,14 +9,18 @@ Every case starts Blended on a virtual screen of its own, clicks and types, look
 says about itself and at the picture, and quits. A crash, an error on the console or memory left at
 quit fails the case. The pictures stay in the output folder, to be looked at by eye.
 
-Linux only, with Xvfb, openbox, xdotool and ImageMagick's `import`, and Pillow for Python:
+On Linux with Xvfb, openbox, xdotool and ImageMagick's `import`, on Windows with `blended_windows_desk.py` next to
+this file, and with Pillow for Python on both:
   python3 tests/python/blended_window_test.py <blended> [--cases open,undo] [--out <folder>] [--legacy <file.blend>]
+
+On Windows it takes over the mouse and the keyboard until it's done. `.github/workflows/test-windows-build.yml` runs it
+on every Windows build. GitHub's machines have no graphics card, so Mesa draws there, with the processor.
 
 The legacy file it opens is release/datafiles/startup.blend. Without `git lfs pull` that's only a pointer, and the
 test says so and stops; `--legacy` gives it a real one from somewhere else. It must not be from a newer Blender than
 the one Blended is based on: the warning about that is a popup, and it takes the first keys a case presses.
 
-What it can't show: Windows, a real graphics card, and what Blended feels like in the hand.
+What it can't show: a real graphics card, and what Blended feels like in the hand.
 """
 
 import argparse
@@ -28,7 +32,8 @@ import subprocess
 import sys
 import time
 
-SCREEN = 1920, 1200
+WINDOWS = sys.platform == "win32"
+SCREEN = 1920, 1200  # On Windows it's as big as it is, see main().
 SIZE = 1280, 800
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEGACY_BLEND = os.path.join(ROOT, "release", "datafiles", "startup.blend")
@@ -76,9 +81,12 @@ def watch(path):
             text = json.dumps(state())
         except Exception as ex:  # Between two files not everything is there.
             text = json.dumps({"error": repr(ex)})
-        with open(path + ".new", "w", encoding="utf-8") as fh:
-            fh.write(text)
-        os.replace(path + ".new", path)
+        try:
+            with open(path + ".new", "w", encoding="utf-8") as fh:
+                fh.write(text)
+            os.replace(path + ".new", path)
+        except PermissionError:
+            pass  # Windows, and the test is reading it right now.
         return 0.1
 
     bpy.app.timers.register(tick, first_interval=0.1, persistent=True)
@@ -100,6 +108,31 @@ class Blended:
         self.home = home or os.path.join(self.out, "home")
         for folder in (self.temp, self.home):
             os.makedirs(folder, exist_ok=True)
+        self.helpers = []
+        if WINDOWS:
+            self.env = {**os.environ, "BLENDER_USER_RESOURCES": self.home, "TEMP": self.temp, "TMP": self.temp}
+        else:
+            self.virtual_screen()
+        self.state_path = os.path.join(self.out, "state.json")
+        self.log_path = os.path.join(self.out, "log.txt")
+        self.log = open(self.log_path, "w", encoding="utf-8")
+        self.pictures = 0
+        self.process = subprocess.Popen(
+            [executable, "--debug-memory", *(["--factory-startup"] if factory else []), "--window-geometry", "100", "100",
+             str(SIZE[0]), str(SIZE[1]), *args, "--python", os.path.abspath(__file__), "--", "--watch",
+             self.state_path],
+            stdout=self.log, stderr=subprocess.STDOUT, env=self.env, cwd=self.temp)
+        try:
+            self.wait(lambda s: s["windows"], "a window", 60 if not WINDOWS else 180)
+        except Failed:
+            self.close()
+            raise
+        time.sleep(2.0)
+        if WINDOWS:
+            desk.to_front(self.process.pid)
+            time.sleep(0.5)
+
+    def virtual_screen(self):
         # Xvfb picks a free display itself, so two runs next to each other never share a screen.
         reader, writer = os.pipe()
         self.helpers = [subprocess.Popen(
@@ -113,17 +146,13 @@ class Blended:
             self.env.pop(key, None)
         quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "env": self.env}
         self.helpers.append(subprocess.Popen(["openbox"], **quiet))
-        self.state_path = os.path.join(self.out, "state.json")
-        self.log_path = os.path.join(self.out, "log.txt")
-        self.log = open(self.log_path, "w", encoding="utf-8")
-        self.pictures = 0
-        self.process = subprocess.Popen(
-            [executable, "--debug-memory", *(["--factory-startup"] if factory else []), "--window-geometry", "100", "100",
-             str(SIZE[0]), str(SIZE[1]), *args, "--python", os.path.abspath(__file__), "--", "--watch",
-             self.state_path],
-            stdout=self.log, stderr=subprocess.STDOUT, env=self.env, cwd=self.temp)
-        self.wait(lambda s: s["windows"], "a window", 60)
-        time.sleep(2.0)
+        # Only once openbox is there does it say which desktop this is. A window that opens before that never gets the
+        # keyboard, and the first key of a case is lost.
+        end = time.time() + 20
+        while subprocess.run(["xdotool", "get_desktop"], **quiet).returncode:
+            if time.time() > end:
+                raise Failed("openbox didn't start")
+            time.sleep(0.05)
 
     def state(self):
         if self.process.poll() is not None:
@@ -147,8 +176,18 @@ class Blended:
             time.sleep(0.1)
 
     def tool(self, *args):
-        subprocess.run(["xdotool", *map(str, args)], env=self.env, check=True, stdout=subprocess.DEVNULL)
+        if WINDOWS:
+            desk.tool(*args)
+        else:
+            subprocess.run(["xdotool", *map(str, args)], env=self.env, check=True, stdout=subprocess.DEVNULL)
         time.sleep(0.25)
+
+    def window_names(self):
+        if WINDOWS:
+            return desk.names()
+        return subprocess.run(
+            "for w in $(xdotool search --onlyvisible --name .); do xdotool getwindowname $w; done", shell=True,
+            env=self.env, stdout=subprocess.PIPE, text=True).stdout
 
     def move(self, x, y, window=0):
         """Pixels from the top left of the window."""
@@ -180,7 +219,10 @@ class Blended:
     def picture(self, name):
         path = os.path.join(self.out, "{:02d}-{}.png".format(self.pictures, name))
         self.pictures += 1
-        subprocess.run(["import", "-window", "root", path], env=self.env, check=False)
+        if WINDOWS:
+            desk.picture(path)
+        else:
+            subprocess.run(["import", "-window", "root", path], env=self.env, check=False)
         return path
 
     def choose(self, state, path):
@@ -569,9 +611,7 @@ def case_dialogs(app, _files):
     app.wait(lambda s: not s["rendering"], "rendered", 200)
     time.sleep(1.0)
     app.picture("render")
-    names = subprocess.run(
-        "for w in $(xdotool search --onlyvisible --name .); do xdotool getwindowname $w; done", shell=True,
-        env=app.env, stdout=subprocess.PIPE, text=True).stdout
+    names = app.window_names()
     if "Blended Render" not in names:
         raise Failed("the render window is called " + names)
     print("  ok: it is called Blended Render", flush=True)
@@ -702,14 +742,18 @@ CASES = {name[5:]: function for name, function in list(globals().items()) if nam
 
 
 def main():
-    global LEGACY_BLEND
+    global LEGACY_BLEND, SCREEN, desk
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("executable")
     parser.add_argument("--cases", default=",".join(CASES))
     parser.add_argument("--out", default="blended_window_test")
     parser.add_argument("--legacy", default=LEGACY_BLEND, help="a legacy .blend to open, startup.blend by default")
     args = parser.parse_args()
-    for tool in ("Xvfb", "openbox", "xdotool", "import"):
+    if WINDOWS:
+        import blended_windows_desk as desk
+        SCREEN = desk.screen_size()
+        desk.clear()
+    for tool in () if WINDOWS else ("Xvfb", "openbox", "xdotool", "import"):
         if not shutil.which(tool):
             sys.exit("{} is missing".format(tool))
     # Without this, six cases fail as if Blended couldn't open the file.
@@ -730,7 +774,7 @@ def main():
             app = Blended(executable, out, name, factory=getattr(CASES[name], "factory", True))
             CASES[name](app, files)
             print("PASSED " + name, flush=True)
-        except Failed as ex:
+        except (Failed, OSError) as ex:
             print("FAILED {}: {}".format(name, ex), flush=True)
             failed.append(name)
         finally:
