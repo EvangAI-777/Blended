@@ -20,7 +20,7 @@ With a second, older Blender the files get written by that one too. What's still
 Usage, with a Blender from https://download.blender.org/release/:
   python3 tests/python/blended_import_test.py path/to/blender path/to/blended [path/to/older/blender] [--logs <folder>]
 
-It runs on Linux and on Windows. `.github/workflows/test-windows-build.yml` runs it on every Windows build. With
+It runs on Linux and on Windows. `.github/workflows/test-windows-build.yml` runs it on every successful Windows build. With
 `--logs`, everything Blended wrote for a row with a problem is kept in that folder.
 """
 

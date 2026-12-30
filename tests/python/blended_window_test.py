@@ -14,7 +14,7 @@ this file, and with Pillow for Python on both:
   python3 tests/python/blended_window_test.py <blended> [--cases open,undo] [--out <folder>] [--legacy <file.blend>]
 
 On Windows it takes over the mouse and the keyboard until it's done. `.github/workflows/test-windows-build.yml` runs it
-on every Windows build. GitHub's machines have no graphics card, so Mesa draws there, with the processor.
+on every successful Windows build. GitHub's machines have no graphics card, so Mesa draws there, with the processor.
 
 The legacy file it opens is release/datafiles/startup.blend. Without `git lfs pull` that's only a pointer, and the
 test says so and stops; `--legacy` gives it a real one from somewhere else. It must not be from a newer Blender than
