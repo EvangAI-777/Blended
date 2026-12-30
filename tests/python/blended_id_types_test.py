@@ -235,6 +235,37 @@ def step_remap(kind, data):
     check(get(kind) == copy, "and still do when the first one is gone")
 
 
+def step_pointers(kind, data):
+    """What the data points to is replaced, then removed: the pointer has to follow, then be empty."""
+    pointers = {
+        'curve': ('bevel_object', 'taper_object'), 'surface': ('bevel_object', 'taper_object'),
+        'text': ('bevel_object', 'follow_curve'), 'particles': ('instance_object', 'instance_collection'),
+    }.get(kind, ())
+    for name in pointers:
+        if name == 'instance_collection':
+            first, second = bpy.data.collections.new("first"), bpy.data.collections.new("second")
+        else:
+            bpy.ops.curve.primitive_bezier_circle_add()
+            first = bpy.context.object
+            bpy.ops.curve.primitive_bezier_circle_add()
+            second = bpy.context.object
+        setattr(data, name, first)
+        check(getattr(data, name) == first, name + " is set")
+        first.user_remap(second)
+        update()
+        check(getattr(data, name) == second, name + " follows a remap")
+        bpy.data.batch_remove([first, second])
+        update()
+        check(getattr(data, name) is None, name + " is empty when the target is gone")
+    if hasattr(data, "materials"):
+        material = bpy.data.materials.new("target")
+        data.materials.append(material)
+        check(data.materials[-1] == material, "material is set")
+        bpy.data.batch_remove([material])
+        update()
+        check(data.materials[-1] is None, "material is empty when it's gone")
+
+
 def step_remove(kind, data):
     uid = data.session_uid
     bpy.data.batch_remove([data])

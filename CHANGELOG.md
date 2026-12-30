@@ -283,7 +283,7 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **The checks on the release build (PR #262):** done on 2026-12-30 on Linux, with `blended_release.cmake`:
 - the smoke test: 90 checks, exit code 0, nothing left in memory
-- the ID types: 190 of 190
+- the ID types: 190 of 190. Then a 20th step joined, `pointers`, for what the data points to: Claude had told Codex that the table covers it, looked, and it didn't. It passes for all ten types, so 200 of 200, and fails when the remap fix is taken out
 - the window test: all 11 cases, and its 102 pictures looked at by eye. In the first run five cases couldn't open `startup.blend` and one quit with an error: in that checkout the file was only a Git LFS pointer. `blended_window_test.py` notices that now, says it in one line, and takes a real file with `--legacy`
 - the same work in Blender 5.2.0 and Blended: 102 of 109 the same. The seven others are known: curve, font, lattice, light probe and surface objects come back from a file as Empties, and metaballs and speakers were removed on purpose
 - the import test: 7 of 24 pass, and the other 17 are known gaps in `docs/runtime-audit.md`, the Lattice crash included. They get a PR of their own after this one
