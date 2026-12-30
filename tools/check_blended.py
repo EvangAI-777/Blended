@@ -200,7 +200,7 @@ def check_listbase_foreach():
 
 
 # The same in all three repositories. When the standard changes, change it in all three, and this too.
-CODEX_STANDARD_FINGERPRINT = "1b6eb545c3f54374"
+CODEX_STANDARD_FINGERPRINT = "974940099ad80b9f"
 
 
 def check_codex_standard():

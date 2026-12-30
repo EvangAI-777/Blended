@@ -26,7 +26,7 @@ Run what applies. State in the PR what could not be checked in this container.
 - **2.3 Python:** `python3 -m py_compile <file>`, then delete the `__pycache__` it creates.
 - **2.4 Workflows:** `actionlint` on `.github/workflows/*.yml` (`pip install actionlint-py` in a venv); `.claude/rules/workflows.md` (SHA
   pins, no `${{ }}` in `run:`, least privilege).
-- **2.5 YAML:** `python3 -c "import yaml; yaml.safe_load(open(path))"`.
+- **2.5 YAML:** `python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" <file>`.
 - **2.6 The code questions.** Answer each that applies, yes or no:
   - Did I over-delete? A file with ID-system glue and runtime logic loses only the glue (Scar 1).
   - Does every deregistered ID type still avoid the generic ID APIs, and does `which_libbase`
