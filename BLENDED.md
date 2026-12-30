@@ -535,6 +535,25 @@ Phase 2 visual identity may warm these slightly, but the three-level hierarchy i
 
 **What each source contributes.** Adobe: dark surface hierarchy, card vocabulary, typographic restraint. Blender: New File / Recent Files as the two primary startup concerns. Blended: the §11 pipeline scroll as the organizing metaphor — neither source has this.
 
+### What the launcher still gets [IN PROGRESS]
+
+Charles, on 2026-12-30, about the design art (`docs/design/`): *"you can add whatever you feel is needed that isn't in the art into the actual blended app"*, and *"this way the art matches what the app has"*. So what the art has and the app doesn't comes into the app, and so does what this section asks for and neither has. This table lays this section, the art and the launcher in the code next to each other. It comes in its own PRs, after #262. A row gets ticked once it was tried in the open window.
+
+| | What | In this section | In the art | In the app on 2026-12-30 |
+|---|------|------|------|------|
+| [ ] | **Doors that open their own mode** | yes ("the mode controls what's visible") | the names only | all 28 doors open the right editor, and none sets a mode: 13 of them open the same 3D view, so Sculpt, Rig and Board look alike |
+| [ ] | **Switching modes inside a section**, without going back to the launcher | yes | no | no |
+| [ ] | **Recent Projects as picture cards**, with a `.blended` badge and "No recent projects." | yes | yes, without the badge and the empty state | an "Open Recent" menu |
+| [ ] | **Project settings** (framerate, renderer, output) in the header | yes, always | yes, a gear | no |
+| [ ] | **Blended's own logo at the top left** | §16 | a placeholder square | the top bar menu still has Blender's icon |
+| [ ] | **Version and publisher** on the launcher | yes | no | the version only, in the status bar |
+| [ ] | **Keyboard**: moving between the doors, with an orange outline on the one you're on | yes | no | mouse and wheel only |
+| [ ] | **Orange while a door is pressed** | yes | yes | no |
+
+Already in the app and not in the art: the orange dot on sections that have content, the Color and Cleanup doors in Compositing, the orange border under the mouse, and Ctrl+Alt+Home back to the launcher.
+
+Not in this table, because it isn't decided: the open model above ("Under discussion") and sidebar or dropdown for the chrome (below).
+
 ### Still open
 
 - **File management chrome packaging — sidebar vs. top dropdown.** The content (wordmark, New Project, Open, Recent Files, project settings, attribution) is settled. The packaging — fixed left sidebar ~220px wide vs. compact header bar above the scroll with a Recent Files dropdown — is an implementation decision. Both are valid. Decide at build time based on what looks and feels right in the actual C++ draw callback. The scroll layout does not change either way.
