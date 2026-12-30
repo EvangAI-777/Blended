@@ -50,7 +50,11 @@ The Known Runtime Artifacts table in this file (Categories A, B, C) is the start
 - Changing their data in Object Mode is not undone: undo keeps the data as it is (a text's Extrude stays at the new value). Undo of adding, moving and deleting the object works.
 - Their properties can't be keyframed ("property not animatable").
 
-**Known gap: the "New" button of texture fields does nothing** (found in the source, 2026-12-29): `texture.new` went with ID_TE in 0.4.0, but the Displace, Warp, Wave and Volume Displace modifiers, brush textures, force fields and particle settings still show a texture field with that button. Taking the fields out or bringing the button back isn't decided.
+**Known gap: textures are gone, and parts of their interface are left** (tried in the window on Linux, 2026-12-30). ID_TE went in 0.4.0, and with it `texture.new` and every way to make a texture.
+- The texture field with its "New" button isn't drawn any more in the Displace, Warp and Wave modifiers. What's left: Displace's "Coordinates", always greyed out, a "Texture" part in Warp without a texture field, and the Texture tab in Properties, which shows a modifier's name and nothing else. The source still names `texture.new` in 12 script and 8 C++ places. The other places (Volume Displace, force fields, brushes, particles, node sockets) were not opened.
+- A `.blend` whose Displace modifier uses a texture opens without it and without a message. In a file made with Blender 5.2.0, a grid with bumps from -0.31 to 0.28 became flat, at 0.5.
+
+Taking the rest out, bringing textures back, or a message when a file loses one: not decided.
 
 **Known gap: paint modes have no brush** (seen on Linux during PR #262 with a script, not changed there): with the real `essentials_brushes-gp_draw.blend` in place, Blended lists its materials, scene and texts but no brush, `brush.asset_activate` finds no asset in it, and Grease Pencil draw mode starts without a brush. `bpy.data.brushes` doesn't exist either. So the undo and removal fix for what brushes point to (PR #262) is checked by reading, not by running. The other paint and sculpt modes were not tried.
 

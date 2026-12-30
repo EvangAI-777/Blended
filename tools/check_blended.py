@@ -51,7 +51,7 @@ REMOVED_DATA_LISTS = (
     "metaballs", "paint_curves", "palettes", "particles", "speakers", "textures", "workspaces",
 )
 
-# Operators that are gone with those types. `texture.new` is gone too, but the "New" buttons of the texture
+# Operators that are gone with those types. `texture.new` is gone too, but the texture
 # fields still name it: docs/runtime-audit.md, known gaps.
 REMOVED_OPERATORS = (
     r"mball\.(?!blend\b)\w+", r"paintcurve\.\w+", r"cachefile\.\w+", r"nla\.soundclip_add", r"object\.metaball_add",

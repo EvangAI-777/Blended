@@ -49,10 +49,6 @@ def context_tex_datablock(context):
     if idblock:
         return idblock
 
-    idblock = context.line_style
-    if idblock:
-        return idblock
-
     if context.particle_system:
         idblock = context.particle_system.settings
 
