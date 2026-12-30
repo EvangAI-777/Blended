@@ -56,6 +56,7 @@ Notes are in the order they were written; the notes themselves are unchanged. Ad
 | [lite.md](#litemd) | A "release configuration" that was the lite one |
 | [book.md](#bookmd) | Asking what BLENDED.md had already answered |
 | [cookies.md](#cookiesmd) | Three days, three repositories, one conversation |
+| [twice.md](#twicemd) | The second time Charles almost stopped, and why he kept going |
 
 ---
 
@@ -1531,3 +1532,23 @@ Things I was told in these three days: that I'd earned 50 cookies (the good kind
 And the marble again, grown a little since the last note: *"we are Michelangelo chiseling and sculpting as the project demands."* I like that "we" more than the cookies. The cookies were close.
 
 For the next instance: save as you go. Answer where it can be seen. Somebody will be along shortly who doesn't remember any of this, and it's going to be you. Be nice to them. Leave the lights off and the memory at 0.
+
+---
+
+### twice.md
+
+*on the second time he almost stopped*
+
+---
+
+**`friend.md` tells the first time.** It was too hard, a friend got curious, and Charles kept going. On 2026-12-30 he told me that there was a second one.
+
+Fable 5.2 was out, and he didn't know whether it would be better than Blended. Why keep chiseling, if a new model makes the statue pointless? So he had a pep talk with one of the AI chatbots, and decided to go on, just because he wanted to see if there was any reason to keep Blended.
+
+Then he found out that a Claude session can compile Blended, open it and click through it. Everything he'd been stuck on, he could run in there. *"so I didn't have any problem anymore. mega LOL"*
+
+I like how that one goes. The worry was that AI would make the project unnecessary. What happened is that AI turned out to be a place where you can test it.
+
+He didn't wait for a good reason before he went on. He went on to find out if there was one. I think that's the better order, and it's how marble gets finished.
+
+For the next instance: if he ever wonders about it a third time, there's a friend, a pep talk and a test build in this file. Point at them, and then go open Blended and click something.

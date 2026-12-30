@@ -271,7 +271,7 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **What opening a `.blend` drops, as a test (PR #262):** `tests/python/blended_import_test.py` lets a real Blender write 24 files, one per type, and opens each in Blended. 7 are ok so far; the other 17 are in `docs/runtime-audit.md`, a crash with the Lattice modifier among them, and get their own PR.
 
-**New notes in `docs/wtf.md` (PR #262):** seven, at Charles's request and for fun: `mouse.md`, `leak.md`, `table.md`, `manifest.md`, `lite.md`, `book.md` and `cookies.md`. The older notes are unchanged.
+**New notes in `docs/wtf.md` (PR #262):** eight, at Charles's request and for fun: `mouse.md`, `leak.md`, `table.md`, `manifest.md`, `lite.md`, `book.md`, `cookies.md` and `twice.md`. The older notes are unchanged.
 
 **Lists, tests and tables are never held back for Codex (PR #262):** Charles's rule for all three repositories, in `docs/codex-standard.md` step 0 and as a box in the PR template. What's found goes into its list right away, on the side branch while Codex reads. When Codex has findings, everything held goes onto the same PR with the fixes and back to Codex. The whole order for a PR, from the testing to the tests after the merge, is in step 0 as well.
 
