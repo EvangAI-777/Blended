@@ -54,7 +54,14 @@ The Known Runtime Artifacts table in this file (Categories A, B, C) is the start
 - The texture field with its "New" button isn't drawn any more in the Displace, Warp and Wave modifiers. What's left: Displace's "Coordinates", always greyed out, a "Texture" part in Warp without a texture field, and the Texture tab in Properties, which shows a modifier's name and nothing else. The source still names `texture.new` in 12 script and 8 C++ places. The other places (Volume Displace, force fields, brushes, particles, node sockets) were not opened.
 - A `.blend` whose Displace modifier uses a texture opens without it and without a message. In a file made with Blender 5.2.0, a grid with bumps from -0.31 to 0.28 became flat, at 0.5.
 
-Taking the rest out, bringing textures back, or a message when a file loses one: not decided.
+Taking the rest out, bringing textures back, or a message when a file loses one: decided on 2026-12-30 by `BLENDED.md`, at Charles's word. §10 calls ID_TE a fossil, removed for good, so the leftovers go. And `.blend` import promises "no silent truncation", so lost textures go on the import list (next gap).
+
+**Known gap: opening a `.blend` drops more than it says, and a Lattice modifier crashes** (tried on Linux, 2026-12-30, with 22 files from Blender 5.2.0, one per type).
+- Dropped without a word: the data of curve, surface, text, lattice, metaball, speaker and light probe objects (they open as Empties), textures, particle settings, and also brushes, masks, palettes, line styles, annotations and cache files that nothing uses. The text "Blended Import Manifest" was in none of the 22 files.
+- A file with a Lattice modifier crashes while it opens.
+- Fine: armatures, cameras, lights, hair curves, Grease Pencil, point clouds and volumes.
+- Why: `readfile.cc` skips every type that isn't registered (`blo_bhead_is_id_valid_type`), so the manifest counts empty lists, and the conversions in `versioning_520.cc` (lattice into its modifier, mask into its node, and so on) have nothing to convert. Files from Blender 5.2.0 also have a higher file version (502.44) than Blended (502.31), so those conversions are passed over for them.
+- What decides it: `BLENDED.md` §5 and the 0.9.x roadmap entry, "no crashes, no leaks, no silent truncation". It gets its own PR after #262.
 
 **Known gap: paint modes have no brush** (seen on Linux during PR #262 with a script, not changed there): with the real `essentials_brushes-gp_draw.blend` in place, Blended lists its materials, scene and texts but no brush, `brush.asset_activate` finds no asset in it, and Grease Pencil draw mode starts without a brush. `bpy.data.brushes` doesn't exist either. So the undo and removal fix for what brushes point to (PR #262) is checked by reading, not by running. The other paint and sculpt modes were not tried.
 
