@@ -117,14 +117,18 @@ make check_mypy     # Python type checking
 Publisher: **CHJ 3 Productions LLC** (Indiana); upstream code keeps its Blender Foundation copyright under GPL-2.0-or-later. Code locations for the branding, `scripts/startup/blended_rig_compat.py` (pre-5.0 `action.fcurves`) and `scripts/startup/blended_update_check.py`: [`docs/fork-reference.md`](docs/fork-reference.md).
 
 ### CI / Build Config
-- `.github/workflows/build-windows.yml` — triggers only on `v*` tag pushes and manual `workflow_dispatch` (PRs and pushes to `main` get only the Checks workflow below; other branch pushes run nothing). Full release build → artifact → build-provenance attestation → headless smoke test of the packaged build (`tests/python/blended_smoke_test.py`: startup, Python startup scripts, window-manager RNA, File > Open of a legacy `.blend`, Save As `.blended` and reopen, the launcher keymap, Cycles, File > New, a small render, the first-run copy, and a second start that reloads saved preferences; a Python `Traceback` or `SyntaxError` in either log fails it). If a check doesn't need a window, it belongs here, not on Charles's hardware list. On tags, a separate `release` job (the only one with write access) publishes the zip and its `.sha256`. Read-only token by default; one build per ref at a time (a second dispatch queues). MSVC and Ninja come from the `windows-2022` image, set up by our own steps (PR #260).
-- `.github/workflows/checks.yml` — on every PR to `main`, pushes to `main` and dispatch, a few minutes on Linux: `tools/check_blended.py` (Python syntax of `scripts/`, the Cycles add-on and `tests/python`; `BKE_libblock_alloc`/`BKE_id_new` with a deregistered ID type; `bpy.types` references to removed RNA types; shortcuts, menus and scripts that name removed operators or use a `bpy.data` list that is gone; `LISTBASE_FOREACH` outside `listbase.cc`; the Codex Standard in this file) and a YAML parse of `.github/`. Run `python3 tools/check_blended.py` locally before pushing. When a new class of runtime bug can be caught from source, add a check there.
+- `.github/workflows/build-windows.yml` — triggers only on `v*` tag pushes and manual `workflow_dispatch` (PRs and pushes to `main` get only the Checks workflow below; other branch pushes run nothing). Full release build → artifact → build-provenance attestation → headless smoke test of the packaged build (`tests/python/blended_smoke_test.py`: startup, Python startup scripts, window-manager RNA, File > Open of a legacy `.blend`, Save As `.blended` and reopen, the launcher keymap, Cycles, File > New, a small render, the first-run copy, and a second start that reloads saved preferences; a Python `Traceback` or `SyntaxError` in either log fails it). If a check doesn't need a window, it belongs here, not on Charles's hardware list. On tags, a quick `check-tag` job compares the tag with the version before the two-hour build starts, and a separate `release` job (the only one with write access) publishes the zip and its `.sha256`. A title and text that Charles wrote on the release stay. Read-only token by default; one build per ref at a time (a second dispatch queues). MSVC and Ninja come from the `windows-2022` image, set up by our own steps (PR #260).
+- `.github/workflows/checks.yml` — on every PR to `main`, pushes to `main` and dispatch, a few minutes on Linux: `tools/check_blended.py` (Python syntax of `scripts/`, the Cycles add-on and `tests/python`; `BKE_libblock_alloc`/`BKE_id_new` with a deregistered ID type; `bpy.types` references to removed RNA types; shortcuts, menus and scripts that name removed operators or use a `bpy.data` list that is gone; `LISTBASE_FOREACH` outside `listbase.cc`; the Codex Standard in this file; the version and every place that repeats it, by `tools/blended_version.py`) and a YAML parse of `.github/`. Run `python3 tools/check_blended.py` locally before pushing. When a new class of runtime bug can be caught from source, add a check there.
 - Every action in `.github/workflows/` is pinned to a full commit SHA with the version in a trailing comment. `.github/dependabot.yml` opens monthly update PRs once Dependabot is switched on for this fork (`.claude/rules/workflows.md`). Never put `${{ }}` expressions straight into a `run:` block; pass them through `env:` (script injection).
 - `build_files/cmake/config/blended_release.cmake` — inherits `blender_release.cmake`, disables `WITH_CYCLES_CUDA/HIP/ONEAPI_BINARIES` and `WITH_FREESTYLE`
 
 ### Version Management
 
 `source/blender/blenkernel/BKE_blender_version.h` (`BLENDED_VERSION_MAJOR/MINOR/PATCH`) is the single source of truth; the CI artifact name comes from it. Bump MINOR on the first commit of a new dev cycle, PATCH for fixes within one; from 1.0.0 on, standard semantic versioning. Every bump updates the four mandatory docs in the same commit. The full procedure and checklist: the `version-bump` skill.
+
+`python3 tools/blended_version.py <version>` sets a version in the header and in every place that repeats it; without a version it checks all of them, and `check_blended.py` does that on every PR. The docs carry `-dev` until a version is released.
+
+**A release** (Codex Standard 8.3): the version without `-dev` is merged first. Charles gets this link with the version filled in, and the text to paste, in chat: `https://github.com/EvangAI-777/Blended/releases/new?tag=v<version>&target=main&title=Blended%20<version>`. The workflow checks the tag, builds, runs the smoke test and adds the files. Then Claude checks that both are there. A tag such as `v1.0.0-rc1` is a pre-release and works while the docs still say `-dev`. When a release is due stands in BLENDED.md §17. There hasn't been one yet.
 
 ### Datablock Audit — Complete (BLENDED.md §10)
 
@@ -179,12 +183,13 @@ Chiseling is the method: subtraction cuts away what doesn't belong, then sculpti
 
 Every change follows these steps, in this order, every time, whatever the size: code, docs, CI, a one-line fix. Ask at each step: *would Codex catch this?* Then catch it first. A step that doesn't apply is skipped on purpose, never by forgetting. Refer to items by number ("Codex Standard 3.2"). It's an item on the todo list before every commit, never after.
 
-It began in Blended, as a file of its own. Charles made it the standard of all three repositories on 2026-12-30, in the file that every session reads first, because a rule in a separate file is a rule that gets missed. This part is the same, word for word, in Fun-Innovation, Blended and Possibility. When it changes in one, it changes in the other two as well, and a check in each repository notices when it doesn't. What's special to this repository comes right after it.
+It began in Blended, as a file of its own. Charles made it the standard of all three repositories on 2026-12-30, in the file that every session reads first, because a rule in a separate file is a rule that gets missed. This part is the same, word for word, in Fun-Innovation, Blended and Possibility. When it changes in one, it changes in the other two as well, and the check in each repository, which reads only its own copy, notices a change. What's special to this repository comes right after it.
 
 ### 0. Always
 
 Charles's, on 2026-12-29: what we found out about testing in one repository is true in all three.
 
+- **Each repository works on its own.** Charles's, on 2026-12-30. One session looks after Fun-Innovation, Blended and Possibility, but they aren't folders of one repository. No test, workflow, doc or release in one of them reads, needs or waits for another one, and every command, commit, push and pull request stays in one repository. What they share, such as this part, stands in each as a copy of its own. It's easily forgotten right after a compaction, so that's when to read it again.
 - **Old information hides in test files, too.** When the docs get looked through, go through the tests with them: headers, comments, counts, test tools, workflows and templates. In Blended that led to shortcuts for things that were gone, in Possibility to seven wrong counts.
 - **Docs with every change.** Every doc a change touches is updated in the same PR, the docs about tests, roadmaps, versions, counts and the credit lines included. Which docs that is in this repository is step 4. Older words stay next to the new ones.
 - **Lists, tests and tables are never held back for Codex.** When something is found, the list, test or table it belongs to is updated right then, and saved on GitHub on the side branch while Codex reads. It goes into the current PR or the next one, and before a PR is merged, the side branch is checked for what still has to come along. "We don't want Codex to start over" is a reason to use the side branch, never a reason to leave something out or let it get lost.
@@ -250,7 +255,7 @@ For every commit that touches docs, or any file with links, ordered lists, versi
 - **5.1 Read the whole `git diff`.** Every line, not a skim.
 - **5.2 Ordered lists:** every place that gives the same order agrees.
 - **5.3 "Always / never / first / last" statements:** search the diff for the subject; nothing in it contradicts them.
-- **5.4 Versions, counts, build numbers, PR numbers, commits and dates** match across every file that names them.
+- **5.4 Versions, counts, build numbers, PR numbers, commits and dates** match across every file that names them. Every repository has a command of its own, named below, that knows each place of every version, updates all of them, and fails when one is behind or a new place isn't in its list. A new place goes into that list in the same commit.
 - **5.5 Stale references:** search all the main docs for the version, count, build or wording being changed, not only the headlines. Tables, plans and small headings hide them.
 - **5.6 Verify by artifact:** to confirm that something is recorded, search for its commit, PR number or build number, not the topic.
 - **5.7 Fix every inconsistency before committing.** Not in a follow-up.
@@ -271,7 +276,8 @@ For every commit that touches docs, or any file with links, ordered lists, versi
 
 - **8.1 Merge.** When it's ready: the check audit, then the merge with the full commit ID. Charles's yes to that covers every clean PR; when Charles says to hold off, hold off. Then stop watching the PR and restart the branch from `origin/main`.
 - **8.2 After the merge:** the tests on `main`, the deploys, the live page, and a build or release if one is due. What Charles should try goes to Charles in chat, and into the PR.
-- **8.3 Session end:** anything the next session needs is written into the doc it belongs to, and everything is pushed.
+- **8.3 A release** goes the same way in each repository. The version is merged first. Then Charles gets a link with the tag and title filled in and the text to paste, in chat, and publishes it. The workflow checks the tag against the version, builds, tries the result out, and adds the files; the title and text on the release stay. Claude checks that the files are there and work. When one is due is Charles's decision, and stands in the part below.
+- **8.4 Session end:** anything the next session needs is written into the doc it belongs to, and everything is pushed.
 
 <!-- codex-standard:end -->
 
@@ -285,7 +291,9 @@ Every change here is a cut in the chiseling (BLENDED.md §4). The stories behind
 | 2, 3 | `.claude/rules/code.md`: the local checks, the code questions, where each new test goes | With code, scripts, tests and workflows |
 | 4, 5 | `.claude/rules/docs.md`: the update matrix, the four mandatory docs, where things go | With the docs |
 | 7, 8.1 | The `steward` skill: Codex's review, the Test Plan in four parts, the merge | Before acting on a PR |
+| 5.4 | `tools/blended_version.py`: the version and every place that repeats it, checked by `check_blended.py` | With every version |
 | 8.2 | The `runtime-audit` skill: the build and its test list | For a build |
+| 8.3 | "Version Management" above: the link for Charles, the tag check, the files | For a release |
 
 ---
 

@@ -181,7 +181,7 @@ A green compile is not proof that Blended runs. Most builds from 101 to 108 comp
 
 ### Source checks before the build
 
-Bugs that can be seen in the source are caught on the pull request, not after a 2-hour build. `tools/check_blended.py` runs on every PR (`.github/workflows/checks.yml`). It checks Python syntax in the shipped scripts, flags allocation of deregistered ID types (Scar 10), flags `bpy.types` references to removed RNA types, and flags `LISTBASE_FOREACH` outside `listbase.cc`. It also checks that the Codex Standard in `CLAUDE.md` is complete and the same as in Charles's other two repositories. Each other check comes from a bug that once shipped in a Windows build. When a new class of bug can be caught from source, a check is added. Builds also carry checksums and a signed build-provenance attestation, so anyone can verify a binary came from this repository: proof that persuades has to be checkable. The build uses the compiler and Ninja that come with GitHub's Windows image, and every action it uses is pinned to a commit (PR #260).
+Bugs that can be seen in the source are caught on the pull request, not after a 2-hour build. `tools/check_blended.py` runs on every PR (`.github/workflows/checks.yml`). It checks Python syntax in the shipped scripts, flags allocation of deregistered ID types (Scar 10), flags `bpy.types` references to removed RNA types, and flags `LISTBASE_FOREACH` outside `listbase.cc`. It also checks that the Codex Standard in `CLAUDE.md` is complete and the same as in Charles's other two repositories. It reads only this repository's own copy for that. Since 2026-12-30 it checks the version, too: `tools/blended_version.py` knows every place that repeats it, and a tag is compared with it before the build starts. Each other check comes from a bug that once shipped in a Windows build. When a new class of bug can be caught from source, a check is added. Builds also carry checksums and a signed build-provenance attestation, so anyone can verify a binary came from this repository: proof that persuades has to be checkable. The build uses the compiler and Ninja that come with GitHub's Windows image, and every action it uses is pinned to a commit (PR #260).
 
 ### Dogfooding
 
@@ -485,7 +485,7 @@ Cross-cutting animation engine settings (framerate, renderer, output, color mana
 - **[Open…]** — secondary. File browser for existing `.blended` files.
 - **Recent files** — Adobe-style thumbnail cards. Each: ~160×120px thumbnail, 11px filename below, `.blended` badge. Empty state: "No recent projects." Card gap: 8px.
 - **Project settings** — access to cross-cutting project config (framerate, renderer, output — §11 Project-level settings).
-- **Version + publisher** — 11px secondary text: `Blended 0.7.0 · CHJ 3 Productions LLC`.
+- **Version + publisher** — 11px secondary text: `Blended 1.0.0 · CHJ 3 Productions LLC`.
 
 *Sidebar option:* fixed left panel, ~220px wide. Chrome stacks top-to-bottom. Pipeline scroll fills remaining width to the right. Higher visual weight, more always-visible.
 
@@ -1589,7 +1589,7 @@ The first time in the project where Charles runs the actual Blended build hands-
 
 **Since 2026-12-29 (PR #262):** Claude can run Blended too. It compiled it on Linux, opened it on a virtual screen and tried undo, text, lattices and New Main Window with real clicks and keys, which Claude had never done in this project before. Charles's run on Windows stays the last word, and what slips through every check gets played through live together. The steps are in `docs/runtime-audit.md` ("The update cycle now").
 
-**How this work is run:** Charles steers it from one Claude Code session called "Minecraft Studio validation engine". It began on 2026-12-27 in Fun-Innovation, Blended was added to it on 2026-12-28, and Possibility on 2026-12-29.
+**How this work is run:** Charles steers it from one Claude Code session called "Minecraft Studio validation engine". It began on 2026-12-27 in Fun-Innovation, Blended was added to it on 2026-12-28, and Possibility on 2026-12-29. The three repositories are steered from one place, and each works on its own: no test, workflow, doc or release here reads, needs or waits for another one (Codex Standard, step 0).
 
 **Starting state (2026-06-01):** Ground zero except Category D (BKE_palette_add crash, build 97, fixed PR #214 before the audit formally began). Categories A, B, C — all entries unverified at runtime.
 

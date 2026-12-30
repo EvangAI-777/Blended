@@ -21,7 +21,9 @@ hardware (docs/runtime-audit.md, Category D). None of them needs a build:
 - `LISTBASE_FOREACH` outside `listbase.cc`, where it is a file-local macro. It broke the
   build 104 compile (Scar 24).
 - The Codex Standard in `CLAUDE.md`: all steps are there, with the same words as in Fun-Innovation and
-  Possibility.
+  Possibility. It reads only this repository's own copy: every repository works on its own.
+- The version, and every place that repeats it (`tools/blended_version.py`). In December 2026 one line in
+  BLENDED.md still said 0.7.0.
 
 Usage: python3 tools/check_blended.py   (from the repository root; exit code 1 on any failure)
 """
@@ -31,6 +33,8 @@ import hashlib
 import os
 import re
 import sys
+
+import blended_version
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 
@@ -200,7 +204,7 @@ def check_listbase_foreach():
 
 
 # The same in all three repositories. When the standard changes, change it in all three, and this too.
-CODEX_STANDARD_FINGERPRINT = "974940099ad80b9f"
+CODEX_STANDARD_FINGERPRINT = "a7863b869c0852dd"
 
 
 def check_codex_standard():
@@ -239,6 +243,7 @@ CHECKS = (
     ("Removed bpy.data lists", check_removed_data_lists),
     ("LISTBASE_FOREACH outside listbase.cc", check_listbase_foreach),
     ("Codex Standard in CLAUDE.md", check_codex_standard),
+    ("Versions", blended_version.check),
 )
 
 
