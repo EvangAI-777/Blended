@@ -158,7 +158,9 @@ static void node_blend_read(bNodeTree & /*ntree*/, bNode &node, BlendDataReader 
       BKE_mask_read_layers(&reader, data->mask);
     }
     else {
-      /* Saved before PR #265, when the mask itself was left out. */
+      /* Saved before PR #265, when the mask itself was left out. There are no layers to read here:
+       * the list that leads to them was part of the mask. Nothing is lost by that, because those
+       * versions had no way to draw a mask, and dropped a drawn one when they opened a `.blend`. */
       data->mask = BKE_mask_new_nodetree(data->name[0] ? data->name : "Mask");
     }
     /* Restore metadata from struct into mask. Use a sentinel: if efra==0 the struct fields
