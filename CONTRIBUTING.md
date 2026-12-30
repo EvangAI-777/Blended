@@ -28,7 +28,7 @@ For security problems, see [`SECURITY.md`](SECURITY.md).
 - Branch from `main` and open the pull request against `main`. Fill in the template.
 - Check every claim in the description against its source before posting it: what changed
   against the diff, what ran against its output, build and finding status against the CHANGELOG
-  and `docs/runtime-audit.md`. Say what isn't verified (`docs/codex-standard.md` 1.4).
+  and `docs/runtime-audit.md`. Say what isn't verified (Codex Standard 1.4, in `CLAUDE.md`).
 - The Test Plan covers every kind of testing the change needs: automated checks, build testing
   (the hardware tests for the next Windows build, written before merge), developer testing, and
   user testing where it applies. The full test list for each build is posted on the merged pull
@@ -37,7 +37,7 @@ For security problems, see [`SECURITY.md`](SECURITY.md).
 - Blended is chiseled from upstream Blender, and every change is a cut ([`BLENDED.md`](BLENDED.md) §4,
   "Chiseling"). Subtraction is the method: when removing something, remove it completely and follow the compile
   errors ([`BLENDED.md`](BLENDED.md) §4 and its "Appendix — Development Philosophy").
-- Follow the update process in [`docs/codex-standard.md`](docs/codex-standard.md): checks, tests,
+- Follow the [Codex Standard](CLAUDE.md#the-codex-standard) in `CLAUDE.md`: checks, tests,
   the docs each kind of change updates, consistency, commit and pull request.
 - Run the fast checks before pushing. They also run on every pull request:
 

@@ -244,7 +244,7 @@ It is embarrassing that Codex was described to the developer as a "structural ne
 
 **This is not a reminder. It is a required step before every `git commit`. Do it even when you think it's unnecessary. Especially when you think it's unnecessary.** A commit shipped without this check is not done; it is half-done with a follow-up pending.
 
-**The checklist itself is now [`docs/codex-standard.md`](codex-standard.md)** (consolidated in PR #256): one indexed update process, followed every time — 1 Start, 2 Code, 3 Tests, 4 Docs (the update matrix), 5 Consistency (the former Part 1, Scar 7), 6 Commit and push, 7 Pull request, 8 Merge, build and session end. The former Part 2 questions (Scars 1, 2, 3, 5, 6, 14, 20, 22, 24, 25, 26 and include hygiene) are its items 1.3–1.4, 2.6, 3.4 and 6.1. The scar sections keep the stories.
+**The checklist itself is in [`CLAUDE.md`](../CLAUDE.md#the-codex-standard) since 2026-12-30, the same in all three of Charles's repositories.** Before that it was a file of its own, `docs/codex-standard.md` (consolidated in PR #256): one indexed update process, followed every time — 1 Start, 2 Code, 3 Tests, 4 Docs (the update matrix), 5 Consistency (the former Part 1, Scar 7), 6 Commit and push, 7 Pull request, 8 Merge, build and session end. The former Part 2 questions (Scars 1, 2, 3, 5, 6, 14, 20, 22, 24, 25, 26 and include hygiene) are its items 1.3–1.4, 2.6, 3.4 and 6.1. The scar sections keep the stories.
 
 ---
 
@@ -445,7 +445,7 @@ For each hit, identify which `if(WIN32)` / `elseif(APPLE)` / `elseif(UNIX)` bloc
 
 **Why it happens:** Scar 3 says never to hold uncommitted work, and Claude knew it. An instruction to stop felt stronger than the rule about saving, so the two looked like a conflict. They aren't one. Saving is how a pause starts.
 
-**The rule:** it's in [`codex-standard.md`](codex-standard.md), step 0, "Pausing or running low: save first". And when a mistake costs Charles something, the record says plainly what happened, without jokes, and says what he did to put it right.
+**The rule:** it's in the Codex Standard in [`CLAUDE.md`](../CLAUDE.md#the-codex-standard), step 0, "Pausing or running low: save first". And when a mistake costs Charles something, the record says plainly what happened, without jokes, and says what he did to put it right.
 
 ## Working with Claude Code Efficiently
 

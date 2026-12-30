@@ -20,11 +20,14 @@ hardware (docs/runtime-audit.md, Category D). None of them needs a build:
   spline rigs stopped at `bpy.data.curves` until December 2026.
 - `LISTBASE_FOREACH` outside `listbase.cc`, where it is a file-local macro. It broke the
   build 104 compile (Scar 24).
+- The Codex Standard in `CLAUDE.md`: all steps are there, with the same words as in Fun-Innovation and
+  Possibility.
 
 Usage: python3 tools/check_blended.py   (from the repository root; exit code 1 on any failure)
 """
 
 import ast
+import hashlib
 import os
 import re
 import sys
@@ -196,6 +199,27 @@ def check_listbase_foreach():
     return errors
 
 
+# The same in all three repositories. When the standard changes, change it in all three, and this too.
+CODEX_STANDARD_FINGERPRINT = "7253c1ff5494de04"
+
+
+def check_codex_standard():
+    text = read(os.path.join(ROOT, "CLAUDE.md"))
+    start, end = "<!-- codex-standard:start", "<!-- codex-standard:end -->"
+    if text.count(start) != 1 or text.count(end) != 1:
+        return ["CLAUDE.md: the start or the end of the Codex Standard is missing"]
+    standard = text[text.index(start):text.index(end)]
+    errors = ["CLAUDE.md: step {} of the Codex Standard is missing".format(step)
+              for step in range(9) if "\n### {}. ".format(step) not in standard]
+    # The other two write Charlie where Blended writes Charles.
+    words = " ".join(standard.replace("Charles", "Charlie").split())
+    found = hashlib.sha256(words.encode("utf-8")).hexdigest()[:16]
+    if found != CODEX_STANDARD_FINGERPRINT:
+        errors.append("CLAUDE.md: the Codex Standard changed here. Change Fun-Innovation and Possibility, too, "
+                      "and put {} into the check of each".format(found))
+    return errors
+
+
 CHECKS = (
     ("Python syntax", check_python_syntax),
     ("Deregistered ID allocation", check_deregistered_allocation),
@@ -203,6 +227,7 @@ CHECKS = (
     ("Removed operators", check_removed_operators),
     ("Removed bpy.data lists", check_removed_data_lists),
     ("LISTBASE_FOREACH outside listbase.cc", check_listbase_foreach),
+    ("Codex Standard in CLAUDE.md", check_codex_standard),
 )
 
 

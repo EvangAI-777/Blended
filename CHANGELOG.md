@@ -291,6 +291,8 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Claude AI contributor (2026-12-30 — PR #262, release build, art and rules):** finished the Linux build with `blended_release.cmake`, laid Charles's design art next to the launcher and wrote down what's missing, and kept `docs/wtf.md` and the shared rules up to date. The rule about pausing is Charles's, from the report he made with Google's Gemini after Claude had left files unsaved.
 
+**The Codex Standard is the standard of all three repositories (PR #262):** at Charles's request it's no longer a file of its own. Steps 0 to 8 are in `CLAUDE.md`, in the same words in Fun-Innovation, Blended and Possibility, and a check in each notices when one of them changes alone (here it's in `tools/check_blended.py`). Blended's own details moved word for word to where they load by themselves: the code checks and test places to `.claude/rules/code.md`, the update matrix and the consistency check to `.claude/rules/docs.md`, and the PR and build steps to the `steward` and `runtime-audit` skills. `docs/codex-standard.md` is deleted. Where an older entry here names it, that's how it was then.
+
 **The launcher and the design art (planned on 2026-12-30, PRs after #262):** the design art in `docs/design/` was laid next to BLENDED.md §11 and the launcher in the code. BLENDED.md §11 has the table ("What the launcher still gets"), two decisions with their reasons (Open goes to the launcher, recent projects get a sidebar on the left), and the order of the work. No code has changed for it yet. The Phase 2 website is styled after the same art and grows together with the app, with demos that Claude draws in Blended (BLENDED.md §17).
 
 ---

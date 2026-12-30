@@ -86,8 +86,9 @@
 ## Verification Checklist
 
 ### Every PR
-- [ ] The project owner is named "Charles", not "the developer", wherever the person is meant; "developer testing" stays as a role (`docs/codex-standard.md` 1.4)
-- [ ] Every claim in this description is checked against its source: what changed against the diff; what ran against its output; build numbers, verified findings and dates against the CHANGELOG and `docs/runtime-audit.md`; quotes against the actual words. Anything not verified says so (`docs/codex-standard.md` 1.4)
+- [ ] The Codex Standard in `CLAUDE.md` was followed, steps 1 to 8, and a step was only skipped on purpose
+- [ ] The project owner is named "Charles", not "the developer", wherever the person is meant; "developer testing" stays as a role (Codex Standard 1.4)
+- [ ] Every claim in this description is checked against its source: what changed against the diff; what ran against its output; build numbers, verified findings and dates against the CHANGELOG and `docs/runtime-audit.md`; quotes against the actual words. Anything not verified says so (Codex Standard 1.4)
 
 ### Code PRs
 - [ ] `python3 tools/check_blended.py` passes (also runs on the PR)

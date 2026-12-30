@@ -149,7 +149,7 @@ The release structure follows from this. Phase 1, the runtime audit, is the priv
 
 This repo is about work ethic and quality, not personal judgments. A contribution is judged by what it does: does it fix the thing, does it hold on hardware, is the record accurate? It is never judged by who sent it or how it makes anyone feel. The reference point is a pull request Charles once sent to another open-source project. A maintainer closed it with the reply "are you proud of yourself". That is the armor this project refuses: guarding the project from contributors instead of weighing what they bring.
 
-Accuracy holds everywhere the project writes: chat, commits, pull requests, review replies and docs. Each claim is checked against its source before it's written, quotes are verbatim, nothing is rounded up or embellished, and what isn't verified says so (`docs/codex-standard.md` 1.4).
+Accuracy holds everywhere the project writes: chat, commits, pull requests, review replies and docs. Each claim is checked against its source before it's written, quotes are verbatim, nothing is rounded up or embellished, and what isn't verified says so (Codex Standard 1.4).
 
 In practice: a review finding is a claim about the code, checked against the code and then fixed or answered. A mistake gets corrected and written down, not defended and not punished. The scars in `docs/scars.md` and the notes in `docs/wtf.md` record failures openly, so nobody has to protect their pride to protect the project. The same standard holds for every reviewer, human, Claude or Codex, and for Charles's own work.
 
@@ -157,7 +157,7 @@ In practice: a review finding is a claim about the code, checked against the cod
 
 Blended is built by CHJ 3 Productions LLC with two AI partners, for the whole project: every version, every phase, and everything after the release tag. Claude (Anthropic) is the implementation partner: design docs, code, CI, build triage and documentation. Codex (OpenAI) reviews every pull request before it merges. Neither role is tied to a version range, and the docs should never describe one as if it were.
 
-**Two competitors, one project.** Claude and Codex come from rival labs, Anthropic and OpenAI, and on Blended they work on the same codebase: one writes it, the other reviews every line of it. The rivalry is why the review is worth having. Claude works to the standard that Codex shouldn't find what Claude missed (the Codex Standard, `docs/codex-standard.md`), and Codex keeps finding things anyway; both sides are on the record in the PRs, the CHANGELOG and `docs/scars.md`. Competitors and collaborators at once: that is the story Blended tells about how it was built. Telling it is the project's own account. It names the tools and doesn't claim endorsement by either company.
+**Two competitors, one project.** Claude and Codex come from rival labs, Anthropic and OpenAI, and on Blended they work on the same codebase: one writes it, the other reviews every line of it. The rivalry is why the review is worth having. Claude works to the standard that Codex shouldn't find what Claude missed (the Codex Standard, in `CLAUDE.md`), and Codex keeps finding things anyway; both sides are on the record in the PRs, the CHANGELOG and `docs/scars.md`. Competitors and collaborators at once: that is the story Blended tells about how it was built. Telling it is the project's own account. It names the tools and doesn't claim endorsement by either company.
 
 ### Collaboration, not control
 
@@ -165,7 +165,7 @@ Charles runs the project; Claude implements and Codex reviews. Caution belongs o
 
 ### The update process
 
-Every change, of any size, follows one indexed process: `docs/codex-standard.md` (the Codex Standard). Start, code checks, tests, docs (an update matrix that says which docs each kind of change touches), consistency, commit and push, pull request, then merge, build and session end. It replaced checklists that had drifted apart across several files, so the docs fell behind the work; with one process, updates happen in the commit that makes the change, every time.
+Every change, of any size, follows one indexed process: the Codex Standard, in `CLAUDE.md`. Since 2026-12-30 it's the standard of all three of Charles's repositories, in the same words in each. Start, code checks, tests, docs (an update matrix that says which docs each kind of change touches), consistency, commit and push, pull request, then merge, build and session end. It replaced checklists that had drifted apart across several files, so the docs fell behind the work; with one process, updates happen in the commit that makes the change, every time.
 
 ### Test plans
 
@@ -181,7 +181,7 @@ A green compile is not proof that Blended runs. Most builds from 101 to 108 comp
 
 ### Source checks before the build
 
-Bugs that can be seen in the source are caught on the pull request, not after a 2-hour build. `tools/check_blended.py` runs on every PR (`.github/workflows/checks.yml`). It checks Python syntax in the shipped scripts, flags allocation of deregistered ID types (Scar 10), flags `bpy.types` references to removed RNA types, and flags `LISTBASE_FOREACH` outside `listbase.cc`. Each check comes from a bug that once shipped in a Windows build. When a new class of bug can be caught from source, a check is added. Builds also carry checksums and a signed build-provenance attestation, so anyone can verify a binary came from this repository: proof that persuades has to be checkable. The build uses the compiler and Ninja that come with GitHub's Windows image, and every action it uses is pinned to a commit (PR #260).
+Bugs that can be seen in the source are caught on the pull request, not after a 2-hour build. `tools/check_blended.py` runs on every PR (`.github/workflows/checks.yml`). It checks Python syntax in the shipped scripts, flags allocation of deregistered ID types (Scar 10), flags `bpy.types` references to removed RNA types, and flags `LISTBASE_FOREACH` outside `listbase.cc`. It also checks that the Codex Standard in `CLAUDE.md` is complete and the same as in Charles's other two repositories. Each other check comes from a bug that once shipped in a Windows build. When a new class of bug can be caught from source, a check is added. Builds also carry checksums and a signed build-provenance attestation, so anyone can verify a binary came from this repository: proof that persuades has to be checkable. The build uses the compiler and Ninja that come with GitHub's Windows image, and every action it uses is pinned to a commit (PR #260).
 
 ### Dogfooding
 

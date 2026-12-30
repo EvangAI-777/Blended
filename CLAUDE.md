@@ -1,6 +1,8 @@
 # CLAUDE.md — Blended Project Context
 
 <!-- Maintainer note (stripped before Claude reads this file): keep CLAUDE.md under ~200 lines.
+     The Codex Standard comes on top of that: since 2026-12-30 it lives here, the same in all three
+     of Charles's repositories.
      Always-true rules only. File-specific rules go in .claude/rules/ (paths:), procedures in
      .claude/skills/, reference and history in docs/. Restructured in PR #253. -->
 
@@ -20,7 +22,7 @@ Blended is a fork of Blender 5.2 (GPL-2.0-or-later) being chiseled from the foun
 |------|--------------|
 | `BLENDED.md` | Always first. Design authority; its appendix holds the Development Philosophy |
 | `docs/runtime-audit.md` | Before calling anything a new bug: the audit protocol, open runtime checks, Categories A–D, build findings |
-| `docs/codex-standard.md` | Every change: the indexed update process (checks, the docs update matrix, consistency, commit, PR, build hand-off) |
+| "The Codex Standard", below | Every change: the indexed update process, the same in all three of Charles's repositories |
 | `docs/scars.md` | Before your first session, and when a rule below points to a scar: the full story behind each rule |
 | `docs/fork-reference.md` | Branding locations, rig compatibility, update checker, completed layers, datablock audit |
 | `CHANGELOG.md` | Release record, per-session detail, Claude AI contributor notes |
@@ -28,7 +30,7 @@ Blended is a fork of Blender 5.2 (GPL-2.0-or-later) being chiseled from the foun
 | `docs/design/` | An older version of the design art (launcher, pipeline, branding, landing page). Reference only; the repo wins where they differ (its README lists where) |
 | `docs/upstream-sync.md` | Merging upstream Blender: the process, conflict-prone files, the divergence register |
 | `AGENTS.md` | What Codex reads (review guidelines). Keep it consistent with this file |
-| `.claude/rules/` | Load automatically for matching files: `id-types.md` (C/C++), `docs.md` (the docs), `workflows.md` (CI) |
+| `.claude/rules/` | Load automatically for matching files: `code.md` (code, scripts and tests: steps 2 and 3 of the Codex Standard), `id-types.md` (C/C++), `docs.md` (the docs: steps 4 and 5), `workflows.md` (CI) |
 | `.claude/skills/` | `runtime-audit` (build hand-off and triage), `steward` (PR loop), `version-bump` |
 
 ---
@@ -116,7 +118,7 @@ Publisher: **CHJ 3 Productions LLC** (Indiana); upstream code keeps its Blender 
 
 ### CI / Build Config
 - `.github/workflows/build-windows.yml` — triggers only on `v*` tag pushes and manual `workflow_dispatch` (PRs and pushes to `main` get only the Checks workflow below; other branch pushes run nothing). Full release build → artifact → build-provenance attestation → headless smoke test of the packaged build (`tests/python/blended_smoke_test.py`: startup, Python startup scripts, window-manager RNA, File > Open of a legacy `.blend`, Save As `.blended` and reopen, the launcher keymap, Cycles, File > New, a small render, the first-run copy, and a second start that reloads saved preferences; a Python `Traceback` or `SyntaxError` in either log fails it). If a check doesn't need a window, it belongs here, not on Charles's hardware list. On tags, a separate `release` job (the only one with write access) publishes the zip and its `.sha256`. Read-only token by default; one build per ref at a time (a second dispatch queues). MSVC and Ninja come from the `windows-2022` image, set up by our own steps (PR #260).
-- `.github/workflows/checks.yml` — on every PR to `main`, pushes to `main` and dispatch, a few minutes on Linux: `tools/check_blended.py` (Python syntax of `scripts/`, the Cycles add-on and `tests/python`; `BKE_libblock_alloc`/`BKE_id_new` with a deregistered ID type; `bpy.types` references to removed RNA types; shortcuts, menus and scripts that name removed operators or use a `bpy.data` list that is gone; `LISTBASE_FOREACH` outside `listbase.cc`) and a YAML parse of `.github/`. Run `python3 tools/check_blended.py` locally before pushing. When a new class of runtime bug can be caught from source, add a check there.
+- `.github/workflows/checks.yml` — on every PR to `main`, pushes to `main` and dispatch, a few minutes on Linux: `tools/check_blended.py` (Python syntax of `scripts/`, the Cycles add-on and `tests/python`; `BKE_libblock_alloc`/`BKE_id_new` with a deregistered ID type; `bpy.types` references to removed RNA types; shortcuts, menus and scripts that name removed operators or use a `bpy.data` list that is gone; `LISTBASE_FOREACH` outside `listbase.cc`; the Codex Standard in this file) and a YAML parse of `.github/`. Run `python3 tools/check_blended.py` locally before pushing. When a new class of runtime bug can be caught from source, add a check there.
 - Every action in `.github/workflows/` is pinned to a full commit SHA with the version in a trailing comment. `.github/dependabot.yml` opens monthly update PRs once Dependabot is switched on for this fork (`.claude/rules/workflows.md`). Never put `${{ }}` expressions straight into a `run:` block; pass them through `env:` (script injection).
 - `build_files/cmake/config/blended_release.cmake` — inherits `blender_release.cmake`, disables `WITH_CYCLES_CUDA/HIP/ONEAPI_BINARIES` and `WITH_FREESTYLE`
 
@@ -141,7 +143,7 @@ Each comes from a real failure. The full story is in `docs/scars.md`; read it wh
 - **Check every type for every kind of issue, not piece by piece** (Charles, 2026-12-29). When one type has a problem, make the table first: every type of that kind × every kind of issue. Check every cell for real, fix all the gaps together, test them all, then push. For the deregistered ID types the table is in `.claude/rules/id-types.md`.
 - **Read a whole file before editing it** if it's longer than ~200 lines (Scar 21). Revert a botched edit instead of fixing forward.
 - **Instructions about how are as binding as instructions about what** (Scar 5). "Section by section" means one Edit call per section.
-- **Write from evidence, accurately, everywhere** (Scar 6): chat, commits, PRs, comments and docs. Check each claim against its source before writing it; quote verbatim; don't round up or embellish; say what isn't verified. Screenshots, logs and crash logs are the ground truth; don't soften a failure (`docs/codex-standard.md` 1.4).
+- **Write from evidence, accurately, everywhere** (Scar 6): chat, commits, PRs, comments and docs. Check each claim against its source before writing it; quote verbatim; don't round up or embellish; say what isn't verified. Screenshots, logs and crash logs are the ground truth; don't soften a failure (Codex Standard 1.4).
 - **Read the full diff before committing docs** (Scar 7); every list, version and date must agree across files (`.claude/rules/docs.md`).
 - **Don't produce a menu about something plainly wrong; fix it** (Scar 14). Verify that something exists by grepping the specific commit, PR or build number, not the topic.
 - **After a rename, grep the whole repo with no filters** (Scar 20): `grep -rn "old_name" . --exclude-dir=.git`.
@@ -151,13 +153,13 @@ Each comes from a real failure. The full story is in `docs/scars.md`; read it wh
 - **Run a new checklist rule against the whole codebase in the same session** (Scar 25).
 - **Identity work covers artifact names** (Scar 26): check `OUTPUT_NAME` per platform, not just UI strings.
 - **Collaboration, not control** (BLENDED.md §4): aim caution at the code, not Charles. Say a thing once, only when it's new to him; checks go into the docs or the smoke test, not onto Charles. In conversation, talk to Charles as "you". No verdict language, and don't turn a personal moment into a policy (`docs/wtf.md`, moment.md).
-- **Charles, not "the developer"** — the project owner is **Charles** (he/him). Wherever the person is meant (chat, commits, PR descriptions, review replies, comments and docs), write "Charles". "Developer" stays only where it names a role, as in the Test Plan's "developer testing". Historical records stay as written: existing `docs/wtf.md` notes, the scar stories in `docs/scars.md` and older CHANGELOG entries (`docs/codex-standard.md` 1.4).
+- **Charles, not "the developer"** — the project owner is **Charles** (he/him). Wherever the person is meant (chat, commits, PR descriptions, review replies, comments and docs), write "Charles". "Developer" stays only where it names a role, as in the Test Plan's "developer testing". Historical records stay as written: existing `docs/wtf.md` notes, the scar stories in `docs/scars.md` and older CHANGELOG entries (Codex Standard 1.4).
 - **A blocked site gets a card, never a workaround**: when the cloud network refuses a site, that step stops, Charles gets a request card, and once he allows it the step runs again from the start with the real site. No mirrors, copies or "it goes on without it", also right after a compaction.
 - **Verify includes for every new or rewritten `.cc`**: grep the `#include` list for each API you call (`MEM_guardedalloc.h` for `MEM_new`).
 
 ### Every change: the update process (the Codex Standard)
 
-Ask: would Codex catch this? Catch it first. Every change, of any size, follows [`docs/codex-standard.md`](docs/codex-standard.md) in order: **0** What is the same in all three repositories (tests, docs, memory, the template run before every merge) → **1** Start (branch, todo list, read first) → **2** Code (local checks, the code questions) → **3** Tests (where each check goes) → **4** Docs (the update matrix: which docs each kind of change touches) → **5** Consistency (read the diff; everything agrees) → **6** Commit and push → **7** Pull request (template, four-part Test Plan, Codex) → **8** Merge, build and session end. Skip a step only on purpose.
+Ask: would Codex catch this? Catch it first. Every change, of any size, follows [the Codex Standard](#the-codex-standard) below, in order. Skip a step only on purpose.
 
 ### Session discipline
 
@@ -170,9 +172,125 @@ Chiseling is the method: subtraction cuts away what doesn't belong, then sculpti
 
 ---
 
+## The Codex Standard
+
+<!-- codex-standard:start. The same words in Fun-Innovation, Blended and Possibility. Change one, change all three, and the fingerprint in the check of each. -->
+
+Every change follows these steps, in this order, every time, whatever the size: code, docs, CI, a one-line fix. Ask at each step: *would Codex catch this?* Then catch it first. A step that doesn't apply is skipped on purpose, never by forgetting. Refer to items by number ("Codex Standard 3.2"). It's an item on the todo list before every commit, never after.
+
+It began in Blended, as a file of its own. Charles made it the standard of all three repositories on 2026-12-30, in the file that every session reads first, because a rule in a separate file is a rule that gets missed. This part is the same, word for word, in Fun-Innovation, Blended and Possibility. When it changes in one, it changes in the other two as well, and a check in each repository notices when it doesn't. What's special to this repository comes right after it.
+
+### 0. Always
+
+Charles's, on 2026-12-29: what we found out about testing in one repository is true in all three.
+
+- **Old information hides in test files, too.** When the docs get looked through, go through the tests with them: headers, comments, counts, test tools, workflows and templates. In Blended that led to shortcuts for things that were gone, in Possibility to seven wrong counts.
+- **Docs with every change.** Every doc a change touches is updated in the same PR, the docs about tests, roadmaps, versions, counts and the credit lines included. Which docs that is in this repository is step 4. Older words stay next to the new ones.
+- **Lists, tests and tables are never held back for Codex.** When something is found, the list, test or table it belongs to is updated right then, and saved on GitHub on the side branch while Codex reads. It goes into the current PR or the next one, and before a PR is merged, the side branch is checked for what still has to come along. "We don't want Codex to start over" is a reason to use the side branch, never a reason to leave something out or let it get lost.
+- **The order for every PR.** Since 2026-12-30: (1) all the testing is done and through; (2) the PR is finalized: the held work goes on, and the title, the description and the boxes say what really ran; (3) Codex; with findings, back to 1 on the same PR; (4) when it's clean, the check audit and the merge; (5) all the tests after merging: CI on main, the deploys, the live page, a build if one is due; (6) while those run, the next PRs are made ready from the work held on the branches. Nothing stays behind on a branch.
+- **What's held goes back with the findings.** When Codex comes back with findings, the fixes and everything held for that repository go onto that same PR. It gets a new title and description, and goes back to Codex. When Codex comes back clean, the check audit is run, the PR is merged, and what's held becomes the next PR.
+- **Pausing or running low: save first.** Set by Charles on 2026-12-30. On the evening before, Charles told Claude to pause. Claude left 12 changed files uncommitted on the cloud machine and answered with a long report. The stop hook, one check-in left unread and two finished runs then woke it 11 more times. It answered every time, reading about 325,000 tokens again for each, and the session was cut off at 9:10 PM, about 30 minutes before its reset. The rule comes from the report Charles made about it with Google's Gemini.
+  - The moment Charles says pause, or a session is running low: commit and push everything in all three repos, finished or not. "Don't do anything" means no new work, and saving still comes first.
+  - Then read what's waiting in the notifications, so it doesn't come back, delete the check-ins that are still set, and set no new ones until Charles says go on.
+  - Then one short line: saved, and what's still running. No report.
+  - If something wakes Claude during the pause: no work, no status, one word at most.
+- **Memory with every step.** Claude's memory is updated when something is finished, merged or decided, not only at the end, and checked against the repo when it's read.
+- **The PR template says what we really do.** When a new kind of test or check joins the work, it gets a line in the template in the same PR.
+- **The template is run, not only filled in.** Right before every merge, on the newest commit: read the description from GitHub, really do or check each box, write the result next to it, tick it. None stays empty, and nothing gets merged before that.
+- **Skipped isn't passed.** Say what was skipped and why, and see whether what's missing can be installed.
+- **A new test has to fail on the old code.** If it passes there, it checks nothing.
+- **"Flaky" isn't a cause.** When a check fails now and then, find out why before running it again.
+- **Open the finished thing and use it.** "Successful" isn't proof. Claude opens it, clicks, types and looks at the pictures, also for what a list leaves to Charles.
+- **Every type for every kind of issue.** The whole table first, then all the fixes together, then all the tests, then the push.
+- **Review findings are checked in the code first.** What's real gets fixed, and the rest gets an answer with what was found.
+- **Blocked sites get a card, blocked deletes get looked at together.** No way around either, also right after a compaction.
+
+### 1. Start
+
+- **1.1 Branch.** `git fetch origin main`. If the session branch already merged, restart it from `origin/main` before writing anything: commits on a merged branch never reach `main`. If its PR is still open, keep committing to it.
+- **1.2 Todo list.** Three or more steps means a list, one item per step, marked done the moment it's done. This process is one of the items.
+- **1.3 Read before editing.** Read a whole file before editing it if it's longer than ~200 lines. Edit one logical section at a time. Revert a botched edit instead of fixing forward.
+- **1.4 Write accurately, everywhere.** This covers everything written: chat replies, commit messages, PR descriptions, review replies, comments and docs. Check each factual claim against its source before writing it: the commit, the diff, the log or screenshot, the record in the docs, Charles's actual words. Quote verbatim. Don't round up: if a build verified three of five findings, say three. Don't embellish: an emoji isn't a grin. Say plainly what isn't verified or wasn't run. Screenshots, logs and crash logs are the ground truth. When a mistake of Claude's cost Charles something, say what happened, without jokes. Historical records stay as written.
+
+### 2. Code
+
+Run what applies. State in the PR what could not be checked in this container.
+
+- **2.1 This repository's own checks.** Always, before the push. They're named below.
+- **2.2 Compiled code:** check each changed file, once without the change and once with it. Only new errors count.
+- **2.3 Python:** `python3 -m py_compile <file>`, then delete the `__pycache__` it creates.
+- **2.4 Workflows:** `actionlint` on `.github/workflows/*.yml` (`pip install actionlint-py` in a venv).
+- **2.5 YAML:** `python3 -c "import yaml; yaml.safe_load(open(path))"`.
+- **2.6 The code questions.** Answer each that applies, yes or no:
+  - Did I delete too much, or lose something the old version could do?
+  - Is there an include or import for everything I call?
+  - After a rename: does `grep -rn "old_name" . --exclude-dir=.git` return nothing?
+  - A format change: did I cover what writes it, what reads it, and what sorts files by it? When a search returns several hits in a file, did I read every one?
+  - A new name or look: did I check the names of the finished files, not only the words on the screen?
+  - Did I fix each wrong thing I found instead of labeling it?
+  - Is this a menu about something plainly wrong? Then fix it instead.
+
+### 3. Tests
+
+- **3.1 A kind of bug that shows in the source** gets an automatic check, tried against a planted mistake.
+- **3.2 What can run without a person** goes into the automatic tests, not onto Charles's list.
+- **3.3 What needs a window** is tried by Claude first, with mouse and keyboard, on the version without the change and with it, and the pictures are looked at by eye. Only what needs Charles's own computer, hands or ears goes on Charles's list.
+- **3.4 A new rule or check** is run against the whole repository in the same session.
+- **3.5 The tests that are easy to forget, and the home page** are listed in the PR template. Keep the lines that apply, with their results.
+
+### 4. Docs
+
+Every change updates every doc it touches, in the same PR. The table for this repository is below; most changes match more than one row. Something the next session needs goes into the doc it belongs to, not only into the chat.
+
+### 5. Consistency
+
+For every commit that touches docs, or any file with links, ordered lists, versions, counts or decisions.
+
+- **5.1 Read the whole `git diff`.** Every line, not a skim.
+- **5.2 Ordered lists:** every place that gives the same order agrees.
+- **5.3 "Always / never / first / last" statements:** search the diff for the subject; nothing in it contradicts them.
+- **5.4 Versions, counts, build numbers, PR numbers, commits and dates** match across every file that names them.
+- **5.5 Stale references:** search all the main docs for the version, count, build or wording being changed, not only the headlines. Tables, plans and small headings hide them.
+- **5.6 Verify by artifact:** to confirm that something is recorded, search for its commit, PR number or build number, not the topic.
+- **5.7 Fix every inconsistency before committing.** Not in a follow-up.
+
+### 6. Commit and push
+
+- **6.1 One logical unit per commit, pushed immediately.** Never hold unpushed commits. The one thing that waits: while Codex reads, new work goes to the side branch.
+- **6.2 The message** says what changed and why. Write `build 57`, never `build #57`: GitHub turns `#57` into a link to PR 57. End with the attribution lines. No model identifiers.
+- **6.3 Commit before anything risky**, so there's a clean base to return to.
+
+### 7. Pull request
+
+- **7.1 Template.** Fill in the PR template. When later commits change what the PR does, rewrite the title and the description to match the final diff. Every claim in it is checked against the diff and the record before it's posted (1.4).
+- **7.2 The tests in it** cover every kind this PR needs, each with its result. "None" or "not touched" with the reason for a part that doesn't apply.
+- **7.3 Codex.** Check each finding against the code. Fix the real ones in the same PR, answer the rest with the traced reason. Reply on each thread with the commit, then resolve it. A PR is ready when Codex's latest review of the newest commit is clean, all threads are resolved, CI is green, and GitHub says it can be merged.
+
+### 8. Merge, build and session end
+
+- **8.1 Merge.** When it's ready: the check audit, then the merge with the full commit ID. Charles's yes to that covers every clean PR; when Charles says to hold off, hold off. Then stop watching the PR and restart the branch from `origin/main`.
+- **8.2 After the merge:** the tests on `main`, the deploys, the live page, and a build or release if one is due. What Charles should try goes to Charles in chat, and into the PR.
+- **8.3 Session end:** anything the next session needs is written into the doc it belongs to, and everything is pushed.
+
+<!-- codex-standard:end -->
+
+### The Codex Standard in Blended
+
+Every change here is a cut in the chiseling (BLENDED.md §4). The stories behind the steps are in `docs/scars.md`: branch (the orphaned-commit trap), 1.3 (Scars 5, 21), 1.4 (Scars 6, 28), 2.6 (Scars 1, 14, 20, 22, 24, 26), 3.4 (Scar 25), 5 (Scar 7), 5.6 (Scar 14), 6.1 (Scar 3). What's special to Blended is where it's needed:
+
+| Step | Where | Loads |
+|------|-------|-------|
+| 1.4 | Two cases from PR #258: a note that said builds 110 and 111 each fixed a round of findings, when 111 verified only findings 1, 2 and 4; and a 😏 written up as "grinned". The record is the CHANGELOG and `docs/runtime-audit.md`. The person is "Charles" | Here |
+| 2, 3 | `.claude/rules/code.md`: the local checks, the code questions, where each new test goes | With code, scripts, tests and workflows |
+| 4, 5 | `.claude/rules/docs.md`: the update matrix, the four mandatory docs, where things go | With the docs |
+| 7, 8.1 | The `steward` skill: Codex's review, the Test Plan in four parts, the merge | Before acting on a PR |
+| 8.2 | The `runtime-audit` skill: the build and its test list | For a build |
+
+---
+
 ## Documentation
 
-**Which docs each change updates is the update matrix, step 4 of [`docs/codex-standard.md`](docs/codex-standard.md).** Every change gets a CHANGELOG entry; any change to behavior, workflow, process or structure updates all four mandatory docs in the same commit: `CLAUDE.md` (current-version line, roadmap row, or a rule line), `CHANGELOG.md` (the note and a Claude AI contributor note), `BLENDED.md` (status line, the section it belongs to), `.github/README.md` (status sentence, or the section it belongs to). Where content goes within each doc, and how to edit them, is in `.claude/rules/docs.md`. If you learn something the next session needs, write it into the right doc before the session ends, not just into the chat.
+**Which docs each change updates is the update matrix in `.claude/rules/docs.md` (Codex Standard, step 4).** Every change gets a CHANGELOG entry; any change to behavior, workflow, process or structure updates all four mandatory docs in the same commit: `CLAUDE.md` (current-version line, roadmap row, or a rule line), `CHANGELOG.md` (the note and a Claude AI contributor note), `BLENDED.md` (status line, the section it belongs to), `.github/README.md` (status sentence, or the section it belongs to). Where content goes within each doc, and how to edit them, is in `.claude/rules/docs.md`. If you learn something the next session needs, write it into the right doc before the session ends, not just into the chat.
 
 ---
 

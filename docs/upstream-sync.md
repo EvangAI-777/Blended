@@ -79,7 +79,7 @@ A new test has to fail on the old build.
 
 ### 6. Write it down, then the PR
 
-The register, the last upstream commit under Fork Point, the CHANGELOG with the upstream commit IDs and authors, and the other docs (`docs/codex-standard.md`, steps 4 to 8). Before the merge, the check audit in the PR template is run on the newest commit. Then the Windows build, and Charles's run on real graphics hardware.
+The register, the last upstream commit under Fork Point, the CHANGELOG with the upstream commit IDs and authors, and the other docs (the Codex Standard in `CLAUDE.md`, steps 4 to 8). Before the merge, the check audit in the PR template is run on the newest commit. Then the Windows build, and Charles's run on real graphics hardware.
 
 ## One-Time Setup
 

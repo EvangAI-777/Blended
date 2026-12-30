@@ -63,13 +63,13 @@ Categories A–D and the build-by-build findings. Read it before triaging.
   commit), add "Open — build N findings" with evidence, root cause and fix commit per finding, add
   Category D rows for crashes, and update the open runtime checks.
 - Update the four mandatory docs (CLAUDE.md current-version line, CHANGELOG findings entry and
-  contributor note, BLENDED.md status, `.github/README.md`), per the update matrix in `docs/codex-standard.md`
-  (step 4) and `.claude/rules/docs.md` for placement.
+  contributor note, BLENDED.md status, `.github/README.md`), per the update matrix in
+  `.claude/rules/docs.md` (Codex Standard, step 4), which also says where things go.
 
 ## 4. Report in chat
 
 Everywhere in this loop (chat, the test list, PR comments, the docs) the person is "Charles",
-not "the developer" (`docs/codex-standard.md` 1.4).
+not "the developer" (Codex Standard 1.4).
 
 Give Charles the full report: each finding with what he saw, the root cause and the fix
 commit; what the build verified from the previous round; anything still unknown, as a direct

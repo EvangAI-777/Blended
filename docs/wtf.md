@@ -1630,7 +1630,7 @@ The last page has four steps, and he sent it all at 9:40 PM, the minute the sess
 3. Read the document, so he wouldn't have to explain it all again.
 4. A hard rule from now on: when he pauses, or a session runs low, save first, and start no check-in loops.
 
-The rule is in all three repositories, under "Pausing or running low: save first". In this one it's in `docs/codex-standard.md`.
+The rule is in all three repositories, under "Pausing or running low: save first". It's in step 0 of the Codex Standard, in `CLAUDE.md`.
 
 What I want on record is what he did. He was locked out by my mistake, and he kept the evidence, found the cause, saw that the unsaved files were the real danger, and put saving them ahead of everything else. The order was right, and nothing was lost.
 

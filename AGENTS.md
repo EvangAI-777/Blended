@@ -73,11 +73,11 @@ Check these first. Each comes from a real failure, most of them bugs that shippe
    the CHANGELOG version headings; the project began in spring 2026.
 7. **Accuracy.** A claim in a doc, comment, commit message or PR description that the record
    contradicts (the diff, the CHANGELOG, `docs/runtime-audit.md`, a quoted source) is a finding,
-   even with no code change (`docs/codex-standard.md` 1.4).
+   even with no code change (Codex Standard 1.4, in `CLAUDE.md`).
 8. **Workflows** (`.github/workflows/`). Actions pinned to full commit SHAs; no `${{ }}`
    expressions inside `run:` scripts (pass them through `env:`); least-privilege `permissions`.
 
-Claude follows the update process in `docs/codex-standard.md` for every change; a PR that skips one of its steps (for example a doc the step 4 update matrix requires) is a finding.
+Claude follows the Codex Standard in `CLAUDE.md` for every change, with Blended's details in `.claude/rules/code.md` and `.claude/rules/docs.md`; a PR that skips one of its steps (for example a doc the step 4 update matrix requires) is a finding. Its shared part has the same words in Fun-Innovation, Blended and Possibility; changing it in only one is a finding, too.
 
 A finding should name the input or call path that reaches the failure. Plans written into
 `CLAUDE.md` or `docs/` at implementation detail are reviewed as if they were code.
