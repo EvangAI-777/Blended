@@ -62,6 +62,8 @@ The Known Runtime Artifacts table in this file (Categories A, B, C) is the start
 - **What doesn't come along, and is on the list:** curves, texts and surfaces (see the gap above), metaballs, speakers, textures, particle settings, line styles, palettes, brushes, annotations, cache files, fonts, the shape keys and animation of a lattice, the lattice of a Grease Pencil modifier, and masks in the sequencer.
 - Not tried: files from before Blender 4.5, and big projects.
 
+**Build 115: everything passed** (CI run 52729522142, `main` @ `fba06171`, 2026-12-30): compile, package, artifact, provenance attestation and the smoke test, with its 93 checks, exit code 0 and no unfreed memory at quit. It's the first Windows build with PR #265. The saved preference loaded on the second start, and the table of deregistered ID types is all ok, 210 of 210 cells. The import test with files from a real Blender has only run on Linux. The hardware run stays open until Charles has done it, and it can use this build instead of 114: everything in 114 is in it.
+
 **Fixed in PR #265: the rest of the texture interface.** Textures went in 0.4.0 (ID_TE), and some places still asked for one. Gone now: the Texture tab, the texture parts of Displace, Warp, Wave, the vertex weight modifiers, brushes, particles, line styles, force fields and Dynamic Paint, and the Texture Node Editor. `tools/check_blended.py` looks for `texture.new` now, in C++ too. Volume Displace can't be added any more, because it does nothing without a texture; a file that has one keeps it. A force field or a paint surface that came from a texture is off, and on the import list.
 
 What was found first, and how it was decided, stands as it was written:

@@ -333,6 +333,8 @@ Also corrected the docs' account of the developer's coursework, at their request
 - **Appending and linking** only change what comes from the file, and leave the open project alone (also from Codex)
 - **Tests:** `blended_import_test.py` went from 24 files to 198 rows, with files from Blender 5.2.0 and 4.5.18, and compares, saves and opens them again. The smoke test has 93 checks (90 before), and `check_blended.py` has a new check for modifiers that forget to write themselves
 
+**Build 115** (CI run 52729522142, `main` @ `fba06171`), the first Windows build with PR #265, passed every step: the smoke test with its 93 checks, the saved preference, and all 210 cells of the table of ID types.
+
 **Claude AI contributor (2026-12-30 — PR #265):** wrote the import and the test, took the texture interface out, and looked at the result in the open window on Linux. The build from before has 26 of the 198 rows right and crashes in 49. Not tried: Windows, files from before Blender 4.5, and big projects.
 
 **Codex AI contributor (2026-12-30 — PR #265):** three findings. The fluid flow settings and the append rule above were right. The third was about masks in older `.blended` files, and there can't be any: a Blended from before this PR dropped a drawn mask when it opened the file, and had no way to draw one.
