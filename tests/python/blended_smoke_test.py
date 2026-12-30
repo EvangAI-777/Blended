@@ -115,6 +115,29 @@ def check_lattice_modifier(output_dir):
     check(kinds == ['SUBSURF', 'LATTICE', 'BEVEL'], "undo keeps them, too (got {})".format(kinds))
 
 
+def check_fluid_flow_settings():
+    """They lost their place in the interface for a while, along with the textures (PR #265)."""
+    from types import SimpleNamespace
+
+    class Layout:
+        """Takes everything that a panel draws, and remembers the settings."""
+
+        def __init__(self):
+            self.drawn = set()
+
+        def prop(self, _data, name, **_options):
+            self.drawn.add(name)
+
+        def __getattr__(self, _name):
+            return lambda *_arguments, **_options: self
+
+    bpy.ops.object.effector_add(type='FLUID')
+    layout = Layout()
+    bpy.types.PHYSICS_PT_field_settings.draw(SimpleNamespace(layout=layout), bpy.context)
+    missing = {"strength", "flow", "source_object", "use_smoke_density"} - layout.drawn
+    check(not missing, "a fluid flow field has all its settings (missing {})".format(sorted(missing)))
+
+
 def check_curve_with_bevel_object():
     bpy.ops.curve.primitive_bezier_circle_add()
     bevel = bpy.context.object
@@ -254,6 +277,7 @@ def main():
     check_legacy_object("surface", bpy.ops.surface.primitive_nurbs_surface_surface_add, 'SURFACE')
     check_curve_with_bevel_object()
     check_lattice_modifier(output_dir)
+    check_fluid_flow_settings()
     check_svg_import(output_dir)
     check_rigify_spline()
 

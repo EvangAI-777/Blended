@@ -277,6 +277,12 @@ static const char *id_label(const ID &id)
   return id.name + 2;
 }
 
+/** When linking, the Main also has what's in use in the open project, and that stays as it is. */
+static bool is_just_read(const ID &id)
+{
+  return id.runtime && id.runtime->readfile_data;
+}
+
 /**
  * Where the object is in the world. Nothing is evaluated while a file is read, so this only knows
  * the object's own transform and its parents, and no constraints or drivers.
@@ -469,9 +475,14 @@ static void import_objects(LegacyImport &import)
 {
   /* Modifiers first: they look at the lattice objects, which are Empties after this. */
   for (Object &ob : import.bmain->objects) {
-    import_object_modifiers(import, ob);
+    if (is_just_read(ob.id)) {
+      import_object_modifiers(import, ob);
+    }
   }
   for (Object &ob : import.bmain->objects) {
+    if (!is_just_read(ob.id)) {
+      continue;
+    }
     import_texture_settings(import, ob);
     if (!import.has(ob.data)) {
       continue;
@@ -493,7 +504,7 @@ static void import_objects(LegacyImport &import)
 static void import_masks(LegacyImport &import)
 {
   FOREACH_NODETREE_BEGIN (import.bmain, ntree, id_owner) {
-    if (ntree->type != NTREE_COMPOSIT) {
+    if (ntree->type != NTREE_COMPOSIT || !is_just_read(*id_owner)) {
       continue;
     }
     bool changed = false;
@@ -577,8 +588,8 @@ static void import_masks(LegacyImport &import)
 static void import_shape_keys(LegacyImport &import)
 {
   for (Key &key : import.bmain->shapekeys) {
-    if (key.id.runtime->readfile_data == nullptr) {
-      continue; /* Of the open project. */
+    if (!is_just_read(key.id)) {
+      continue;
     }
     if (key.from == nullptr || import.has(key.from)) {
       import.keys.add(&key.id);
@@ -619,11 +630,9 @@ void blo_legacy_import_convert(Main *bmain,
   import.bmain = bmain;
   import.reports = reports;
 
-  /* When linking, the lists also have what's in use in the open project. Only what was just read
-   * has this data. */
   for (ListBaseT<ID> *list : blo_legacy_import_lists(*bmain)) {
     for (ID &id : list->items_mutable()) {
-      if (id.runtime && id.runtime->readfile_data) {
+      if (is_just_read(id)) {
         BLI_remlink(list, &id);
         import.legacy.add(&id);
       }

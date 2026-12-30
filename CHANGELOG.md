@@ -328,10 +328,13 @@ Also corrected the docs' account of the developer's coursework, at their request
 - **A lattice modifier is saved.** Since 0.7.0 it was gone after saving, and so was every modifier after it (Scar 29)
 - **A mask in the compositor is saved.** Since 0.7.0 it was empty after opening the project again, for the same kind of reason
 - **A scene from before Blender 4.5 with a mask node** isn't called corrupt any more, and the weights of a lattice with a vertex group are freed (that one is in Blender, too)
-- **The rest of the texture interface is gone:** the Texture tab, the texture parts of seven modifiers, brushes, particles, line styles, force fields and Dynamic Paint, and the Texture Node Editor
-- **Tests:** `blended_import_test.py` went from 24 files to 198 rows, with files from Blender 5.2.0 and 4.5.18, and compares, saves and opens them again. The smoke test has 92 checks (90 before), and `check_blended.py` has a new check for modifiers that forget to write themselves
+- **The rest of the texture interface is gone:** the Texture tab, the texture parts of seven modifiers, brushes, particles, line styles, force fields and Dynamic Paint, and the Texture Node Editor. The settings of a fluid flow field went with it by mistake, and Codex noticed; they are back, with a check in the smoke test. So are two settings for the nodes of a Freestyle line style, which this build doesn't show
+- **Appending and linking** only change what comes from the file, and leave the open project alone (also from Codex)
+- **Tests:** `blended_import_test.py` went from 24 files to 198 rows, with files from Blender 5.2.0 and 4.5.18, and compares, saves and opens them again. The smoke test has 93 checks (90 before), and `check_blended.py` has a new check for modifiers that forget to write themselves
 
 **Claude AI contributor (2026-12-30 — PR #265):** wrote the import and the test, took the texture interface out, and looked at the result in the open window on Linux. The build from before has 26 of the 198 rows right and crashes in 49. Not tried: Windows, files from before Blender 4.5, and big projects.
+
+**Codex AI contributor (2026-12-30 — PR #265):** three findings. The fluid flow settings and the append rule above were right. The third was about masks in older `.blended` files, and there can't be any: a Blended from before this PR dropped a drawn mask when it opened the file, and had no way to draw one.
 
 ---
 
