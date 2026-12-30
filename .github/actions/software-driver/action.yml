@@ -8,6 +8,7 @@ inputs:
     description: 'The folders of the programs, one per line'
     required: true
 
+# To take a newer Mesa: its version, twice, and the checksum that its release page shows for the file.
 runs:
   using: composite
   steps:
@@ -17,11 +18,9 @@ runs:
       FOLDERS: ${{ inputs.folders }}
     run: |
       set -e
-      gh release view --repo pal1000/mesa-dist-win --json tagName,assets --jq '.tagName, (.assets[] | "\(.name) \(.digest)")'
-      gh release download --repo pal1000/mesa-dist-win --pattern '*release-msvc.7z' --output mesa.7z
-      sha256sum mesa.7z
+      gh release download 26.3.3 --repo pal1000/mesa-dist-win --pattern mesa3d-26.3.3-release-msvc.7z --output mesa.7z
+      echo "13e1eac06eae95235d9fc539479e76249aae620073db2a9f3724c25a4d92f48c  mesa.7z" | sha256sum --check
       7z x -y -omesa mesa.7z > /dev/null
-      ls mesa/x64
       while read -r folder; do
         if [ -n "$folder" ]; then cp mesa/x64/opengl32.dll mesa/x64/libgallium_wgl.dll "$folder/"; fi
       done <<< "$FOLDERS"
