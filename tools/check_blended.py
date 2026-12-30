@@ -162,7 +162,8 @@ def check_removed_operators():
             # written by a real Blender, with Blender's operators
             if rel(path) in {
                     "tools/check_blended.py", "scripts/modules/_rna_manual_reference.py",
-                    "tests/python/blended_import_test.py"}:
+                    "tests/python/blended_import_test.py",
+                    "tests/python/blended_import_wip_write.py"}:
                 continue
             text = read(path)
             for match in pattern.finditer(text):
