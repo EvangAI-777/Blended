@@ -448,7 +448,7 @@ Audio
 - **Directly enterable.** A sculptor who just wants to sculpt clicks `Sculpt` under 3D Animation and is there. No pipeline-walk required.
 - **Project state reflected back.** The launcher shows *where the current project has content* — sections with data look different from empty ones. First-time new user sees all sections neutral/inviting.
 - **Pipeline is the default view, not mandatory.** Re-enterable from any workspace via a global hotkey or equivalent.
-- **Opening a project enters it.** File > Open never leaves the user on the launcher with the file loaded out of sight: launcher areas switch to the editor for the project's main content (the first Creative section with data; the 3D view for any other objects or non-compositor node groups; the sequencer for a timeline of strips; then the first Post section with data). Only a project with no content stays on the launcher. The startup and File > New are empty projects, so they show the launcher. (Decided after build 111, where staying on the launcher read as "Open does nothing.") **Under discussion (after build 112):** Charles is weighing a different model. Open loads the project and shows the launcher with that project's sections lit; the user picks the mode. New is the same launcher with nothing lit, and clicking a mode, from New or straight from startup, opens an empty project in that mode. The upstream top-bar File menu may move into the launcher, since the top bar and the launcher header together read as two headers. Not decided: open points are where Save, Undo and the rest go without the top bar, what "lit" must show (name, thumbnail), and whether a mode's empty project starts empty or with a starter object. The code keeps the rule above until this is settled.
+- **Opening a project enters it.** File > Open never leaves the user on the launcher with the file loaded out of sight: launcher areas switch to the editor for the project's main content (the first Creative section with data; the 3D view for any other objects or non-compositor node groups; the sequencer for a timeline of strips; then the first Post section with data). Only a project with no content stays on the launcher. The startup and File > New are empty projects, so they show the launcher. (Decided after build 111, where staying on the launcher read as "Open does nothing.") **Under discussion (after build 112):** Charles is weighing a different model. Open loads the project and shows the launcher with that project's sections lit; the user picks the mode. New is the same launcher with nothing lit, and clicking a mode, from New or straight from startup, opens an empty project in that mode. The upstream top-bar File menu may move into the launcher, since the top bar and the launcher header together read as two headers. Not decided: open points are where Save, Undo and the rest go without the top bar, what "lit" must show (name, thumbnail), and whether a mode's empty project starts empty or with a starter object. The code keeps the rule above until this is settled. **Decided on 2026-12-30:** this model, see "Two open questions, decided" below.
 - **Each mode button opens a filtered view of the same project.** The `.blended` file is one file; the mode controls what's visible. (This is why §10's UI-state datablock removals are load-bearing — once SCR/WM/WS are not project data, the launcher becomes the canonical workspace system.)
 - **Fast intra-section mode switching.** Once inside a heading, modes switch with a single click or hotkey — no launcher round-trip required. Move between `Sculpt` / `Model` / `Rig` inside 3D Animation as fluidly as you'd switch tools in any mode. Applies universally: any heading's modes are swap-able inline.
 
@@ -552,11 +552,32 @@ Charles, on 2026-12-30, about the design art (`docs/design/`): *"you can add wha
 
 Already in the app and not in the art: the orange dot on sections that have content, the Color and Cleanup doors in Compositing, the orange border under the mouse, and Ctrl+Alt+Home back to the launcher.
 
-Not in this table, because it isn't decided: the open model above ("Under discussion") and sidebar or dropdown for the chrome (below).
+Not in this table, because it isn't decided: the open model above ("Under discussion") and sidebar or dropdown for the chrome (below). Both were decided later that day:
+
+#### Two open questions, decided (2026-12-30)
+
+Charles asked Claude to settle these from this document. What it already says is the reason for each.
+
+**File > Open goes to the launcher, and the user picks the door.** This is the model Charles was weighing after build 112.
+
+- "Project state reflected back": the launcher is where a project shows what it has. Going straight to an editor skips that.
+- "Each mode button opens a filtered view of the same project": a project with a storyboard, a character and a soundtrack has three right doors. The program can only guess one.
+- Staying on the launcher read as "Open does nothing" in build 111, because nothing on it said that a project was open. So the launcher shows the open project's name and picture, next to its lit sections. **The rule above stays in the code until it does.**
+- New is the same launcher with nothing lit. A door opened from there starts empty, because "the startup and File > New are empty projects".
+- The top bar stays. Save, Undo and the rest live there, and nothing gets lost.
+
+**The file chrome is a sidebar on the left**, about 220px wide, with Recent Projects as picture cards.
+
+- The cards are required content (~160×120px, a name, a `.blended` badge), and they don't fit in a dropdown.
+- The art has them on the left, and the app gets what the art has.
+- Wordmark, New Project, Open, project settings, version and publisher move into it too, as the sidebar option above describes. That takes the launcher's own header strip away, so there is one header and not two.
+- The pipeline scroll stays centered in the rest of the window. In a window too narrow for both, the sidebar folds into the compact header from the dropdown option, so the scroll never gets squeezed.
+
+**The order:** (1) the doors open their own mode, with switching inside a section; (2) the sidebar with everything in it; (3) Open goes to the launcher; (4) keyboard and the pressed color. Each is its own PR.
 
 ### Still open
 
-- **File management chrome packaging — sidebar vs. top dropdown.** The content (wordmark, New Project, Open, Recent Files, project settings, attribution) is settled. The packaging — fixed left sidebar ~220px wide vs. compact header bar above the scroll with a Recent Files dropdown — is an implementation decision. Both are valid. Decide at build time based on what looks and feels right in the actual C++ draw callback. The scroll layout does not change either way.
+- **File management chrome packaging — sidebar vs. top dropdown.** The content (wordmark, New Project, Open, Recent Files, project settings, attribution) is settled. The packaging — fixed left sidebar ~220px wide vs. compact header bar above the scroll with a Recent Files dropdown — is an implementation decision. Both are valid. Decide at build time based on what looks and feels right in the actual C++ draw callback. The scroll layout does not change either way. **Decided on 2026-12-30: the sidebar**, see "Two open questions, decided" above.
 - **Finalizing vs Compositing scope line.** Finalizing = assembly + delivery preparation (timeline-assembly, QC, export-ready cuts). Compositing = per-frame polish (color grading, effects layers, node-based image work). Current call: clean separation; the distinction is clear enough to keep them as separate sections.
 - **Creative / Post visual separators — answered above.** Typographic dividers (`╌╌ CREATIVE ╌╌` / `╌╌ POST ╌╌`) in 11px all-caps, not heavy UI chrome.
 - **Design mode expansion.** Initial modes (`Graphic`, `Illustration`, `Concept`) are starters; community- and industry-expandable. Typography / Layout / Print etc. can be added as separate modes when the use case is real, without changing the heading.

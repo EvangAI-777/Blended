@@ -69,4 +69,5 @@ site, and the launcher code. Fix these in any version that ships, and don't copy
 
 The launcher mockup's header ("+ New", "Open…") and its Recent Projects sidebar are one picture of
 the file-open model under discussion (`BLENDED.md` §11, "Opening a project enters it"). That model
-isn't decided.
+isn't decided. (Decided on 2026-12-30: Open goes to the launcher, and the recent projects are a sidebar on the
+left, as in the mockup. See §11, "Two open questions, decided".)
