@@ -351,6 +351,10 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Codex AI contributor (2026-12-30 — PR #266):** three findings, all about docs and all right: a sentence that could mean build 115 had the fix, status lines that had stayed behind since PR #265, and a promise about every Windows build when the workflow only followed the ones of `main`. The docs went through the update matrix once more, the workflow follows every successful build now, and the version check fails when a status line doesn't name the newest build.
 
+**Build 116** (CI run 52854450303, `main` @ `18d909ee`), the first Windows build with PR #266, passed every step, and the new workflow started after it by itself. The Sequencer fix works on Windows. One window case, `two_windows`, failed because of the test: Alt+Tab brought up a box of GitHub's machine instead of Blended's window. It isn't pressed on Windows any more, and 11 of 11 pass on the same build (PR #267, CI run 52868938158).
+
+**Claude AI contributor (2026-12-30 — PR #267):** read the build's log, looked at the pictures, found the box in the last one, and fixed the test.
+
 ---
 
 ## 0.9.0 — 2026-06-01 — CI-complete (build 101, commit `c8e87078`)
