@@ -550,7 +550,8 @@ def case_two_windows(app, files):
     app.open_file(os.path.join(files, "monkey.blended"), windows=2)
     app.wait(lambda s: all(w["scene_objects"] == ["Suzanne"] for w in s["windows"]), "both show the new file")
     app.picture("both-new")
-    app.keys("alt+Tab")
+    if not WINDOWS:  # There the second window stays in front, and Alt+Tab can bring up a window of another program.
+        app.keys("alt+Tab")
     second = 1
     app.click(*app.middle(window=second), second)
     app.wait(lambda s: s["selected"] == ["Suzanne"], "a click in the second window selects")
