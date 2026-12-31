@@ -70,7 +70,7 @@ The Known Runtime Artifacts table in this file (Categories A, B, C) is the start
 
 **Build 116: everything passed** (CI run 52854450303, `main` @ `18d909ee`, 2026-12-30): the build and the smoke test, with its 93 checks, the saved preference and 210 of 210 cells of the ID type table. It's the first Windows build with PR #266. The hardware run stays open until Charles has done it, and it can use this build instead of 115: everything in 115 is in it.
 
-**Build 116 in a window on Windows, by Claude** (CI run 52867225608, started by itself after the build): 198 of 198 import files, and 10 of 11 window cases. `timeline` passes, and its picture shows the strips. `two_windows` failed because of the test: its Alt+Tab brought up a box of GitHub's machine about Windows' paging file, in front of Blended. The test doesn't press Alt+Tab on Windows any more; the second window stays in front there by itself.
+**Build 116 in a window on Windows, by Claude** (CI run 52867225608, started by itself after the build): 198 of 198 import files, and 10 of 11 window cases. `timeline` passes, and its picture shows the strips. `two_windows` failed because of the test: its Alt+Tab brought up a box of GitHub's machine about Windows' paging file, in front of Blended. The test doesn't press Alt+Tab on Windows any more; the second window stays in front there by itself. With that, 11 of 11 pass on the same build (CI run 52868938158), and the pictures were looked at by eye.
 
 **Known gap: "Blender" in messages** (read in the source, 2026-12-30, not changed): the Windows message box about an unsupported graphics card, the title of every other Windows message box, the names given to the VR and Vulkan drivers, `--version`, `--help` and other text on the command line.
 
