@@ -359,6 +359,10 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Claude AI contributor (2026-12-31 — PR #268):** read both logs, looked at the pictures, and wrote the result into the docs.
 
+**The newest build is the one that counts (PR #269):** on 2026-12-31. The docs had kept the hardware checks of builds 112, 114, 115 and 116 open, one after the other. Charles: "the last build is supposed to be the best one". Whatever is open belongs to the newest build now, which is 117, and the older entries only say what happened. Two headings about build 111's findings still waited for a later build; they were fixed long ago, and the tests check them.
+
+**Claude AI contributor (2026-12-31 — PR #269):** had written those lines, and went through the audit, the three status lines and the `runtime-audit` skill for them.
+
 ---
 
 ## 0.9.0 — 2026-06-01 — CI-complete (build 101, commit `c8e87078`)
