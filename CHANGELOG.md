@@ -355,6 +355,10 @@ Also corrected the docs' account of the developer's coursework, at their request
 
 **Claude AI contributor (2026-12-30 — PR #267):** read the build's log, looked at the pictures, found the box in the last one, and fixed the test.
 
+**Build 117** (CI run 52871942919, `main` @ `022c1347`, 2026-12-31), the same program as build 116, passed every step, and the tests on Windows started after it by themselves and passed, too: 11 of 11 window cases and 198 of 198 import files (CI run 52883657689). It's the first time that all of it ran on `main` in one go (PR #268).
+
+**Claude AI contributor (2026-12-31 — PR #268):** read both logs, looked at the pictures, and wrote the result into the docs.
+
 ---
 
 ## 0.9.0 — 2026-06-01 — CI-complete (build 101, commit `c8e87078`)
